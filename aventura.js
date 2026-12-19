@@ -15,7 +15,7 @@ panel('<h2>'+races[x.r]+' · '+classes[CLASS_IDS.indexOf(player.id)]+'</h2><p id
 $('hero291').textContent=player.name+' · '+(player.sex||'Veterano')
 function refresh(){saveGame();guild()}
 if($('up291'))$('up291').onclick=()=>{if(pts<goal)return alert('Cada abate vale 10 pontos.');x.i++;x.base=k;player.gold+=50*x.i;refresh()}
-$('swap291').onclick=()=>{if(q===null)x.q=k;else if(k-q>=10){let i=(CLASS_IDS.indexOf(player.id)+1+pick(5))%6;player.id=CLASS_IDS[i];let w=WEAPON_CATALOG.find(w=>w.classes.includes(player.id));if(w){if(!player.weapons.some(v=>v.id===w.id))player.weapons.push(w);player.equippedWeapon=w}x.q=null}else return alert('Derrote mais '+(10-k+q)+' inimigos.');refresh()}
+$('swap291').onclick=()=>{if(q===null)x.q=k;else if(k-q>=10){let i=(CLASS_IDS.indexOf(player.id)+1+pick(5))%6;player.id=CLASS_IDS[i];let w=player.id===CLASS_IDS[0]?WEAPON_CATALOG[0]:WEAPON_CATALOG.find(w=>w.classes.includes(player.id));if(w){if(!player.weapons.some(v=>v.id===w.id))player.weapons.push(normalizeWeapon(w));player.equippedWeapon=player.weapons.find(v=>v.id===w.id)}x.q=null}else return alert('Derrote mais '+(10-k+q)+' inimigos.');refresh()}
 d.querySelectorAll('[data-temple]').forEach(b=>b.onclick=()=>{let i=+b.dataset.temple;if(x.a[i]>=5||player.gold<50)return alert('Confira o limite e o saldo.');player.gold-=50;x.a[i]++;player.stats[stat[i%5]]++;refresh()})
 $('raid291').onclick=coop;saveGame()}
 $('guild291').onclick=guild
@@ -30,6 +30,7 @@ if(!window.Peer){let s=document.createElement('script');s.src='https://cdn.jsdel
 let p=peer=new Peer();p.on('error',e=>{if(peer===p){stop();state='Conexão indisponível • '+e.type;paint()}});p.on('connection',c=>host?bind(c,p):c.close());p.on('open',key=>{if(peer!==p)return;if(host){code=key;state='Envie o código ao segundo jogador.';paint()}else{bind(p.connect(id,{reliable:true}),p);timer=setTimeout(()=>{if(!link?.open)stop()},25000)}})}
 function coop(){panel('<h2>⚔ Guardião de Âmbar</h2><p>Duelo cooperativo · 2 jogadores</p><p>Abra apenas com amigos. A conexão direta pode revelar seu IP ao parceiro. Para ganhar ouro, entre na campanha antes da batalha.</p><button id="make291">Criar sala</button><button id="copy291">Copiar código</button><p id="code291" style="user-select:text;overflow-wrap:anywhere"></p><input placeholder="Código do amigo" id="room291"><button id="join291">Entrar</button><p id="status291"></p><progress id="hp291" max="600"></progress><p id="life291"></p><button id="hit291">Atacar • 20</button><button id="end291">Sair da sala</button>');paint()
 $('make291').onclick=()=>connect('');$('join291').onclick=()=>{let id=$('room291').value.trim();if(/^[a-zA-Z0-9-]{6,64}$/.test(id))connect(id);else alert('Confira o código.')};$('copy291').onclick=async()=>{if(code)try{await navigator.clipboard.writeText(code);state='Código copiado';paint()}catch{prompt('Copie o código',code)}};$('end291').onclick=stop;$('hit291').onclick=()=>{if(!link?.open||done)return;host?hit(0):link.send('hit')}}
+const paused=isPaused;isPaused=()=>d.open||paused()
 openOnline=coop
 d.addEventListener('keydown',e=>e.stopPropagation())
 })()
