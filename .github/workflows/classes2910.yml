@@ -1,0 +1,141 @@
+name: Validar arquipélago V29.10
+on:
+  push:
+    branches: [testes/partida-v297]
+    paths: [reinos2910.html, .github/workflows/classes2910.yml]
+permissions:
+  contents: read
+jobs:
+  chromium:
+    strategy:
+      fail-fast: false
+      matrix:
+        pair: [0, 1, 2]
+    env:
+      PAIR: ${{ matrix.pair }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /reinos295.html
+            /reinos2910.html
+      - name: Preparar navegador
+        run: |
+          npm install --no-save playwright@1.56.1
+          google-chrome --version
+      - name: Jogar e registrar as seis raças
+        run: |
+          mkdir evidencias
+          python3 -m http.server 8080 --bind 127.0.0.1 &
+          node <<'JS'
+          const {chromium}=require('playwright');
+          
+          (async()=>{
+           const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
+           let failed=0;
+           for(let r=Number(process.env.PAIR)*2;r<Number(process.env.PAIR)*2+2;r++){
+           const page=await browser.newPage({viewport:{width:800,height:540}});
+           page.setDefaultTimeout(30000);
+           page.on('pageerror',e=>{console.log('ERRO',e.stack.slice(0,350));failed++});page.on('console',e=>{if(e.type()==='error'||e.text().startsWith('kit'))console.log('ERRO',e.text().slice(0,200))});
+           page.on('dialog',d=>d.type()==='confirm'?d.accept():d.dismiss());
+           try{
+           await page.goto('http://127.0.0.1:8080/reinos2910.html');
+           await page.waitForSelector('#folk296');
+           await page.fill('#birth input',['Humano','Orc','Fada','Gigante','Elfo','Pessoa-fera'][r]);
+           await page.selectOption('#folk296',String(r));
+           const selected=['kingoffjoss','assassin','paladin','kaelen','ranger','mage'][r];
+           await page.selectOption('#class299',selected);
+           await page.waitForFunction(()=>!document.getElementById('look10').hidden&&kingdoms22.diagnose().lastZone==='gallery');
+           await page.waitForTimeout(220);
+           console.log('FOTO'+(r+20)+':'+(await page.screenshot({type:'jpeg',quality:78})).toString('base64'));
+           await page.click('#look10 footer button:nth-of-type(2)');
+           await page.click('#birth button');
+           if(!await page.evaluate(([id,n])=>player.id===id&&player.destiny.r===n,[selected,r]))throw Error('Seleção');
+           console.log('PARTIDA',r,selected);
+           const n=[2,3,4,5,6,7][r];
+           await page.click('[data-coast="'+n+'"]');
+           await page.waitForFunction(n=>running&&!isPaused()&&kingdoms22.diagnose().lastZone.startsWith('playhome'+n)&&kingdoms22.diagnose().draws>2,n);
+           const pic=async i=>console.log('FOTO'+i+':'+(await page.screenshot({type:'jpeg',quality:61})).toString('base64'));
+           await pic(r);
+           if(r===5){
+            await page.keyboard.press('l');await page.keyboard.press('Space');
+            await page.waitForFunction(()=>enemies.some(e=>e.hp<e.maxHp)||player.totalKills>0,null,{timeout:18000});
+            console.log('PARTIDA impacto real por teclado');
+           }
+           await page.keyboard.press('4');
+           const res=await page.evaluate(n=>{
+             function ok(cond,msg){if(!cond)throw Error(msg)}
+             const q=quest299,move=o=>{player.x=o.x;player.y=o.y},step=(dt=.04)=>{enemies=enemies.filter(e=>e.hp>0);tick299(dt)};
+             ok(atSea299()&&q.id===n&&q.stage===0,'missão');
+             ok(spell299.hero===player&&spell299.cd>0,'poder '+spell299.cd);
+             const hit=e=>damageEnemy(e,e.maxHp*10,true);
+             const guard=enemies.find(e=>!e.core299&&e.hp>0);
+             if(guard){guard.x=player.x+50;guard.y=player.y;player.aimAngle=0;duel26().target=guard;player.attackCd=0;doAttack();for(let j=0;j<12;j++)tickProjectiles23(.03);ok(player.swingTimer>0,'ataque')}
+             if(n===2)for(let p of q.points){move(p);step()}
+             if(n===3){for(let e of enemies.filter(e=>e.core299))hit(e);step()}
+             if(n===4)for(let p of q.points){move(p);for(let j=0;j<105;j++)step()}
+             if(n===5)for(let j=0;j<360&&!q.ready;j++){move(q.guide);step()}
+             if(n===6)for(let p of q.points){move(p);step();move(q.dock);step()}
+             if(n===7)for(let j=0;j<3;j++){hit(enemies.find(e=>e.true299));step()}
+             ok(q.ready,'objetivo '+q.n);
+             for(let e of [...enemies])hit(e);
+             for(let j=0;j<40;j++)step();
+             ok(q.stage===1&&q.boss.hp>0&&state299(n)===1,'chefe');
+             const boss=q.boss;player.x=800;player.y=810;boss.x=800;boss.y=718;
+             const info=player.equippedWeapon;
+             ok(info.bound10===player.id&&canEquip(info),'arma inicial');
+             for(let k=0;k<6;k++)ok(canEquip(relic10(k))===(CLASS_IDS[k]===player.id),'exclusividade '+k);
+             boss.hp=boss.maxHp=9999;player.mp=player.maxMp;
+             const start=player.mp;class10();ok(cast10&&player.cd10>0&&player.mp<start,'técnica');
+             const saved=player.mp;class10();ok(player.mp===saved,'recarga');
+             for(let u=0;u<24;u++)tick10(.05);ok(boss.hp<9999,'impacto '+info.name);
+             console.log('kit',info.name,boss.hp);
+             player.cd10=0;
+             for(let frac of [1,.64,.31]){boss.hp=Math.ceil(boss.maxHp*frac);boss.teleCd=0;tickEnemies17(.03)}
+             ok(ec17(boss).phase===3&&bossTelegraphs.length+hostile17.length>0,'fases');
+             return [q.id,boss.name,questText299(),enemies.length,bossTelegraphs.length,hostile17.length]
+           },n);
+           console.log('PARTIDA',JSON.stringify(res));
+           await page.waitForFunction(()=>!kingdoms22.diagnose().broken&&quest299.stage===1&&quest299.boss.hp>0);
+           await page.keyboard.press('5');await page.waitForFunction(()=>player.cd10>0);
+           await page.waitForTimeout(260);await pic(r+10);
+           console.log('PARTIDA',await page.evaluate(n=>{
+             if(kingdoms22.diagnose().broken)throw Error('3D');
+             sail295(0);sail295(n);if(quest299.stage!==1)throw Error('retomar');
+             const e=quest299.boss;damageEnemy(e,e.maxHp*10,true);tick299(.1);
+             if(state299(n)!==2||enemies.length!==0)throw Error('vitória');
+             let g=player.gold;sail295(n);if(quest299.stage!==2||player.gold!==g)throw Error('duplicação');
+             if(JSON.parse(localStorage.getItem('kingoffjoss_rpg_save_v2910')).player.voyage299[n]!==2)throw Error('save');
+             sail295(n,true);if(quest299.stage!==0)throw Error('revanche');
+             sail295(0);
+             changeBiome('0');const patterns=[];
+             for(let z=0;z<5;z++){let list=trail24.groups[0].mobs.map(e=>scale242({...e}));patterns.push(pack299(list,z));enemies=list;tickEnemies17(.02)}
+             return [ports295[n],new Set(patterns).size,player.destiny.r]
+           },n));
+           console.log('PARTIDA',await page.evaluate(r=>{
+             const f=document.getElementById('birth'),race=document.getElementById('folk296'),role=document.getElementById('class299');
+             let seen=[];
+             for(let id of [...CLASS_IDS,'']){
+              race.value=String(r);role.value=id;f.requestSubmit();
+              if(player.equippedWeapon.bound10!==player.id||player.destiny.r!==r||(id&&player.id!==id)||!CLASS_IDS.includes(player.id))throw Error('falha '+r+' '+id);
+              seen.push(player.id)
+             }
+             for(let id of [CLASS_IDS[r],'']){
+              race.value='';role.value=id;f.requestSubmit();
+              if(!(player.destiny.r>=0&&player.destiny.r<6)||(id&&player.id!==id)||!CLASS_IDS.includes(player.id))throw Error('sorteio');
+             }
+             player.destiny.q=0;player.totalKills=12;document.getElementById('guild291').click();
+             const swap=document.getElementById('swapClass299'),next=CLASS_IDS[(CLASS_IDS.indexOf(player.id)+1)%6],old=player.destiny.r;
+             swap.value=next;document.getElementById('swap291').click();if(player.equippedWeapon.bound10!==next||player.id!==next||player.destiny.r!==old)throw Error('troca');
+             return ['Seis classes + sorteios e troca OK',r,...seen]
+           },r))
+           }catch(e){failed++;console.log('FALHOU',r,e.stack.slice(0,500));console.log('FOTO9:'+(await page.screenshot({type:'jpeg',quality:53}).catch(()=>Buffer.alloc(0))).toString('base64'))}
+           finally{await page.close()}
+           }
+           await browser.close();if(failed)process.exitCode=1
+          })().catch(e=>{console.error(e);process.exit(1)})
+          JS
