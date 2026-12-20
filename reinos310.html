@@ -65,7 +65,7 @@ function house(x,z,rot,n){
 }
 for(let j=0;j<4;j++)for(let i=-1;i<=1;i++){let a=j*PI/2;house(i*8.45*cos(a)-sin(a)*16,-16*cos(a)-i*8.45*sin(a),a,j*3+i+1)}
 function grain(m,depth){let f=document.createElement('canvas');f.width=f.height=256;let ctx=f.getContext('2d');for(let i=0;i<18000;i++){let v=120+rand()*135;ctx.fillStyle='rgb('+v+','+v+','+v+')';ctx.fillRect(rand()*256,rand()*256,3,3)}let map=new T.CanvasTexture(f);map.wrapS=map.wrapT=T.RepeatWrapping;map.repeat.set(3,3);m.map=map;m.bumpMap=map;m.bumpScale=depth}
-grain(plaster,.034);grain(wood,.023);grain(marble,.023);
+grain(plaster,.034);grain(wood,.023);
 const leaves=[0x92501f,0xb47724,0x768032,0xda9d2c,0x515e2a,0x793819].map(k=>material(k));
 const spray=new T.PlaneGeometry(1,1),leafCanvas=document.createElement('canvas');leafCanvas.width=leafCanvas.height=128;
 let ctx=leafCanvas.getContext('2d');ctx.fillStyle='#fff';for(let i=0;i<195;i++){let a=rand()*6.28,l=rand()*59;ctx.beginPath();ctx.ellipse(64+sin(a)*l,64+cos(a)*l,3+rand()*6,2.5,a,0,7);ctx.fill()}
@@ -91,7 +91,7 @@ const batches=new Map();town.updateMatrixWorld(true);town.traverse(o=>{if(!o.isM
 for(let arr of batches.values()){let o=arr[0],inst=new T.InstancedMesh(o.geometry,o.material,arr.length);arr.forEach((it,i)=>inst.setMatrixAt(i,it.matrixWorld));inst.castShadow=inst.receiveShadow=true;S.add(inst)}S.remove(town);batches.clear();
 const steel=material(0x89929c,.52,.31),black=material(0x231d20),bone=material(0xf2dda3),leather=material(0x523324),ruby=material(0x971e21),wing=material(0x83f2fc,.22,.19);
 wing.transparent=true;wing.opacity=.69;wing.emissive.set(0x1a657b);
-grain(steel,.003);
+grain(steel,.003);grain(marble,.023);
 const names=['Humano','Orc','Fada','Gigante','Elfo','Pessoa-fera'],scales=[1,1.15,.72,1.52,1.05,.97],hero=group(S,0,0,6),models=[];
 for(let r=0;r<6;r++){
  let root=group(hero),body=group(root,0,1,0),head=group(body,0,.81,0),limbs=[],wings=[],tail;
