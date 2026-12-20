@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pair: [0,1]
+        pair: [0,1,2,3,4,11,12]
     env:
       PAIR: ${{ matrix.pair }}
     runs-on: ubuntu-24.04
@@ -58,10 +58,84 @@ jobs:
            return [player.name,player.id,crowned14(),SAVE_KEY]
            },pair));
            await wait();await shot(10+pair);
-           await page.mouse.move(510,475);await page.mouse.down({button:'right'});await page.mouse.move(510+405,475,{steps:3});await page.mouse.up({button:'right'});await wait();await shot(12+pair);
+           await page.evaluate(()=>{player.aimAngle=Math.PI/2+.33;player.swingTimer=1.5;});await wait(3);await shot(12+pair);
            if(pair){
            await page.keyboard.press('x');await page.waitForFunction(()=>player.sovereignMode);await wait();await shot(14)
            }
+           }else if(pair===2){
+           await start('1635','kaelen',0);console.log('PARTIDA',await page.evaluate(()=>{
+           sail295(2);enemies=[];let e=spawn299(player.x,player.y-35,0);e.hp=e.maxHp=1e6;duel26().target=e;let checks=[];
+           for(let k of Object.keys(moves317)){
+            let w=player.weapons.find(o=>o.kind===k);player.left15=null;
+            if(k==='bare'){player.bare316=true;refreshGearStats()}else{if(!w)throw Error('arma '+k+' '+player.weapons.map(x=>x.kind));equipWeapon(w.id)}
+            let p=pair317();if(p.main!==k||p.dual)throw Error('equip '+[p.main,p.off,k]);projectiles=[];let hp=e.hp;
+            for(let i=1;i<=p.n;i++){Object.assign(e,{x:player.x,y:player.y-35});player.attackCd=0;doAttack();let a=pc17().combo317;if(a?.step!==i||a.finisher!==(i===p.n)||a.kind317!==k)throw Error(k+' '+JSON.stringify(a))}
+            if(['bow','pistol','staff','crossbow'].includes(k)){
+            if(projectiles.length!==p.n+(['bow','pistol'].includes(k)?2:0))throw Error('flechas '+k+' '+projectiles.length)
+            }else if(e.hp>=hp)throw Error('dano '+k);
+            checks.push(k+' '+p.n)
+           }
+           return checks.join(', ')
+           }));await wait();await shot(20)
+           }else if(pair===3){
+           await start('1635','kaelen',0);await page.evaluate(()=>{sail295(2);enemies=[];player.invuln=85;let e=spawn299(player.x,player.y-42,0);e.hp=e.maxHp=1e6;duel26().target=e});
+           for(let [i,u,v] of [[30,'w1','w23'],[31,'w2','w20'],[32,'w3','w19'],[33,'w13','w1'],[34,'bare',null]]){
+           console.log('PARTIDA',await page.evaluate(([u,v])=>{
+            player.left15=null;if(u!=='bare'){equipWeapon(u);secondary15(v);if(left15()?.id!==v)throw Error('mão '+u+v)}else player.bare316=true;
+            let p=pair317(),e=enemies[0];pc17().chainTime=0;floatTexts=[];let order=[];
+            for(let j=0;j<p.n;j++){player.attackCd=0;e.x=player.x;e.y=player.y-39;doAttack();let m=pc17().combo317;order.push(m.hand316.side+' '+m.kind317);if(m.hand316.side!==(j%2?'E':'D'))throw Error('ordem '+order);tickProjectiles23(.09)}
+            let m=pc17().combo317;if(!m.finisher)throw Error('fim');
+            return [p.name,order.join(','),m.both,floatTexts.map(o=>o.text).slice(-6).join('/')]
+           },[u,v]));await wait(2);await shot(i)
+           }
+           }else if(pair===4){
+           await start('1635','kaelen',0);console.log('PARTIDA',await page.evaluate(()=>{
+           sail295(2);enemies=[];lord299(quest299);player.invuln=75;let e=quest299.boss,c=ec17(e);e.hp=e.maxHp=1e6;e.x=player.x;e.y=player.y-44;duel26().target=e;
+           equipWeapon('w1');c.round317=1;e.teleCd=0;tickEnemies17(.016);if(!c.ritual317)throw Error('ritual');
+           for(let i=0;i<pair317().n;i++){player.attackCd=0;doAttack()}
+           if(!c.exposed317||c.ritual317>0)throw Error('interrupção '+[c.exposed317,c.ritual317]);
+           pulse317(e,c,2.5);let a=[];
+           for(let n=2;n<=6;n+=2){c.round317=n;ritual317(e,c);pulse317(e,c,1.86);a.push(bossTelegraphs.length);bossTelegraphs=[]}
+           if(new Set(a).size!==3)throw Error(a);
+           e.y-=72;ritual317(e,c);return a
+           }));await wait();await shot(40);
+           await page.evaluate(()=>{let e=quest299.boss;ec17(e).ritual317=.06});await wait(4);await shot(41);
+           await page.evaluate(()=>{enemies=[];for(let i=1;i<=5;i++){let o=spawn299(player.x+55*(i-3),player.y-118,0);special316(o,i);ec17(o).cool=0}});await wait(4);await shot(42)
+           }else if(pair===11){
+           await start('1635','kaelen',0);
+           console.log('PARTIDA',await page.evaluate(()=>{
+           sail295(2);enemies=[];equipWeapon('w13');secondary15('w1');
+           if(left15()?.id!=='w1')throw Error('espada');
+           let gun=player.equippedWeapon,sword=left15();gun.refine=4;sword.refine=9;
+           let e=spawn299(player.x,player.y-41,0);e.hp=e.maxHp=10000;player.invuln=8;duel26().target=e;
+           let m=moveState26(player);pc17().chainTime=0;player.attackCd=0;doAttack();
+           let p=projectiles.find(o=>o.hand316?.kind==='pistol');
+           if(p?.dmg!==number316(gun)||p.hand316.side!=='D')throw Error('tiro '+[p?.dmg,number316(gun)]);
+           player.attackCd=0;doAttack();if(m.hit15!==sword)throw Error('espada incorreta');tickProjectiles23(.09);
+           if(!floatTexts.some(x=>x.text.startsWith('D · Pistola'))||!floatTexts.some(x=>x.text.startsWith('E · Espada')))throw Error('atribuição '+floatTexts.map(x=>x.text));
+           let result=[number316(gun),number316(sword),floatTexts.filter(x=>/Pistola|Espada/.test(x.text)).map(x=>x.text)];
+           equipWeapon('w1');player.attackCd=0;doAttack();player.attackCd=0;doAttack();tickProjectiles23(.09);
+           if(!floatTexts.some(x=>x.text.startsWith('E · Pistola'))||!floatTexts.some(x=>x.text.startsWith('D · Espada')))throw Error('mãos invertidas');
+           return result
+           }));await wait();await shot(110);
+           await page.click('#bag14');await shot(111);
+           let stats=await page.evaluate(()=>[document.getElementById('loadout-label-weapon16').parentElement.innerText,document.getElementById('loadout-label-shield16').parentElement.innerText]);
+           console.log('PARTIDA',stats);if(stats.some(t=>!t.includes('Dano')))throw Error('danos');
+           await page.evaluate(()=>setInvTab('stats'));await shot(112);
+           }else if(pair===12){
+           await start('1635','kaelen',0);
+           await page.evaluate(()=>{equipWeapon('w1');player.sovereignCharge=100;player.skillCd=0;document.activeElement.blur()});
+           await page.keyboard.press('x');await page.waitForFunction(()=>player.sovereignMode);
+           console.log('PARTIDA',await page.evaluate(()=>{
+           let p=player;if(p.sovereignTimer<58||p.sovereignTimer>60||p.rank!=='SSS+')throw Error('ativação '+p.sovereignTimer);
+           let before=number316(p.equippedWeapon);p.sovereignTimer=60;
+           for(let j=0;j<600;j++)update(.05);updateHud();renderV12Hud();let label=document.getElementById('special-label').textContent,bar=document.getElementById('special-bar').style.width;
+           if(Math.abs(p.sovereignTimer-30)>.001||Math.abs(parseFloat(bar)-50)>.02||!label.includes('30s')&&!label.includes('31s'))throw Error('metade '+[p.sovereignTimer,label,bar]);
+           for(let j=0;j<599;j++)update(.05);if(!p.sovereignMode)throw Error('fim precoce');
+           update(.051);if(p.sovereignMode||p.sovereignTimer>0||p.rank==='SSS+'||before-number316(p.equippedWeapon)!==35)throw Error('expiração '+[p.sovereignTimer,p.rank]);
+           p.survivalUsed=false;p.hp=0;handleDeath();if(!p.sovereignMode||p.sovereignTimer!==60)throw Error('sobrevivência');
+           return [label,bar,'60 s, bônus, expiração e sobrevivência OK']
+           }));await wait();await shot(120)
            }
            }catch(e){failed++;console.log('FALHOU',r,e.stack.slice(0,470));console.log('FOTO9:'+(await page.screenshot({type:'jpeg',quality:53}).catch(()=>Buffer.alloc(0))).toString('base64'))}
            finally{await page.close()}
