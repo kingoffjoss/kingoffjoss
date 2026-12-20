@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pair: [0,1,2,3,4,5,6,7]
+        pair: [8,9,10,3,2,0]
     env:
       PAIR: ${{ matrix.pair }}
     runs-on: ubuntu-24.04
@@ -48,7 +48,49 @@ jobs:
            const shot=async i=>console.log('FOTO'+i+':'+(await page.screenshot({type:'jpeg',quality:76})).toString('base64'));
            const wait=async (n=2)=>{let t=await page.evaluate(()=>kingdoms22.diagnose().draws);await page.waitForFunction(([t,n])=>kingdoms22.diagnose().draws>=t+n||kingdoms22.diagnose().broken,[t,n]);if(await page.evaluate(()=>kingdoms22.diagnose().broken))throw Error('3D')};
            const start=async (name,cls,race,sex='Masculino')=>{await page.evaluate(([name,cls,race,sex])=>{let f=document.querySelector('#birth');f.elements[0].value=name;document.querySelector('#sex13').value=sex;document.querySelector('#folk296').value=String(race);document.querySelector('#class299').value=cls;f.requestSubmit()},[name,cls,race,sex]);await page.waitForFunction(()=>running&&!isPaused()&&kingdoms22.diagnose().lastZone.startsWith('playhome0'));};
-           await start(pair===2?'1635':'Íris','kaelen',pair%7,'Feminino');
+           if(pair===8){
+           await start('Ari','ranger',4,'Feminino');await wait();await shot(80);
+           console.log('PARTIDA',await page.evaluate(()=>{
+           if(!holster316()||player.equippedWeapon.kind!=='bow')throw Error('arco');
+           return player.weapons.filter(o=>o.kind==='gauntlet').map(o=>o.name)
+           }));
+           await page.keyboard.press('7');await wait();await shot(81);
+           if(await page.evaluate(()=>holster316()))throw Error('7');
+           await page.keyboard.press('7');await page.keyboard.press('0');await wait(1);
+           if(await page.evaluate(()=>holster316()))throw Error('saque');
+           await page.click('#bag14');await page.locator('#auto316').uncheck();await shot(82);
+           await page.click('#hand316');await page.keyboard.press('Escape');await wait();await shot(83);
+           console.log('PARTIDA',await page.evaluate(()=>{
+           if(!player.bare316||player.auto316)throw Error('inventário');
+           equipWeapon('w21');secondary15('w22');if(player.bare316||left15()?.id!=='w22')throw Error('par');
+           return 'arco, saque, modo manual e manoplas da arqueira OK'
+           }));await wait();await shot(84)
+           }else if(pair===9){
+           await start('Axel','kaelen',1);
+           console.log('PARTIDA',await page.evaluate(()=>{
+           equipWeapon('w2');if(!player.equippedShield)throw Error('escudo');return 'escudo OK'
+           }));
+           await page.keyboard.press('8');await wait();
+           console.log('PARTIDA',await page.evaluate(()=>{
+           if(!player.bare316||player.equippedShield)throw Error('modo punhos');
+           changeBiome('0');let z=trail24;Object.assign(player,z.groups[0].at);advance24();let e=enemies[0];Object.assign(e,{x:player.x,y:player.y-34,hp:500,maxHp:500});
+           duel26().target=e;
+           for(let i=0;i<2;i++){player.attackCd=0;let old=e.hp;doAttack();let m=moveState26(player);if(!m.hit15.bare316||m.off15!==!!i||e.hp>=old)throw Error('soco '+[i,e.hp,m.off15])}
+           if(projectiles.length||slashArcs.length)throw Error('lâmina');player.invuln=6;saveGame();return ['socos OK',e.hp]
+           }));await wait();await shot(90);
+           await page.reload();await page.click('#continue1811');await page.waitForFunction(()=>running&&player.bare316&&trail24?.field316&&!isPaused());await wait();
+           console.log('PARTIDA',await page.evaluate(()=>{
+           player.swingTimer=0;player.attackCd=0;fistsMode316();if(player.bare316||!player.equippedShield)throw Error('recuperar');
+           equipWeapon('w2');secondary15('w20');rest316(4.5);if(!holster316())throw Error('guardar');
+           return 'save, escudo e cintura OK'
+           }));await wait();await shot(91)
+           }else if(pair===10){
+           await start('1635','kaelen',0);await page.evaluate(()=>{worldClock24=722;equipWeapon('w6');rest316(5)});await wait();await shot(100);
+           await page.evaluate(()=>{equipWeapon('w1');secondary15('w23');rest316(5)});await wait();await shot(101);
+           await page.keyboard.press('0');await wait(1);await shot(102);
+           await page.keyboard.press('Space');await wait(3);await shot(103);
+           console.log('PARTIDA estilos do rei OK')
+           }else {await start(pair===2?'1635':'Íris','kaelen',pair%7,'Feminino');
            if(pair===0){
            console.log('PARTIDA',await page.evaluate(()=>{
            unlockedBiomes=20;changeBiome('village');worldClock24=740;
@@ -105,6 +147,7 @@ jobs:
            unlockedBiomes=20;changeBiome(String(id));let z=trail24;let g=z.groups[0];Object.assign(player,{x:g.at.x,y:g.at.y+102,invuln:5});advance24();special316(enemies[2],4+id%2);worldClock24=830;
            return [id,sites316[id],enemies[0].name,z.traps.length]
            },id));await wait(2);if(i===0||i===4)await shot(40+id);
+           }
            }
            }
            }catch(e){failed++;console.log('FALHOU',r,e.stack.slice(0,470));console.log('FOTO9:'+(await page.screenshot({type:'jpeg',quality:53}).catch(()=>Buffer.alloc(0))).toString('base64'))}
