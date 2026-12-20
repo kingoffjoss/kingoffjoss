@@ -17,13 +17,19 @@ jobs:
           persist-credentials: false
       - run: |
           npm install --no-save playwright@1.56.1
+          for n in {1..15}; do
+            curl -sL "https://kingoffjoss.github.io/kingoffjoss/reinos300.html?v=300" -o /tmp/praca
+            if cmp -s reinos300.html /tmp/praca; then break; fi
+            sleep 6
+          done
+          cmp reinos300.html /tmp/praca
           node <<'JS'
           (async()=>{
           const b=await require('playwright').chromium.launch({channel:'chrome'});
           const p=await b.newPage({viewport:{width:1200,height:760},hasTouch:true});
           p.on('pageerror',e=>console.log('ERRO',e.message));p.setDefaultTimeout(5000);
           const pic=async i=>console.log('FOTO'+i+':'+(await p.screenshot({type:'jpeg',quality:76})).toString('base64'));
-          await p.goto('file://'+process.cwd()+'/reinos300.html');
+          await p.goto('https://kingoffjoss.github.io/kingoffjoss/reinos300.html?v=300');
           await p.waitForTimeout(560);await pic(0);
           for(let i=0;i<6;i++){await p.locator('footer button').nth(i).click();await p.waitForFunction(i=>actor===i,i)}
           await p.keyboard.down('d');await p.waitForFunction(()=>x>12);await p.keyboard.up('d');
@@ -33,7 +39,7 @@ jobs:
           await p.setViewportSize({width:1200,height:760});await p.waitForTimeout(200);
           await p.evaluate(()=>{for(let [a,b] of gems)if(!free(a,b))throw Error('cristal bloqueado '+a)});
           await p.reload();await p.waitForTimeout(600);
-          for(const [u,v] of [[46,147],[245,134],[283,71],[172,40],[155,-78],[5,-82],[-83,-109],[-175,-60],[-184,69]]){
+          for(const [u,v] of [[46,147],[245,134],[283,71],[172,40],[155,-78],[5,-82],[-83,-109],[-175,-60],[-180,2],[-184,69]]){
             const pos=await p.evaluate(([a,b])=>[(a+Math.round(W/2-camX))*innerWidth/W,(b+Math.round(H*.51-camY))*innerHeight/H],[u,v]);
             await p.mouse.click(...pos);
             await p.waitForFunction(([a,b])=>Math.hypot(x-a,y-b)<6,[u,v],{timeout:3200}).catch(async()=>console.log('PARADA',u,v,await p.evaluate(()=>[x,y,count])));
