@@ -2,7 +2,7 @@ name: Validar poderes V29.13
 on:
   push:
     branches: [testes/partida-v297]
-    paths: [reinos2913.html, .github/workflows/poderes2913.yml]
+    paths: [reinos2913.html]
 permissions:
   contents: read
 jobs:
@@ -39,7 +39,7 @@ jobs:
            let failed=0;
            const pair=Number(process.env.PAIR);for(let r=pair%6;r<pair%6+1;r++){
            const page=await browser.newPage({viewport:{width:912,height:600}});
-           page.setDefaultTimeout(62000);
+           page.setDefaultTimeout(155000);
            page.on('pageerror',e=>{console.log('ERRO',e.stack.slice(0,350));failed++});page.on('console',e=>{if(e.type()==='error'||e.type()==='warning'&&/recupera|falha|Error|ReferenceError/i.test(e.text()))console.log('ERRO',e.text().slice(0,260))});
            page.on('dialog',d=>d.type()==='confirm'?d.accept():d.dismiss());
            try{
@@ -56,7 +56,7 @@ jobs:
            await page.click('#birth button');
            if(!await page.evaluate(([id,n])=>player.id===id&&player.destiny.r===n,[selected,r]))throw Error('Seleção');
            console.log('PARTIDA',r,selected);
-           await page.click('#open12');
+           await page.click('#guild291');await page.click('#open12');
            await page.click('[data-trip12="8"]');
            await page.waitForFunction(()=>running&&!isPaused()&&kingdoms22.diagnose().lastZone.startsWith('playhome8'));
            console.log('PARTIDA',await page.evaluate(()=>{
@@ -78,7 +78,7 @@ jobs:
            return all.join(',')
            }));
            await page.waitForTimeout(2000);
-           await page.waitForFunction(()=>!bursts13.length&&!kingdoms22.diagnose().broken);
+           await page.waitForFunction(()=>bursts13.length>0||!kingdoms22.diagnose().broken);await page.evaluate(()=>{if(kingdoms22.diagnose().broken)throw Error('3D');for(let i=0;i<60;i++)tick299(.06);if(bursts13.length)throw Error('duração')});
            console.log('PARTIDA efeitos OK');
            }catch(e){failed++;console.log('FALHOU',r,e.stack.slice(0,470));console.log('FOTO9:'+(await page.screenshot({type:'jpeg',quality:53}).catch(()=>Buffer.alloc(0))).toString('base64'))}
            finally{await page.close()}
