@@ -1,0 +1,94 @@
+name: Validar armas V29.15
+on:
+  push:
+    branches: [testes/partida-v297]
+    paths: [reinos2915.html]
+permissions:
+  contents: read
+jobs:
+  chromium:
+    strategy:
+      fail-fast: false
+      matrix:
+        pair: [0,1]
+    env:
+      PAIR: ${{ matrix.pair }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /reinos295.html
+            /reinos2915.html
+      - name: Preparar navegador
+        run: |
+          npm install --no-save playwright@1.56.1
+          google-chrome --version
+      - name: Verificar armas no Chrome
+        run: |
+          mkdir evidencias
+          python3 -m http.server 8080 --bind 127.0.0.1 &
+          node <<'JS'
+          const {chromium}=require('playwright');
+          
+          (async()=>{
+           const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
+           let failed=0;
+           const pair=Number(process.env.PAIR);for(let r=pair%6;r<pair%6+1;r++){
+           const page=await browser.newPage({viewport:{width:1080,height:720}});
+           page.setDefaultTimeout(55000);
+           page.on('pageerror',e=>{console.log('ERRO',e.stack.slice(0,350));failed++});page.on('console',e=>{if(e.type()==='error'||e.type()==='warning'&&/recupera|falha|Error|ReferenceError/i.test(e.text()))console.log('ERRO',e.text().slice(0,260))});
+           page.on('dialog',d=>d.type()==='confirm'?d.accept():d.dismiss());
+           try{
+           await page.goto('http://127.0.0.1:8080/reinos2915.html');
+           await page.waitForSelector('#folk296');
+           const shot=async i=>console.log('FOTO'+i+':'+(await page.screenshot({type:'jpeg',quality:76})).toString('base64'));
+           const wait=async (n=2)=>{let t=await page.evaluate(()=>kingdoms22.diagnose().draws);await page.waitForFunction(([t,n])=>kingdoms22.diagnose().draws>=t+n||kingdoms22.diagnose().broken,[t,n]);if(await page.evaluate(()=>kingdoms22.diagnose().broken))throw Error('3D')};
+           const start=async (name,cls,race,sex='Masculino')=>{await page.evaluate(([name,cls,race,sex])=>{let f=document.querySelector('#birth');f.elements[0].value=name;document.querySelector('#sex13').value=sex;document.querySelector('#folk296').value=String(race);document.querySelector('#class299').value=cls;f.requestSubmit()},[name,cls,race,sex]);await page.waitForFunction(()=>running&&!isPaused()&&kingdoms22.diagnose().lastZone.startsWith('playhome0'));};
+           await start(pair?'1635':'Kora','kaelen',6,pair?'Masculino':'Feminino');
+           if(!pair){
+           console.log('PARTIDA',await page.evaluate(()=>{
+           let assert=(cond,s)=>{if(!cond)throw Error(s)};
+           assert(!player.equippedShield&&player.stowed15==='sh1','início');
+           equipWeapon('w2');let hp=player.maxHp;assert(player.equippedShield?.id==='sh1','escudo');
+           equipWeapon('w6');let before=player.gold;equipGear('shield','sh2');
+           assert(!player.equippedShield&&player.gold===before&&player.maxHp===hp-25,'escudo bloqueado');
+           equipWeapon('w2');assert(player.maxHp===hp&&player.equippedShield?.id==='sh1','restaurou escudo');
+           secondary15('w20');assert(left15()?.id==='w20'&&!player.equippedShield,'dupla');
+           saveGame();return 'machado, martelo, bloqueio e atributos OK'
+           }));
+           await page.reload();await page.click('#continue1811');await page.waitForFunction(()=>running&&left15()?.id==='w20'&&!isPaused());await wait();await shot(10);
+           await page.click('#bag14');await page.selectOption('[data-filter14="kind"]','hammer');await shot(11);
+           await page.click('.wear14 [data-left15]');if(!await page.evaluate(()=>player.equippedShield?.id==='sh1'&&!left15()))throw Error('remoção');
+           await page.selectOption('[data-filter14="hands"]','2');await page.locator('[data-equip14]:enabled').first().click();
+           await page.click('[data-cat14="shield"]');if(await page.locator('[data-equip14]:enabled').count())throw Error('UI escudo');await shot(12);
+           console.log('PARTIDA escudo, filtro, dupla e recarga OK')
+           }else{
+           console.log('PARTIDA',await page.evaluate(()=>{
+           if(!crowned14())throw Error('rei');
+           sail295(2);
+           const types=[];
+           for(let [a,b] of [['w1','w23'],['w3','w19'],['w2','w20'],['w21','w22'],['w17','w20']]){
+           equipWeapon(a);secondary15(b);let m=moveState26(player);
+           for(let n=0;n<2;n++){
+           player.attackCd=0;doAttack();if(m.hit15?.id!==(n?b:a))throw Error('ataque '+[a,b,n,m.hit15?.id]);types.push(m.hit15.id)
+           }
+           secondary15(b)
+           }
+           return types
+           }));
+           for(let [j,id]of ['w11','w12','w16','w18','w6','w9'].entries()){
+           await page.evaluate(id=>{equipWeapon(id);player.attackCd=0;doAttack();if(player.equippedShield||left15())throw Error('duas mãos '+id);if(id==='w11'&&!projectiles.some(p=>p.wait15>0))throw Error('arco')},id);
+           await wait(2);if([0,3].includes(j))await shot(15+j)
+           }
+           console.log('PARTIDA alternância, arco e armas pesadas OK')
+           }
+           }catch(e){failed++;console.log('FALHOU',r,e.stack.slice(0,470));console.log('FOTO9:'+(await page.screenshot({type:'jpeg',quality:53}).catch(()=>Buffer.alloc(0))).toString('base64'))}
+           finally{await page.close()}
+           }
+           await browser.close();if(failed)process.exitCode=1
+          })().catch(e=>{console.error(e);process.exit(1)})
+          JS
