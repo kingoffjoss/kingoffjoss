@@ -1,0 +1,38 @@
+name: Validar V31
+on:
+  push:
+    branches: [testes/partida-v297]
+    paths: [reinos310.html, .github/workflows/praca310.yml]
+permissions:
+  contents: read
+jobs:
+  demo:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /reinos310.html
+          persist-credentials: false
+      - run: |
+          npm install --no-save playwright@1.56.1
+          python3 -m http.server 8080 --bind 127.0.0.1 &
+          node <<'JS'
+          (async()=>{
+          const b=await require('playwright').chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
+          const p=await b.newPage({viewport:{width:850,height:530},hasTouch:true});
+          p.on('pageerror',e=>console.log('ERRO',e.stack.slice(0,260)));p.on('console',e=>{if(e.type()==='error')console.log('ERRO',e.text().slice(0,230))});p.setDefaultTimeout(25000);
+          const pic=async i=>console.log('FOTO'+i+':'+(await p.screenshot({type:'jpeg',quality:78})).toString('base64'));
+          await p.goto('http://127.0.0.1:8080/reinos310.html');
+          await p.waitForFunction(()=>window.demo31&&demo31().frames>1);
+          await pic(0);
+          await p.keyboard.down('d');await p.waitForFunction(()=>demo31().x>.15);await p.keyboard.up('d');
+          await p.click('#turn');
+          for(let i=0;i<6;i++){await p.keyboard.press(String(i+1));await p.waitForFunction(i=>demo31().race===i,i);await pic(i+1)}
+          await p.mouse.move(380,200);await p.mouse.down();await p.mouse.move(525,225);await p.mouse.up();await p.mouse.wheel(0,150);
+          await p.keyboard.press('f');await p.keyboard.down('e');await p.waitForFunction(()=>demo31().cam[1]>3.5);await p.keyboard.up('e');await pic(7);
+          await p.keyboard.press('f');await p.setViewportSize({width:390,height:740});await p.waitForSelector('#pad');await p.touchscreen.tap(200,695);await pic(8);
+          console.log('PARTIDA OK',await p.evaluate(()=>JSON.stringify(demo31())));await b.close()
+          })().catch(e=>{console.log('FALHOU',e.message);process.exit(1)})
+          JS
