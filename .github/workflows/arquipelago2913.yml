@@ -61,7 +61,8 @@ jobs:
              await page.click('#book13');await page.click('[data-mode13="Novas"]');
              if(await page.locator('[data-key13="0"]').count()!==3)throw Error('grimório');
              for(let k=0;k<3;k++)await page.click('[data-use13="s'+(9+k)+'"][data-key13="'+k+'"]');
-             await page.click('#fixed13 summary');
+             await page.locator('[data-use13="s10"][data-key13="0"]').scrollIntoViewIfNeeded();
+             if(pair===0)await page.click('#fixed13 summary');
              console.log('FOTO41:'+(await page.screenshot({type:'jpeg',quality:77})).toString('base64'));
              await page.keyboard.press('Escape');
              await page.click('#guild291');
@@ -140,7 +141,7 @@ jobs:
              document.querySelector(emblem).click();if(player.badge12!==n)throw Error('vestir');document.getElementById('back291').click();
              let g=player.gold;sail295(n,false,true);if(quest299.stage!==2||player.gold!==g)throw Error('duplicação');
              if(JSON.parse(localStorage.getItem('kingoffjoss_rpg_save_v2913')).player.expeditions12[n]!==2)throw Error('save');
-             sail295(n,true,true);if(quest299.stage!==0)throw Error('revanche');
+             sail295(n,true,true);if(quest299.stage!==0)throw Error('revanche');if(n>=8){quest299.ready=true;enemies=[];for(let j=0;j<40;j++)tick299(.04);let b=quest299.boss;if(!b)throw Error('revanche chefe');b.hp=0;tick299(.1);if(player.gold!==g||state12(n)!==2)throw Error('prêmio repetido')}
              sail295(n>=8?2:n);if(quest299.trip||quest299.stage!==0||state299(n)!==0)throw Error('Missão antiga');
              sail295(0);
              changeBiome('0');const patterns=[];
