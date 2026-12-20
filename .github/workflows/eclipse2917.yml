@@ -54,7 +54,7 @@ jobs:
            console.log('PARTIDA',await page.evaluate(pair=>{
            if(!!crowned14()!==!!pair)throw Error('identidade '+player.id);
            worldClock24=803;
-           if(pair){equipWeapon('w1');secondary15('w23');rest316(5)}
+           if(pair){refreshPortrait16(true);if(!portraitKey16.startsWith('true/'))throw Error('retrato '+portraitKey16);equipWeapon('w1');secondary15('w23');rest316(5)}
            return [player.name,player.id,crowned14(),SAVE_KEY]
            },pair));
            await wait();await shot(10+pair);
@@ -95,8 +95,8 @@ jobs:
            for(let i=0;i<pair317().n;i++){player.attackCd=0;doAttack()}
            if(!c.exposed317||c.ritual317>0)throw Error('interrupção '+[c.exposed317,c.ritual317]);
            pulse317(e,c,2.5);let a=[];
-           for(let n=2;n<=6;n+=2){c.round317=n;ritual317(e,c);pulse317(e,c,1.86);a.push(bossTelegraphs.length);bossTelegraphs=[]}
-           if(new Set(a).size!==3)throw Error(a);
+           for(let n=2;n<=6;n+=2){c.round317=n;ritual317(e,c);pulse317(e,c,1.86);a.push(bossTelegraphs.map(o=>[Math.round(o.x),Math.round(o.y),Math.round(o.timer*100)].join(',')).join(' / '));bossTelegraphs=[]}
+           if(new Set(a).size!==3||a.some(t=>!t||t.includes('NaN')))throw Error(a);
            e.y-=72;ritual317(e,c);return a
            }));await wait();await shot(40);
            await page.evaluate(()=>{let e=quest299.boss;ec17(e).ritual317=.06});await wait(4);await shot(41);
