@@ -1,0 +1,99 @@
+name: Validar jogo público e progresso V29.18
+on:
+  push:
+    branches: [testes/partida-v297]
+    paths: [.github/workflows/publico2918.yml]
+permissions:
+  contents: read
+jobs:
+  chromium:
+    strategy:
+      fail-fast: false
+      matrix:
+        pair: [0,1]
+    env:
+      PAIR: ${{ matrix.pair }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 7a6b44af4dcbae4c40c4c2db06f84709196e2c80
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /reinos295.html
+            /reinos2918.html
+      - name: Preparar navegador
+        run: |
+          npm install --no-save playwright@1.56.1
+          google-chrome --version
+      - name: Testar progresso e combos no jogo publicado
+        run: |
+          mkdir evidencias
+          for n in {1..18}; do
+            curl -sL "https://kingoffjoss.github.io/kingoffjoss/reinos2918.html?v=2918&check=$n" -o /tmp/game
+            if cmp -s reinos2918.html /tmp/game; then break; fi
+            sleep 5
+          done
+          cmp reinos2918.html /tmp/game
+          echo "PARTIDA arquivo publicado confirmado"
+          node <<'JS'
+          const {chromium}=require('playwright');
+          
+          (async()=>{
+           const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
+           let failed=0;
+           const pair=Number(process.env.PAIR);for(let r=pair%6;r<pair%6+1;r++){
+           const page=await browser.newPage({viewport:{width:1200,height:760}});
+           page.setDefaultTimeout(55000);
+           page.on('pageerror',e=>{console.log('ERRO',e.stack.slice(0,350));failed++});page.on('console',e=>{if(e.type()==='error'||e.type()==='warning'&&/recupera|falha|Error|ReferenceError/i.test(e.text()))console.log('ERRO',e.text().slice(0,260))});
+           page.on('dialog',d=>d.type()==='confirm'?d.accept():d.dismiss());
+           try{
+           await page.goto('https://kingoffjoss.github.io/kingoffjoss/reinos2918.html?v=2918');
+           await page.waitForSelector('#folk296');
+           const url=page.url();
+           const shot=async i=>console.log('FOTO'+i+':'+(await page.screenshot({type:'jpeg',quality:76})).toString('base64'));
+           if(pair===0){
+           await page.goto(url.replaceAll('2918','2917'));
+           await page.waitForSelector('#folk296');
+           await page.evaluate(()=>{document.querySelector('#birth input').value='Orion';document.querySelector('#folk296').value='6';document.querySelector('#class299').value='kaelen';document.querySelector('#birth').requestSubmit()});
+           await page.waitForFunction(()=>running&&!isPaused()&&kingdoms22.diagnose().lastZone.startsWith('playhome0'));
+           const first=await page.evaluate(()=>{saveGame();return localStorage.getItem('kingoffjoss_rpg_save_v2917')});
+           if(!first)throw Error('sem gravação');await page.goto(url);await page.waitForSelector('#folk296');
+           const old=await page.evaluate(()=>localStorage.getItem('kingoffjoss_rpg_save_v2917'));if(!old||JSON.parse(old).player.name!=='Orion')throw Error('origem');
+           await page.click('#continue1811');await page.waitForFunction(()=>running&&!isPaused()&&kingdoms22.diagnose().lastZone.startsWith('playhome0'));
+           console.log('PARTIDA',await page.evaluate(old=>{
+           if(!player.gloves316||!player.kit15||!player.weapons.some(w=>w.id==='w20'))throw Error('kit');
+           equipWeapon('w2');secondary15('w20');saveGame();if(!document.getElementById('slot-weapon-name').textContent.includes('E'))throw Error('HUD');
+           if(!left15()||player.name!=='Orion')throw Error('equipamento');if(!localStorage.getItem('kingoffjoss_rpg_save_v2918'))throw Error('gravação');if(localStorage.getItem('kingoffjoss_rpg_save_v2917')!==old)throw Error('preservação');
+           sail295(2);worldClock24=790;document.activeElement.blur();return 'migração preservada e duas armas OK'
+           },old));
+           await page.waitForFunction(()=>kingdoms22.diagnose().draws>0&&!kingdoms22.diagnose().broken);
+           await page.evaluate(()=>{changeBiome('village');changeBiome('0');player.invuln=7;document.activeElement.blur()});
+           await page.waitForFunction(()=>trail24?.field316&&kingdoms22.diagnose().draws>0);
+           await page.keyboard.press('8');await page.waitForFunction(()=>player.bare316);await page.keyboard.press('0');
+           await page.waitForFunction(()=>moveState26(player).hit15?.bare316);
+           if(await page.evaluate(()=>kingdoms22.diagnose().broken))throw Error('3D portal');
+           for(let i=2;i<=4;i++){
+            await page.waitForFunction(()=>player.attackCd<=0);
+            await page.keyboard.press('0');await page.waitForFunction(i=>pc17().combo317?.step===i,i)
+           }
+           console.log('PARTIDA',await page.evaluate(()=>[pc17().combo317.label,pc17().combo317.finisher]));await shot(82);
+           }else{
+           await page.goto(url.replaceAll('2918','2917'));
+           await page.waitForSelector('#folk296');
+           const enter=async()=>{await page.evaluate(()=>{document.querySelector('#birth input').value='1635';document.querySelector('#birth').requestSubmit()});await page.waitForFunction(()=>running&&!isPaused()&&kingdoms22.diagnose().lastZone.startsWith('playhome0'))};
+           await enter();await page.evaluate(()=>{player.gold=778899;saveGame();return localStorage.getItem('kingoffjoss_hero_v2917')});
+           await page.goto(url);await page.waitForSelector('#folk296');const k=await page.evaluate(()=>localStorage.getItem('kingoffjoss_hero_v2917'));await enter();
+           console.log('PARTIDA',await page.evaluate(k=>{
+            if(!k||!crowned14()||player.gold!==778899||kingdoms22.diagnose().broken||localStorage.getItem('kingoffjoss_hero_v2917')!==k)throw Error('herói '+[player.gold,SAVE_KEY]);
+            let old=JSON.parse(k).player;if(player.stats.for!==old.stats.for||player.maxHp!==old.maxHp||!player.crown14)throw Error('bônus '+[player.stats.for,old.stats.for,player.maxHp,old.maxHp,player.crown14]);if(old.equippedWeapon!==player.equippedWeapon.id||player.weapons.filter(o=>royalArt318(o)).length!==4)throw Error('arsenal ao migrar');setRoyal318(0);saveGame();return [player.name,SAVE_KEY,player.gold,player.maxHp,left15().id]
+           },k));await page.keyboard.press("9");await page.waitForFunction(()=>pc17().royalCd318>0);await shot(83);
+           }
+           }catch(e){failed++;console.log('FALHOU',r,e.stack.slice(0,470));console.log('FOTO9:'+(await page.screenshot({type:'jpeg',quality:53}).catch(()=>Buffer.alloc(0))).toString('base64'))}
+           finally{await page.close()}
+           }
+           await browser.close();if(failed)process.exitCode=1
+          })().catch(e=>{console.error(e);process.exit(1)})
+          JS
