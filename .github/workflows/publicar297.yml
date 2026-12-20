@@ -1,0 +1,20 @@
+name: Publicar Reinos de Âmbar V29.7
+on:
+  push:
+    branches: [testes/partida-v297]
+    paths: ['.github/workflows/publicar297.yml']
+permissions:
+  contents: write
+jobs:
+  publicar:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+      - run: |
+          git fetch --depth=1 origin fd36b3b2ad0ebb1c807e265d9044c4a1b33be745
+          git restore --source=FETCH_HEAD -- reinos295.html reinos297.html
+          git add reinos295.html reinos297.html
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Disponibilizar Reinos de Âmbar V29.7 e sua base V29.5'
+          git push origin HEAD:gh-pages
