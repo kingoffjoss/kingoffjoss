@@ -51,13 +51,15 @@ jobs:
            await page.waitForFunction(()=>coast295===2&&running);
            const old=await page.evaluate(()=>{let p=stones295()[0];player.x=p.x;player.y=p.y;gather295();return localStorage.getItem('kingoffjoss_rpg_save_v22')});
            await page.goto('https://kingoffjoss.github.io/kingoffjoss/reinos298.html?v=298');
+           const baseline=await page.evaluate(()=>localStorage.getItem('kingoffjoss_rpg_save_v22'));
+           if(!JSON.parse(baseline).player.coastLoot295['2-0']||JSON.parse(old).player.gold!==JSON.parse(baseline).player.gold)throw Error('V29.7');
            await page.click('#continue1811');
            await page.waitForFunction(()=>running&&player?.coastLoot295?.['2-0']&&kingdoms22.diagnose().draws>2);
            await page.click('#guild291');await page.click('[data-coast="6"]');
            await page.waitForFunction(()=>coast295===6&&kingdoms22.diagnose().lastZone.startsWith('playhome6'));
            await page.keyboard.down('w');
            try{await page.waitForFunction(()=>player.coastLoot295?.['6-0'])}finally{await page.keyboard.up('w')}
-           if(!await page.evaluate(old=>localStorage.getItem('kingoffjoss_rpg_save_v22')===old&&!!JSON.parse(localStorage.getItem('kingoffjoss_rpg_save_v298')).player.coastLoot295['6-0'],old))throw Error('Save');
+           if(!await page.evaluate(old=>localStorage.getItem('kingoffjoss_rpg_save_v22')===old&&!!JSON.parse(localStorage.getItem('kingoffjoss_rpg_save_v298')).player.coastLoot295['6-0'],baseline))throw Error('Save');
            console.log('PARTIDA Migração e coleta por teclado OK');
            console.log('FOTO0:'+(await page.screenshot({type:'jpeg',quality:75})).toString('base64'));
            }catch(e){failed++;console.log('FALHOU',r,e.message.slice(0,360));console.log('FOTO9:'+(await page.screenshot({type:'jpeg',quality:58})).toString('base64'));if(!r)break}
