@@ -46,7 +46,7 @@ function tracker296(){
 .replace("'Monstros','Chefes'].entries()","'Monstros','Chefes','Raças I','Raças II'].entries()")
 .replace("if(folk===4)for(let j of [-1,1])beam([j*.144,.108,0],[j*.468,.307,.08],.101,'ffce9f',1,.004);","if(folk===1)for(let n=0;n<7;n++){\n const v=n/6;\n beam([0,.29-.18*v,-.12+.32*v],[0,.55-.32*v,-.09+.45*v],.076,'982b1a',1,.026)\n}\nif(folk===4)for(let j of [-1,1]){\n beam([j*.144,.108,0],[j*.55,.39,.15],.11,'ffce9f',1,.004);\n oval(j*.34,.21,.107,.034,.058,.034,'54ffc0',2,6,4)\n}")
  .replace('O destino escolhe sua raça, classe e bênção.', 'Escolha uma raça ou deixe o destino decidir. Classe e bênção são sorteadas.')
- .replace('<button>Descobrir meu destino', '<label>Raça<select id="folk296"><option value="">Sortear raça</option></select></label><p id="trait296" aria-live="polite" style="color:#f7da99;margin:0 0 9px"></p><button>Descobrir meu destino')
+ .replace('<button>Descobrir meu destino　→', '<label>Raça<select id="folk296"><option value="">Sortear raça</option></select></label><p id="trait296" aria-live="polite" style="color:#f7da99;margin:0 0 9px"></p><button>Descobrir meu destino　→')
  .replace("function init(){let r=pick(6)", "function init(choice=''){let r=/^[0-5]$/.test(choice)?Number(choice):pick(6)")
  .replace('player.sex=e.target.elements[1].value;init();', "player.sex=e.target.elements[1].value;init($('folk296').value);")
  .replace("$('difficulty294').append", `
