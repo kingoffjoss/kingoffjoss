@@ -65,13 +65,14 @@ jobs:
            await page.waitForSelector('#folk296');
            await page.evaluate(()=>{document.querySelector('#birth input').value='Orion';document.querySelector('#folk296').value='6';document.querySelector('#class299').value='kaelen';document.querySelector('#birth').requestSubmit()});
            await page.waitForFunction(()=>running&&!isPaused()&&kingdoms22.diagnose().lastZone.startsWith('playhome0'));
-           const old=await page.evaluate(()=>{saveGame();return localStorage.getItem('kingoffjoss_rpg_save_v2914')});
-           if(!old)throw Error('sem gravação');await page.goto(url);
+           const first=await page.evaluate(()=>{saveGame();return localStorage.getItem('kingoffjoss_rpg_save_v2914')});
+           if(!first)throw Error('sem gravação');await page.goto(url);await page.waitForSelector('#folk296');
+           const old=await page.evaluate(()=>localStorage.getItem('kingoffjoss_rpg_save_v2914'));if(!old||JSON.parse(old).player.name!=='Orion')throw Error('origem');
            await page.click('#continue1811');await page.waitForFunction(()=>running&&!isPaused()&&kingdoms22.diagnose().lastZone.startsWith('playhome0'));
            console.log('PARTIDA',await page.evaluate(old=>{
            if(!player.kit15||!player.weapons.some(w=>w.id==='w20'))throw Error('kit');
            equipWeapon('w2');secondary15('w20');saveGame();
-           if(!left15()||!localStorage.getItem('kingoffjoss_rpg_save_v2915')||localStorage.getItem('kingoffjoss_rpg_save_v2914')!==old)throw Error('migração');
+           if(!left15()||player.name!=='Orion')throw Error('equipamento');if(!localStorage.getItem('kingoffjoss_rpg_save_v2915'))throw Error('gravação');if(localStorage.getItem('kingoffjoss_rpg_save_v2914')!==old)throw Error('preservação');
            sail295(2);worldClock24=790;document.activeElement.blur();return 'migração preservada e duas armas OK'
            },old));
            await page.keyboard.down('w');
