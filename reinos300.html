@@ -1,5 +1,5 @@
 <!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>Reinos de Âmbar · V30.0 — Praça da Vila</title>
-<style>
+<style>aside,#hint{pointer-events:none}
 *{box-sizing:border-box;touch-action:none;user-select:none}body{margin:0;background:#172132;color:#fff1cc;font:14px system-ui;overflow:hidden}canvas{width:100vw;height:100dvh;display:block;image-rendering:pixelated}
 header,footer,aside,#hint{position:fixed;display:flex;align-items:center;gap:8px;left:50%;transform:translateX(-50%);white-space:nowrap}header{top:14px;width:96%;justify-content:space-between;pointer-events:none}section,button,footer,#hint{background:#121c2bec;border:1px solid #ad8651;border-radius:8px;box-shadow:0 3px 10px #10092055}section{padding:10px 16px}small{color:#ffd681;letter-spacing:2px;font:bold 10px system-ui}h1{margin:3px 0 0;font:22px Georgia}button{pointer-events:auto;color:inherit;padding:10px;font:600 13px system-ui;cursor:pointer}button:hover,button.on{background:#f4cb80;color:#282235}footer{bottom:15px;padding:5px;gap:4px}footer button{border:0;box-shadow:none;background:none}aside{bottom:76px;text-shadow:1px 1px 3px black;background:#111b29b8;padding:5px 12px;border-radius:15px;font-size:12px}#hint{top:19%;padding:9px 14px;display:none;white-space:normal;text-align:center;max-width:90vw;width:max-content}article{display:flex;align-items:center;gap:6px}#goal{font-size:13px}
 @media(max-width:650px),(max-height:480px){h1{font-size:16px}small{font-size:8px}section,button{padding:6px}header{top:6px}footer{bottom:5px;gap:0}footer button{font-size:11px;padding:8px 5px}aside{bottom:54px;font-size:10px}#goal{font-size:11px}#hint{top:22%}article{gap:3px}}
@@ -8,7 +8,7 @@ header,footer,aside,#hint{position:fixed;display:flex;align-items:center;gap:8px
 <div id="hint"></div><aside id="help"></aside><footer id="races"></footer>
 <script>
 const $=id=>document.getElementById(id),cv=$('view'),c=cv.getContext('2d'),{sin,cos,abs,hypot,floor,PI}=Math;
-let W,H,t=0,seed=34,night=false,zoom=1,actor=0,walk=false,face=1,back=false,x=0,y=65,camX=0,camY=5,target=null,drag=false,keys={},count=0,until=0;
+let W,H,t=0,seed=34,night=false,zoom=1,actor=0,walk=false,face=1,back=false,x=0,y=65,camX=0,camY=30,target=null,drag=false,keys={},count=0,until=0;
 const names=['Humano','Orc','Fada','Gigante','Elfo','Pessoa-fera'],rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296),pick=a=>a[floor(rnd()*a.length)],clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 function resize(){let s=Math.max(1,Math.min(innerWidth/330,innerHeight/440,2.55))*zoom;W=cv.width=Math.round(innerWidth/s);H=cv.height=Math.round(innerHeight/s);c.imageSmoothingEnabled=false}
 onresize=()=>{resize();guide()};resize();
@@ -111,12 +111,12 @@ function frame(ms){
  if(target){dx=target[0]-x;dy=target[1]-y;if(hypot(dx,dy)<4){dx=dy=0;target=null}}
  let d=hypot(dx,dy),v=Math.min(110*dt,target?d:10)/(d||1);walk=d>0;
  if(walk){if(abs(dx)>.1)face=dx<0?-1:1;back=dy<-.3*abs(dx);if(free(x+dx*v,y))x+=dx*v;if(free(x,y+dy*v))y+=dy*v}
- camX+=(x-camX)*dt*6;camY+=(y-(H<350?26:60)-camY)*dt*6;
+ camX+=(x-camX)*dt*6;camY+=(y-(H<350?23:35)-camY)*dt*6;
  let p=people.findIndex(([a,b])=>hypot(a-x,b-y)<35);if(p!==near&&p>=0)note(people[p][3]);near=p;
  if(t>until)$('hint').style.display='none';
  c.save();c.translate(Math.round(W/2-camX),Math.round(H*.51-camY));rect(-2000,-2000,4000,4000,'#384d37');c.drawImage(bank,-700,-475);
  lights=[];let list=world.filter(o=>abs(o.a-camX)<W/2+110&&abs(o.b-camY)<H/2+165);
- for(let g of gems){let [a,b]=g;if(g[2])continue;if(hypot(a-x,b-y)<18){g[2]=true;count++;note(count===5?'A fonte de Âmbar despertou!':'Cristal de Âmbar · '+count+' de 5');continue}
+ for(let g of gems){let [a,b]=g;if(g[2])continue;if(hypot(a-x,b-y)<23){g[2]=true;count++;note(count===5?'A fonte de Âmbar despertou!':'Cristal de Âmbar · '+count+' de 5');continue}
  list.push({a,b,fn:()=>{let h=-16+3*sin(3*t+a);glow(0,h,21,'#ffc12add');poly('#ffba22',0,h-10,6,h,0,h+8,-6,h);poly('#fffbc0',0,h-10,0,h+8,-6,h)}})}
  $('goal').textContent=count===5?'◆ 5 / 5 ✓':'◆ '+count+' / 5';
  list.push({a:x,b:y,fn:()=>hero(actor,walk,face,back)});
