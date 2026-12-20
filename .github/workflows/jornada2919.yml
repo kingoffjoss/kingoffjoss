@@ -1,0 +1,119 @@
+name: Validar Menus e expedições V29.19
+on:
+  push:
+    branches: [testes/partida-v297]
+    paths: [reinos2919.html]
+permissions:
+  contents: read
+jobs:
+  chromium:
+    strategy:
+      fail-fast: false
+      matrix:
+        pair: [0,1,2]
+    env:
+      PAIR: ${{ matrix.pair }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /reinos295.html
+            /reinos2918.html
+            /reinos2919.html
+      - name: Preparar navegador
+        run: |
+          npm install --no-save playwright@1.56.1
+          google-chrome --version
+      - name: Verificar Menus e expedições no Chrome
+        run: |
+          mkdir evidencias
+          python3 -m http.server 8080 --bind 127.0.0.1 &
+          node <<'JS'
+          const {chromium}=require('playwright');
+          
+          (async()=>{
+           const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
+           let failed=0;
+           const pair=Number(process.env.PAIR);for(let r=pair%6;r<pair%6+1;r++){
+           const page=await browser.newPage({viewport:{width:1080,height:720}});
+           page.setDefaultTimeout(55000);
+           page.on('pageerror',e=>{console.log('ERRO',e.stack.slice(0,350));failed++});page.on('console',e=>{if(e.type()==='error'||e.type()==='warning'&&/recupera|falha|Error|ReferenceError/i.test(e.text()))console.log('ERRO',e.text().slice(0,260))});
+           page.on('dialog',d=>d.type()==='confirm'?d.accept():d.dismiss());
+           try{
+           await page.goto('http://127.0.0.1:8080/reinos2919.html');
+           await page.waitForSelector('#folk296');
+           const shot=async i=>console.log('FOTO'+i+':'+(await page.screenshot({type:'jpeg',quality:76})).toString('base64'));
+           const wait=async (n=2)=>{let t=await page.evaluate(()=>kingdoms22.diagnose().draws);await page.waitForFunction(([t,n])=>kingdoms22.diagnose().draws>=t+n||kingdoms22.diagnose().broken,[t,n]);if(await page.evaluate(()=>kingdoms22.diagnose().broken))throw Error('3D')};
+           const start=async (name,cls,race,sex='Masculino')=>{await page.evaluate(([name,cls,race,sex])=>{let f=document.querySelector('#birth');f.elements[0].value=name;document.querySelector('#sex13').value=sex;document.querySelector('#folk296').value=String(race);document.querySelector('#class299').value=cls;f.requestSubmit()},[name,cls,race,sex]);await page.waitForFunction(()=>running&&!isPaused()&&kingdoms22.diagnose().lastZone.startsWith('playhome0'));};
+           if(pair===0){
+           await start('Mira','kaelen',1);
+           await page.evaluate(()=>{
+            let pad={id:'Teste padrão',buttons:Array.from({length:17},()=>({pressed:false,value:0})),axes:[0,0,0,0]};
+            Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>[pad]});
+            window.stick318=(buttons=[],axes=[0,0,0,0])=>{pad.axes=axes;pad.buttons.forEach((b,i)=>{b.pressed=buttons.includes(i);b.value=Number(b.pressed)});pad23.poll(.016)};
+            stick318();stick318()
+           });
+           
+           console.log('PARTIDA',await page.evaluate(()=>{
+            let p=player,c=pc17(),o=stops13().find(v=>v.id==='medic');
+            p.orders14={20:4};p.x=o.x;p.y=o.y;nearbyNpc=nearbyPortal=null;
+            let w=p.equippedWeapon.id,go=()=>document.activeElement.dataset.go;
+            stick318([0]);stick318();
+            if(!document.querySelector('#dest13[open]')||go()!=='heal')throw Error('abrir '+[go(),near13()?.id,document.activeElement.id]);
+            stick318([15]);stick318();if(go()!=='buy'||w!==p.equippedWeapon.id)throw Error('direita '+go());
+            let pos=document.querySelector('#dest13 .order319 h3').getBoundingClientRect();
+            if(pos.width<245)throw Error('largura '+pos.width);
+            return [o.name,go(),pos.width]
+           }));await shot(10);
+           console.log('PARTIDA',await page.evaluate(()=>{
+            let p=player,n=p.potions,g=p.gold,c=pc17(),at=stops13().find(o=>o.id==='medic');
+            p.x=at.x;p.y=at.y;stick318([0]);stick318();
+            if(p.potions!==n+1||p.gold!==g-45||c.air15>0)throw Error('compra '+[p.potions,p.gold,n,g,c.air15]);
+            stick318([0]);stick318();stick318([1]);stick318([1]);stick318();
+            if(isPaused()||p.dashTimer>0||c.air15>0)throw Error('voltar');
+            stick318([1],[.4,-.8,0,0]);if(!(c.air15>0)||pad23.y>=0)throw Error('salto');
+            stick318();stick318([2]);stick318();if(!(p.dashTimer>0))throw Error('dash');
+            return ['A interagir, A comprar, B sair sem pular, B pular, X dash',g-p.gold]
+           }));await wait(2);await shot(11)
+           }else if(pair===1){
+           await start('1635','kaelen',0);
+           await page.evaluate(()=>{let o=stops13().find(o=>o.id==='medic');player.orders14={20:4};player.x=o.x;player.y=o.y;neighbors13(o)});
+           await page.keyboard.press('ArrowRight');if(!await page.evaluate(()=>document.activeElement.dataset.go==='buy'))throw Error('direita');
+           await page.keyboard.press('b');if(await page.evaluate(()=>isPaused()))throw Error('B');
+           await page.keyboard.press('i');await page.keyboard.press('ArrowDown');await page.keyboard.press('e');await shot(12);await page.keyboard.press('b');
+           console.log('PARTIDA',await page.evaluate(()=>[isPaused(),invTab]));
+           await page.click('#guild291');await page.keyboard.press('ArrowDown');await page.keyboard.press('b');
+           if(await page.evaluate(()=>isPaused()))throw Error('guilda');
+           await page.keyboard.press('p');await page.keyboard.press('ArrowDown');await page.keyboard.press('b');if(await page.evaluate(()=>isPaused()))throw Error('pausa');
+           console.log('PARTIDA teclado, inventário, guilda e pausa OK')
+           }else if(pair===2){
+           await start('Mira','kaelen',0);
+           await page.evaluate(()=>{
+            let pad={id:'Teste padrão',buttons:Array.from({length:17},()=>({pressed:false,value:0})),axes:[0,0,0,0]};
+            Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>[pad]});
+            window.stick318=(buttons=[],axes=[0,0,0,0])=>{pad.axes=axes;pad.buttons.forEach((b,i)=>{b.pressed=buttons.includes(i);b.value=Number(b.pressed)});pad23.poll(.016)};
+            stick318();stick318()
+           });
+           
+           console.log('PARTIDA',await page.evaluate(()=>{
+            const press=i=>{stick318([i]);stick318()};
+            let p=player,n=p.potions,w=p.equippedWeapon.id;
+            let checks=[];
+            for(let run of [()=>{p.x=800;p.y=540;water13()},()=>openNpcModal(VILLAGE_NPCS[0]),()=>toggleCatalog25(),()=>toggleMap24(),()=>toggleHelp(),()=>toggleInventory(),()=>document.getElementById('group294').click(),()=>togglePause(),()=>document.getElementById('toggle14').click()]){
+            run();press(13);press(15);checks.push(document.activeElement.id||document.activeElement.tagName);press(1);
+            if(isPaused()||p.dashTimer>0||pc17().air15>0||w!==p.equippedWeapon.id||n!==p.potions)throw Error('B '+checks+' '+document.activeElement.id)
+            }
+            return checks
+           }));
+           await wait();await shot(13)
+           }
+           }catch(e){failed++;console.log('FALHOU',r,e.stack.slice(0,470));console.log('FOTO9:'+(await page.screenshot({type:'jpeg',quality:53}).catch(()=>Buffer.alloc(0))).toString('base64'))}
+           finally{await page.close()}
+           }
+           await browser.close();if(failed)process.exitCode=1
+          })().catch(e=>{console.error(e);process.exit(1)})
+          JS
