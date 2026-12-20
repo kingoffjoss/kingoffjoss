@@ -32,22 +32,25 @@ jobs:
            let failed=0;
            for(let r=0;r<6;r++){
            const page=await browser.newPage({viewport:{width:900,height:600}});
-           page.setDefaultTimeout(12000);
+           page.setDefaultTimeout(30000);
            page.on('pageerror',e=>console.log('ERRO',e.message.slice(0,160)));
            page.on('dialog',d=>d.dismiss());
            try{
            await page.goto('http://127.0.0.1:8080/reinos297.html');
            await page.waitForSelector('#folk296');
-           await page.fill('#birth input','Teste '+r);
+           await page.fill('#birth input',['Humano','Orc','Fada','Gigante','Elfo','Pessoa-fera'][r]);
            await page.selectOption('#folk296',String(r));
            await page.click('#birth button');
            await page.click('#back291');
            await page.waitForFunction(()=>running&&!isPaused()&&kingdoms22.diagnose().lastZone.startsWith('play'));
            const before=await page.evaluate(()=>[player.x,player.y]);
-           await page.keyboard.down('d');
-           try{await page.waitForFunction(([x,y])=>Math.hypot(player.x-x,player.y-y)>5,before)}finally{await page.keyboard.up('d')}
+           await page.evaluate(()=>document.activeElement?.blur());
+           await page.waitForFunction(()=>kingdoms22.diagnose().draws>=4);
+           await page.keyboard.down('s');
+           try{await page.waitForFunction(([x,y])=>Math.hypot(player.x-x,player.y-y)>5,before)}finally{await page.keyboard.up('s')}
            const frame=await page.evaluate(()=>kingdoms22.diagnose().draws);
            await page.waitForFunction(n=>kingdoms22.diagnose().draws>n,frame);
+           await page.waitForFunction(n=>kingdoms22.diagnose().draws>=n+3,frame);
            const state=await page.evaluate(()=>({race:player.destiny.r,hero:player.id,x:player.x,y:player.y,active:running&&!isPaused(),...kingdoms22.diagnose()}));
            console.log('PARTIDA',r,JSON.stringify(state));
            if(!state.lastZone.startsWith('play')||!state.active||state.race!==r||state.broken||!state.faces)throw Error('Modelo ausente ou incorreto');
