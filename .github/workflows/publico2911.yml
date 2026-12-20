@@ -1,0 +1,82 @@
+name: Validar o jogo publicado V29.11
+on:
+  push:
+    branches: [testes/partida-v297]
+    paths: [.github/workflows/publico2911.yml]
+permissions:
+  contents: read
+jobs:
+  chromium:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 7c746e1b752c2ec60d21da9b66ce1e213ae9f259
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /reinos295.html
+            /reinos2911.html
+      - name: Preparar navegador
+        run: |
+          npm install --no-save playwright@1.56.1
+          google-chrome --version
+      - name: Comparar HTML do Pages e migrar personagem da V29.10 no Chrome
+        run: |
+          mkdir evidencias
+          for n in {1..16}; do
+            curl -sL "https://kingoffjoss.github.io/kingoffjoss/reinos2911.html?v=2911&check=$n" -o /tmp/game
+            if cmp -s reinos2911.html /tmp/game; then break; fi
+            sleep 6
+          done
+          cmp reinos2911.html /tmp/game
+          node <<'JS'
+          const {chromium}=require('playwright');
+          
+          (async()=>{
+           const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
+           let failed=0;
+           for(let r=0;r<1;r++){
+           const page=await browser.newPage({viewport:{width:1280,height:720}});
+           page.setDefaultTimeout(30000);
+           page.on('pageerror',e=>{failed++;console.log('ERRO',e.message.slice(0,160))});
+           page.on('dialog',d=>d.dismiss());
+           try{
+           await page.goto('https://kingoffjoss.github.io/kingoffjoss/reinos2910.html?v=2910');
+           await page.waitForSelector('#folk296');
+           await page.fill('#birth input',['Humano','Orc','Fada','Gigante','Elfo','Pessoa-fera'][r]);
+           await page.selectOption('#folk296',String(r));await page.selectOption('#class299','mage');
+           await page.click('#birth button');
+           await page.click('[data-coast="2"]');
+           await page.waitForFunction(()=>coast295===2&&running);
+           const old=await page.evaluate(()=>{let p=stones295()[0];player.x=p.x;player.y=p.y;gather295();return localStorage.getItem('kingoffjoss_rpg_save_v2910')});
+           await page.goto('https://kingoffjoss.github.io/kingoffjoss/reinos2911.html?v=2911');
+           await page.waitForSelector('#continue1811');
+           const baseline=await page.evaluate(()=>localStorage.getItem('kingoffjoss_rpg_save_v2910'));
+           if(!old||!baseline)throw Error('Sem progresso da V29.10');
+           await page.click('#continue1811');
+           await page.waitForFunction(()=>running&&player?.coastLoot295?.['2-0']&&kingdoms22.diagnose().draws>2);
+           const oldId=JSON.parse(baseline).player.equippedWeapon;
+           if(!await page.evaluate(id=>player.equippedWeapon.id===id&&player.weapons.some(w=>w.bound10===player.id),oldId))throw Error('Equipamento legado');
+           await page.click('#guild291');await page.click('[data-coast="6"]');
+           await page.waitForFunction(()=>coast295===6&&kingdoms22.diagnose().lastZone.startsWith('playhome6'));
+           const steady=await page.evaluate(()=>{document.activeElement?.blur();return kingdoms22.diagnose()});
+           if(!steady.gl||!Number.isFinite(steady.lights11))throw Error('WebGL');
+           await page.keyboard.down('w');
+           try{await page.waitForFunction(()=>player.coastLoot295?.['6-0'])}finally{await page.keyboard.up('w')}
+           if(!await page.evaluate(old=>localStorage.getItem('kingoffjoss_rpg_save_v2910')===old&&!!JSON.parse(localStorage.getItem('kingoffjoss_rpg_save_v2911')).player.coastLoot295['6-0']&&quest299.id===6&&enemies.length>0&&player.destiny.r===0&&!kingdoms22.diagnose().broken,baseline))throw Error('Save');
+           console.log('PARTIDA Migração e coleta por teclado OK');
+           if(!await page.evaluate(id=>player.equippedWeapon.bound10===player.id&&player.weapons.some(w=>w.id===id),oldId))throw Error('arma de classe');
+           await page.keyboard.press('5');await page.waitForFunction(()=>player.cd10>0);console.log('PARTIDA técnica OK');
+           await page.waitForFunction(before=>kingdoms22.diagnose().draws>=before+7,steady.draws,{timeout:45000});
+           const after=await page.evaluate(()=>kingdoms22.diagnose());
+           if(after.lights11!==steady.lights11||after.broken||!after.gl)throw Error('Iluminação');
+           console.log('PARTIDA luzes estáveis',after.lights11,after.draws-steady.draws,'quadros');
+           console.log('FOTO0:'+(await page.screenshot({type:'jpeg',quality:75})).toString('base64'));
+           }catch(e){failed++;console.log('FALHOU',r,e.message.slice(0,360));console.log('FOTO9:'+(await page.screenshot({type:'jpeg',quality:58})).toString('base64'));if(!r)break}
+           finally{await page.close()}
+           }
+           await browser.close();if(failed)process.exitCode=1
+          })().catch(e=>{console.error(e);process.exit(1)})
+          JS
