@@ -40,7 +40,7 @@ jobs:
            for(let r=Number(process.env.PAIR)*2;r<Number(process.env.PAIR)*2+2;r++){
            const page=await browser.newPage({viewport:{width:800,height:540}});
            page.setDefaultTimeout(30000);
-           page.on('pageerror',e=>{console.log('ERRO',e.stack.slice(0,350));failed++});page.on('console',e=>{if(e.type()==='error'||e.text().startsWith('kit'))console.log('ERRO',e.text().slice(0,200))});
+           page.on('pageerror',e=>{console.log('ERRO',e.stack.slice(0,350));failed++});page.on('console',e=>{if(e.type()==='error')console.log('ERRO',e.text().slice(0,200))});
            page.on('dialog',d=>d.type()==='confirm'?d.accept():d.dismiss());
            try{
            await page.goto('http://127.0.0.1:8080/reinos2910.html');
@@ -50,7 +50,7 @@ jobs:
            const selected=['kingoffjoss','assassin','paladin','kaelen','ranger','mage'][r];
            await page.selectOption('#class299',selected);
            await page.waitForFunction(()=>!document.getElementById('look10').hidden&&kingdoms22.diagnose().lastZone==='gallery');
-           await page.waitForTimeout(220);
+           await page.waitForTimeout(220);if(await page.locator('#look10').isHidden())throw Error('prévia');
            console.log('FOTO'+(r+20)+':'+(await page.screenshot({type:'jpeg',quality:78})).toString('base64'));
            await page.click('#look10 footer button:nth-of-type(2)');
            await page.click('#birth button');
@@ -93,7 +93,7 @@ jobs:
              const start=player.mp;class10();ok(cast10&&player.cd10>0&&player.mp<start,'técnica');
              const saved=player.mp;class10();ok(player.mp===saved,'recarga');
              for(let u=0;u<24;u++)tick10(.05);ok(boss.hp<9999,'impacto '+info.name);
-             console.log('kit',info.name,boss.hp);
+             if(info.bound10==='mage')ok(ec17(boss).effects.freeze?.root>0,'gelo');if(info.bound10==='kaelen')ok(ec17(boss).effects.stagger,'atordoamento');for(let j=0;j<70;j++)tickStatuses17(boss,.05);ok(!ec17(boss).effects.stagger&&!ec17(boss).effects.freeze,'expiração');
              player.cd10=0;
              for(let frac of [1,.64,.31]){boss.hp=Math.ceil(boss.maxHp*frac);boss.teleCd=0;tickEnemies17(.03)}
              ok(ec17(boss).phase===3&&bossTelegraphs.length+hostile17.length>0,'fases');
@@ -103,6 +103,7 @@ jobs:
            await page.waitForFunction(()=>!kingdoms22.diagnose().broken&&quest299.stage===1&&quest299.boss.hp>0);
            await page.keyboard.press('5');await page.waitForFunction(()=>player.cd10>0);
            await page.waitForTimeout(260);await pic(r+10);
+           await page.waitForFunction(()=>!cast10&&!kingdoms22.diagnose().broken);
            console.log('PARTIDA',await page.evaluate(n=>{
              if(kingdoms22.diagnose().broken)throw Error('3D');
              sail295(0);sail295(n);if(quest299.stage!==1)throw Error('retomar');
