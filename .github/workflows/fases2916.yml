@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pair: [8,9,10,3,2,0]
+        pair: [11,8,9,3,2,4,7]
     env:
       PAIR: ${{ matrix.pair }}
     runs-on: ubuntu-24.04
@@ -48,7 +48,28 @@ jobs:
            const shot=async i=>console.log('FOTO'+i+':'+(await page.screenshot({type:'jpeg',quality:76})).toString('base64'));
            const wait=async (n=2)=>{let t=await page.evaluate(()=>kingdoms22.diagnose().draws);await page.waitForFunction(([t,n])=>kingdoms22.diagnose().draws>=t+n||kingdoms22.diagnose().broken,[t,n]);if(await page.evaluate(()=>kingdoms22.diagnose().broken))throw Error('3D')};
            const start=async (name,cls,race,sex='Masculino')=>{await page.evaluate(([name,cls,race,sex])=>{let f=document.querySelector('#birth');f.elements[0].value=name;document.querySelector('#sex13').value=sex;document.querySelector('#folk296').value=String(race);document.querySelector('#class299').value=cls;f.requestSubmit()},[name,cls,race,sex]);await page.waitForFunction(()=>running&&!isPaused()&&kingdoms22.diagnose().lastZone.startsWith('playhome0'));};
-           if(pair===8){
+           if(pair===11){
+           await start('1635','kaelen',0);
+           console.log('PARTIDA',await page.evaluate(()=>{
+           sail295(2);enemies=[];equipWeapon('w13');secondary15('w1');
+           if(left15()?.id!=='w1')throw Error('espada');
+           let gun=player.equippedWeapon,sword=left15();gun.refine=4;sword.refine=9;
+           let e=spawn299(player.x,player.y-41,0);e.hp=e.maxHp=10000;player.invuln=8;duel26().target=e;
+           let m=moveState26(player);pc17().chainTime=0;player.attackCd=0;doAttack();
+           let p=projectiles.find(o=>o.hand316?.kind==='pistol');
+           if(p?.dmg!==number316(gun)||p.hand316.side!=='D')throw Error('tiro '+[p?.dmg,number316(gun)]);
+           player.attackCd=0;doAttack();if(m.hit15!==sword)throw Error('espada incorreta');tickProjectiles23(.09);
+           if(!floatTexts.some(x=>x.text.startsWith('D · Pistola'))||!floatTexts.some(x=>x.text.startsWith('E · Espada')))throw Error('atribuição '+floatTexts.map(x=>x.text));
+           let result=[number316(gun),number316(sword),floatTexts.filter(x=>/Pistola|Espada/.test(x.text)).map(x=>x.text)];
+           equipWeapon('w1');player.attackCd=0;doAttack();player.attackCd=0;doAttack();tickProjectiles23(.09);
+           if(!floatTexts.some(x=>x.text.startsWith('E · Pistola'))||!floatTexts.some(x=>x.text.startsWith('D · Espada')))throw Error('mãos invertidas');
+           return result
+           }));await wait();await shot(110);
+           await page.click('#bag14');await shot(111);
+           let stats=await page.evaluate(()=>[document.getElementById('loadout-label-weapon16').parentElement.innerText,document.getElementById('loadout-label-shield16').parentElement.innerText]);
+           console.log('PARTIDA',stats);if(stats.some(t=>!t.includes('Dano')))throw Error('danos');
+           await page.evaluate(()=>setInvTab('stats'));await shot(112);
+           }else if(pair===8){
            await start('Ari','ranger',4,'Feminino');await wait();await shot(80);
            console.log('PARTIDA',await page.evaluate(()=>{
            if(!holster316()||player.equippedWeapon.kind!=='bow')throw Error('arco');
