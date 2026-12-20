@@ -1,4 +1,4 @@
-name: Validar armas e guarda V29.15
+name: Validar combate e saltos V29.15
 on:
   push:
     branches: [testes/partida-v297]
@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pair: [1,2]
+        pair: [0,1,2,3,4]
     env:
       PAIR: ${{ matrix.pair }}
     runs-on: ubuntu-24.04
@@ -27,7 +27,7 @@ jobs:
         run: |
           npm install --no-save playwright@1.56.1
           google-chrome --version
-      - name: Verificar armas e guarda no Chrome
+      - name: Verificar combate e saltos no Chrome
         run: |
           mkdir evidencias
           python3 -m http.server 8080 --bind 127.0.0.1 &
@@ -48,7 +48,55 @@ jobs:
            const shot=async i=>console.log('FOTO'+i+':'+(await page.screenshot({type:'jpeg',quality:76})).toString('base64'));
            const wait=async (n=2)=>{let t=await page.evaluate(()=>kingdoms22.diagnose().draws);await page.waitForFunction(([t,n])=>kingdoms22.diagnose().draws>=t+n||kingdoms22.diagnose().broken,[t,n]);if(await page.evaluate(()=>kingdoms22.diagnose().broken))throw Error('3D')};
            const start=async (name,cls,race,sex='Masculino')=>{await page.evaluate(([name,cls,race,sex])=>{let f=document.querySelector('#birth');f.elements[0].value=name;document.querySelector('#sex13').value=sex;document.querySelector('#folk296').value=String(race);document.querySelector('#class299').value=cls;f.requestSubmit()},[name,cls,race,sex]);await page.waitForFunction(()=>running&&!isPaused()&&kingdoms22.diagnose().lastZone.startsWith('playhome0'));};
-           if(pair===2){
+           if(pair===3){
+           await start('Lira','kaelen',4,'Feminino');
+           console.log('PARTIDA',await page.evaluate(()=>{
+           let p=player,c=pc17();c.stamina=100;keys.d=true;
+           for(let n=0;n<5;n++){
+           p.aimAngle=n*1.17;doDash();
+           if(Math.abs(p.dashVx-760*Math.cos(n*1.17))>.001||Math.abs(p.dashVy-760*Math.sin(n*1.17))>.001||p.dashCd||c.stamina!==80-20*n)throw Error('dash '+[n,c.stamina,p.dashVx,p.dashVy,p.aimAngle]);
+           p.dashTimer=0
+           }doDash();if(p.dashTimer>0)throw Error('sem vigor');keys.d=false;
+           c.stamina=100;sail295(2);let y=player.y;player.y=729;vault15(.01,800,y);if(p.y!==757)throw Error('barreira '+p.y);
+           return 'cinco dashes direcionais, sem vigor e colisão OK'
+           }));
+           await page.keyboard.press('Space');
+           console.log('PARTIDA',await page.evaluate(()=>{
+           let p=player,c=pc17();if(!(c.air15>0))throw Error('espaço');
+           let before=c.air15;jump15();if(before!==c.air15)throw Error('duplo');
+           c.air15=.5;p.y=705;vault15(.04,800,757);return ['salto',high15(),p.y,c.cross15]
+           }));
+           await wait(1);await shot(30);
+           console.log('PARTIDA',await page.evaluate(()=>{
+           let p=player,c=pc17();vault15(1,800,p.y);if(p.trials15?.leap!==1)throw Error('crédito '+JSON.stringify(p.trials15));
+           for(let o of track15().slice(1,3)){p.x=o.x;p.y=o.y+31;jump15();vault15(.21,p.x,p.y);p.y-=57;vault15(.2,p.x,o.y+31);vault15(.4,p.x,p.y)}
+           if(p.trials15.leap!==3)throw Error('travessia');return '3 saltos OK'
+           }));
+           await page.keyboard.press('F3');await page.click('[data-go=hunts15]');await shot(31);await page.click('[data-go=leap]');
+           if(!await page.evaluate(()=>player.weapons.some(w=>w.id==='v15bow')&&player.paid15.leap))throw Error('prêmio');
+           console.log('PARTIDA missões e prêmio OK')
+           }else if(pair===4){
+           for(let i=0;i<7;i++){
+           await page.selectOption('#folk296',String(i));await page.waitForTimeout(420);if(i===2||i===6)await shot(40+i)
+           }
+           await start('Luna','ranger',2,'Feminino');
+           console.log('PARTIDA',await page.evaluate(()=>{
+           sail295(2);let e=spawn299(800,680),p=player;lord299(quest299);let b=quest299.boss;
+           b.x=800;b.y=656;let hp=e.hp;let hit=player.equippedWeapon.dmg+p.stats.for*.9;if(e.hp<2.9*hit||b.hp<15*hit)throw Error('força '+[e.hp,b.hp,hit]);
+           return ['7 raças, golpe, vida e dano de criatura e chefe',hit,e.hp,e.dmg,b.hp,b.dmg]
+           }));
+           await wait(2);await shot(47);
+           console.log('PARTIDA',await page.evaluate(()=>{
+           let b=quest299.boss,c=ec17(b);b.hp=b.maxHp*.65;tickEnemies17(.02);
+           if(!c.surge15)throw Error('fase');return ['onda',c.phase,c.surge15]
+           }));
+           await wait();await shot(48);
+           console.log('PARTIDA',await page.evaluate(()=>{
+           let b=quest299.boss,c=ec17(b),p=player;
+           c.surge15=.53;c.sx15=p.x;c.sy15=p.y-29;c.resolved15=false;p.invuln=0;let hp=p.hp;pc17().air15=.35;quake15(b,c,.08);if(hp!==p.hp||!p.trials15?.wave)throw Error('salto onda');
+           pc17().air15=0;c.surge15=.53;c.resolved15=false;quake15(b,c,.08);if(p.hp>=hp)throw Error('atingir');return 'salto evita dano da onda OK'
+           }));
+           }else {if(pair===2){
            await start('Escudeiro','kaelen',1);
            await page.evaluate(()=>{sail295(2);equipWeapon('w6');document.activeElement?.blur()});
            await page.keyboard.down('g');
@@ -65,7 +113,7 @@ jobs:
            let c=pc17();c.stamina=100;player.attackCd=0;bash15();if(!c.bashCD15||c.stamina!==80||e.hp>=900||!ec17(e).effects.stagger)throw Error('pancada '+[c.bashCD15,e.hp,player.aimAngle]);
            let hp=e.hp;bash15();if(e.hp!==hp)throw Error('recarga');return 'pancada, custo e recarga OK'
            }));await wait();await shot(22);
-           }else await start(pair?'1635':'Kora','kaelen',6,pair?'Masculino':'Feminino');
+           }else {await start(pair?'1635':'Kora','kaelen',6,pair?'Masculino':'Feminino');
            if(!pair){
            console.log('PARTIDA',await page.evaluate(()=>{
            let assert=(cond,s)=>{if(!cond)throw Error(s)};
@@ -103,6 +151,8 @@ jobs:
            }
            console.log('PARTIDA alternância, arco e armas pesadas OK')
            }
+           }}
+           
            }catch(e){failed++;console.log('FALHOU',r,e.stack.slice(0,470));console.log('FOTO9:'+(await page.screenshot({type:'jpeg',quality:53}).catch(()=>Buffer.alloc(0))).toString('base64'))}
            finally{await page.close()}
            }
