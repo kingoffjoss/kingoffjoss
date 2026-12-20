@@ -1,0 +1,88 @@
+name: Validar poderes V29.13
+on:
+  push:
+    branches: [testes/partida-v297]
+    paths: [reinos2913.html, .github/workflows/poderes2913.yml]
+permissions:
+  contents: read
+jobs:
+  chromium:
+    strategy:
+      fail-fast: false
+      matrix:
+        pair: [0]
+    env:
+      PAIR: ${{ matrix.pair }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /reinos295.html
+            /reinos2913.html
+      - name: Preparar navegador
+        run: |
+          npm install --no-save playwright@1.56.1
+          google-chrome --version
+      - name: Verificar grimório, efeitos e recargas
+        run: |
+          mkdir evidencias
+          python3 -m http.server 8080 --bind 127.0.0.1 &
+          node <<'JS'
+          const {chromium}=require('playwright');
+          
+          (async()=>{
+           const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
+           let failed=0;
+           const pair=Number(process.env.PAIR);for(let r=pair%6;r<pair%6+1;r++){
+           const page=await browser.newPage({viewport:{width:912,height:600}});
+           page.setDefaultTimeout(62000);
+           page.on('pageerror',e=>{console.log('ERRO',e.stack.slice(0,350));failed++});page.on('console',e=>{if(e.type()==='error'||e.type()==='warning'&&/recupera|falha|Error|ReferenceError/i.test(e.text()))console.log('ERRO',e.text().slice(0,260))});
+           page.on('dialog',d=>d.type()==='confirm'?d.accept():d.dismiss());
+           try{
+           await page.goto('http://127.0.0.1:8080/reinos2913.html');
+           await page.waitForSelector('#folk296');
+           await page.fill('#birth input',['Humano','Orc','Fada','Gigante','Elfo','Pessoa-fera'][r]);
+           await page.selectOption('#folk296',String(r));
+           const selected=['kingoffjoss','assassin','paladin','kaelen','ranger','mage'][r];
+           await page.selectOption('#class299',selected);
+           await page.waitForFunction(()=>!document.getElementById('look10').hidden&&kingdoms22.diagnose().lastZone==='gallery');
+           await page.waitForTimeout(220);if(await page.locator('#look10').isHidden())throw Error('prévia');
+           console.log('FOTO'+(r+20)+':'+(await page.screenshot({type:'jpeg',quality:78})).toString('base64'));
+           await page.click('#look10 footer button:nth-of-type(2)');
+           await page.click('#birth button');
+           if(!await page.evaluate(([id,n])=>player.id===id&&player.destiny.r===n,[selected,r]))throw Error('Seleção');
+           console.log('PARTIDA',r,selected);
+           await page.click('#open12');
+           await page.click('[data-trip12="8"]');
+           await page.waitForFunction(()=>running&&!isPaused()&&kingdoms22.diagnose().lastZone.startsWith('playhome8'));
+           console.log('PARTIDA',await page.evaluate(()=>{
+           let P=player;
+           if(!P.spells.some(s=>s.id==='s9')||!P.spells.some(s=>s.id==='s10')||!P.spells.some(s=>s.id==='s11'))throw Error('aprendizado');
+           P.spells=SPELL_CATALOG.slice();P.hp=56;P.invuln=99;P.x=800;P.y=800;
+           for(let e of enemies){e.x=800;e.y=700;e.hp=e.maxHp=100000;e.spd=0}
+           let all=[];
+           for(let i=0;i<11;i++){
+            P.mp=P.maxMp;P.spellCds=[0,0,0];P.equippedSpells=[i,(i+1)%11,(i+2)%11];let s=P.spells[i],start=P.hp,life=enemies.map(e=>e.hp),before=projectiles.length;
+            castEquippedSpell(0);
+            if(P.spellCds[0]!==s.cd||P.mp!==P.maxMp-s.mana)throw Error('custo '+i);
+            castEquippedSpell(0);if(P.mp!==P.maxMp-s.mana)throw Error('recarga '+i);
+            if(i===8&&enemies.some((e,j)=>e.hp>=life[j]||!ec17(e).effects.shock))throw Error('raio');
+            if(i===9&&projectiles.length!==before+5)throw Error('leque');
+            if(i===10&&P.hp<=start)throw Error('dreno');
+            all.push(s.id)
+           }
+           return all.join(',')
+           }));
+           await page.waitForTimeout(2000);
+           await page.waitForFunction(()=>!bursts13.length&&!kingdoms22.diagnose().broken);
+           console.log('PARTIDA efeitos OK');
+           }catch(e){failed++;console.log('FALHOU',r,e.stack.slice(0,470));console.log('FOTO9:'+(await page.screenshot({type:'jpeg',quality:53}).catch(()=>Buffer.alloc(0))).toString('base64'))}
+           finally{await page.close()}
+           }
+           await browser.close();if(failed)process.exitCode=1
+          })().catch(e=>{console.error(e);process.exit(1)})
+          JS
