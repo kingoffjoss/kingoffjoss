@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pair: [11,8,9,3,2,4,7]
+        pair: [12,11]
     env:
       PAIR: ${{ matrix.pair }}
     runs-on: ubuntu-24.04
@@ -48,7 +48,21 @@ jobs:
            const shot=async i=>console.log('FOTO'+i+':'+(await page.screenshot({type:'jpeg',quality:76})).toString('base64'));
            const wait=async (n=2)=>{let t=await page.evaluate(()=>kingdoms22.diagnose().draws);await page.waitForFunction(([t,n])=>kingdoms22.diagnose().draws>=t+n||kingdoms22.diagnose().broken,[t,n]);if(await page.evaluate(()=>kingdoms22.diagnose().broken))throw Error('3D')};
            const start=async (name,cls,race,sex='Masculino')=>{await page.evaluate(([name,cls,race,sex])=>{let f=document.querySelector('#birth');f.elements[0].value=name;document.querySelector('#sex13').value=sex;document.querySelector('#folk296').value=String(race);document.querySelector('#class299').value=cls;f.requestSubmit()},[name,cls,race,sex]);await page.waitForFunction(()=>running&&!isPaused()&&kingdoms22.diagnose().lastZone.startsWith('playhome0'));};
-           if(pair===11){
+           if(pair===12){
+           await start('1635','kaelen',0);
+           await page.evaluate(()=>{equipWeapon('w1');player.sovereignCharge=100;player.skillCd=0;document.activeElement.blur()});
+           await page.keyboard.press('x');await page.waitForFunction(()=>player.sovereignMode);
+           console.log('PARTIDA',await page.evaluate(()=>{
+           let p=player;if(p.sovereignTimer<58||p.sovereignTimer>60||p.rank!=='SSS+')throw Error('ativação '+p.sovereignTimer);
+           let before=number316(p.equippedWeapon);p.sovereignTimer=60;
+           for(let j=0;j<600;j++)update(.05);updateHud();renderV12Hud();let label=document.getElementById('special-label').textContent,bar=document.getElementById('special-bar').style.width;
+           if(Math.abs(p.sovereignTimer-30)>.001||Math.abs(parseFloat(bar)-50)>.02||!label.includes('30s')&&!label.includes('31s'))throw Error('metade '+[p.sovereignTimer,label,bar]);
+           for(let j=0;j<599;j++)update(.05);if(!p.sovereignMode)throw Error('fim precoce');
+           update(.051);if(p.sovereignMode||p.sovereignTimer>0||p.rank==='SSS+'||before-number316(p.equippedWeapon)!==35)throw Error('expiração '+[p.sovereignTimer,p.rank]);
+           p.survivalUsed=false;p.hp=0;handleDeath();if(!p.sovereignMode||p.sovereignTimer!==60)throw Error('sobrevivência');
+           return [label,bar,'60 s, bônus, expiração e sobrevivência OK']
+           }));await wait();await shot(120)
+           }else if(pair===11){
            await start('1635','kaelen',0);
            console.log('PARTIDA',await page.evaluate(()=>{
            sail295(2);enemies=[];equipWeapon('w13');secondary15('w1');
