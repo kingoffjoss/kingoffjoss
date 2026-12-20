@@ -1,0 +1,70 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Reinos de Âmbar V29.8</title>
+<body style="background:#091627;color:#fff;font:16px system-ui">Preparando o arquipélago…
+<script>
+function tracker296(){
+ const hud=document.createElement('aside');
+ hud.style.cssText='position:fixed;top:23%;right:10px;z-index:40;pointer-events:none;background:#07192bea;border:1px solid #ad935c;border-radius:12px;color:#ffe3a3;text-align:center;font:600 12px system-ui;padding:8px;max-width:32vw';
+ hud.hidden=true;
+ hud.innerHTML='<div></div><canvas width="280" height="220" style="display:block;position:static;width:min(140px,28vw,29vh);height:auto;margin:auto"></canvas><span></span>';
+ document.body.append(hud);
+ const c=hud.querySelector('canvas').getContext('2d');
+ function dot(x,y,r,color){
+ c.beginPath();c.arc(140+(x-800)*.16,110+(y-550)*.16,r,0,Math.PI*2);c.fillStyle=color;c.fill()
+ }
+ setInterval(()=>{
+ hud.hidden=!running||!player||!inVillage||!coast295||isPaused();
+ if(hud.hidden)return;
+ const loot=player.coastLoot295||{},remaining=stones295().filter(p=>!loot[p.key]);
+ const dist=p=>Math.hypot(player.x-p.x,player.y-p.y);
+ remaining.sort((a,b)=>dist(a)-dist(b));
+ hud.firstChild.textContent=ports295[coast295]+' · '+(5-remaining.length)+'/5';
+ c.clearRect(0,0,280,220);
+ c.strokeStyle='#456171';c.lineWidth=2;
+ for(let r of [42,86]){c.beginPath();c.arc(140,110,r,0,Math.PI*2);c.stroke()}
+ const target=remaining[0];
+ if(target){
+ c.beginPath();c.moveTo(140+(player.x-800)*.16,110+(player.y-550)*.16);
+ c.lineTo(140+(target.x-800)*.16,110+(target.y-550)*.16);c.setLineDash([5,6]);c.strokeStyle='#ffdc84';c.stroke();c.setLineDash([]);
+ }
+ for(const p of remaining)dot(p.x,p.y,p===target?10:6,'#ffd363');
+ dot(player.x,player.y,9,'#56f6e5');
+ hud.lastChild.textContent=target?'◆ '+Math.round(dist(target)/27)+' m · +40 ouro':'✓ Área concluída';
+ },150)
+}
+(async()=>{
+ try{
+ const response=await fetch('./reinos295.html');
+ if(!response.ok)throw Error();
+ const html=await response.text();
+ if(!html.includes('function stones295()'))throw Error();
+ const updated=html
+.replace("let stage=i>=5?","let stage=i>=5&&i<9?")
+.replace("if(i>=5){cyl(0,-.076","if(i>=5&&i<9){cyl(0,-.076")
+.replace("if(i>=7){\n let boss","if(i===9||i===10){\n const hero=player?.id||'kaelen';\n camera([0,1.72,4.85],[0,1.36,0],1.06);\n for(let j=-1;j<=1;j++){\n const r=(i-9)*3+j+1;\n const model=newActor(j*2.31,0,PI+angle-.30*j,hero,{destiny:{r}});\n knight(model,t)\n }\n }else if(i>=7){\n let boss")
+.replace("PI+angle-.30*j,id);","PI+angle-.30*j,id,{destiny:player?.destiny,equippedShield:['kingoffjoss','kaelen','paladin'].includes(id)?{id:'sh2'}:null});")
+.replace("if(index>=5)return animals();","if(index===9||index===10){\n const names=['Humano','Orc','Fada','Gigante','Elfo','Pessoa-fera'],desc=['Porte médio','Presas e crista','Asas luminosas','Chifres dourados','Orelhas longas','Cauda e focinho'];\n const start=3*(index-9);\n sheet.querySelector('footer').innerHTML=names.slice(start,start+3).map((n,j)=>'<strong>'+n+'<small>'+desc[start+j]+'</small></strong>').join('');\n return\n }if(index>=5)return animals();")
+.replace("'Monstros','Chefes'].entries()","'Monstros','Chefes','Raças I','Raças II'].entries()")
+.replace("if(folk===4)for(let j of [-1,1])beam([j*.144,.108,0],[j*.468,.307,.08],.101,'ffce9f',1,.004);","if(folk===1)for(let n=0;n<7;n++){\n const v=n/6;\n beam([0,.29-.18*v,-.12+.32*v],[0,.55-.32*v,-.09+.45*v],.076,'982b1a',1,.026)\n}\nif(folk===4)for(let j of [-1,1]){\n beam([j*.144,.108,0],[j*.55,.39,.15],.11,'ffce9f',1,.004);\n oval(j*.34,.21,.107,.034,.058,.034,'54ffc0',2,6,4)\n}")
+ .replace('O destino escolhe sua raça, classe e bênção.', 'Escolha uma raça ou deixe o destino decidir. Classe e bênção são sorteadas.')
+ .replace('<button>Descobrir meu destino　→', '<label>Raça<select id="folk296"><option value="">Sortear raça</option></select></label><p id="trait296" aria-live="polite" style="color:#f7da99;margin:0 0 9px"></p><button>Descobrir meu destino　→')
+ .replace("function init(){let r=pick(6)", "function init(choice=''){let r=/^[0-5]$/.test(choice)?Number(choice):pick(6)")
+ .replace('player.sex=e.target.elements[1].value;init();', "player.sex=e.target.elements[1].value;init($('folk296').value);")
+ .replace("$('difficulty294').append", `
+ const traits296=['Porte médio e armadura da classe','Pele verde, presas e ombreiras','Pequena, com asas luminosas','Grande estatura e chifres dourados','Orelhas pontudas e detalhes verdes','Cauda, focinho e orelhas de fera'];
+ const bonuses296=['ESP','Força','Inteligência','Defesa','Agilidade','Força'];
+ const choice296=$('folk296');
+ races.forEach((name,i)=>choice296.add(new Option(name+' · +4 '+bonuses296[i],String(i))));
+ choice296.onchange=()=>$('trait296').textContent=choice296.value===''?'Uma das seis raças será sorteada.':traits296[choice296.value];
+ choice296.onchange();
+ $('difficulty294').append`)
+ .replace("+' | Raça +4 '+stat[x.r]", "+' | Raça +4 '+bonuses296[x.r]+'<p>'+traits296[x.r]+'</p>'")
+ .replaceAll('V29.5','V29.8').replace('function stones295()', 'window.addEventListener("load",'+tracker296.toString()+');\nfunction stones295()');
+ let game298=updated;
+ for(const [from,to] of [["kingoffjoss_rpg_save_v22","kingoffjoss_rpg_save_v298"],["return localStorage.getItem(SAVE_KEY)||","return localStorage.getItem(SAVE_KEY)||localStorage.getItem('kingoffjoss_rpg_save_v22')||"],["function getTalentBonuses() {","function getTalentBonuses() {\n      const race298=player?.destiny?.r;"],["physMult: 1 + (t.sword","physMult: 1 + (race298===1?.12:0) + (t.sword"],["crit: (t.sword","crit: (race298===4?.07:0) + (t.sword"],["magMult: 1 + (t.arcane","magMult: 1 + (race298===2?.12:0) + (t.arcane"],["manaRegen: 1 + (t.arcane","manaRegen: 1 + (race298===0?.3:0) + (t.arcane"],["def: (t.tank","def: (race298===3?10:0) + (t.tank"],["hpRegen: (t.tank","hpRegen: (race298===5?2:0) + (t.tank"],["const bonuses296=","const gifts298=['Fôlego · +30% na regeneração base de mana','Fúria · +12% no multiplicador físico','Encanto · +12% no multiplicador mágico','Fortaleza · +10 de defesa','Precisão · +7 pontos percentuais de crítico','Vigor · recupera 2 PV por segundo'];\n const bonuses296="],["traits296[choice296.value];","traits296[choice296.value]+' • '+gifts298[choice296.value];"],["traits296[x.r]+'</p>'","traits296[x.r]+' • '+gifts298[x.r]+'</p>'"],["'Ilha Boreal'];","'Ilha Boreal','Ilha do Ocaso','Ilha das Marés','Ilha dos Ecos'];"],["Encontre os três cristais","Encontre os cinco cristais"],["return [[-7,-12],[8,-4],[-6,6]].map","const coords=[null,null,null,null,null,\n [[0,7],[-12,-7],[9,-13],[21,8],[-20,14]],\n [[0,7],[13,-8],[-11,-14],[-22,7],[17,15]],\n [[0,7],[11,1],[-10,-7],[19,-14],[-22,11]]];\n return (coords[coast295]||[[-7,-12],[8,-4],[-6,6],[21,-14],[-20,13]]).map"],["loot[p.key]=true;player.gold+=40;saveGame();showToast(ports295[coast295]+' • '+stones295().filter(q=>loot[q.key]).length+'/3 cristais • +40 ouro')","loot[p.key]=true;\n const total=stones295().filter(q=>loot[q.key]).length,prize=total===5?140:40;\n player.gold+=prize;saveGame();showToast(ports295[coast295]+' • '+total+'/5 cristais • +'+prize+' ouro'+(total===5?' • Rota completa!':''))"],["[0,1,2].filter(j=>player.coastLoot295","[0,1,2,3,4].filter(j=>player.coastLoot295"],[".length+'/3':'')",".length+'/5':'')"],["Toque nos cristais dourados para ganhar ouro.","Cada cristal vale 40 de ouro. O quinto rende mais 100 de bônus por destino."],["'9dcbd6'][n]","'9dcbd6','996741','477e75','49435e'][n]"],["if(n===4)crystal(x,z,6,'71eaff')","if(n===4)crystal(x,z,6,'71eaff');\n if(n===5){maple(x,z,6+abs(z)*.23);barrel(x+.7,z);barrel(x-.7,z)}\n if(n===6){tower(x,z,z===0?8:4,1.5);crystal(x,z,2.5,'5effe9')}\n if(n===7){crystal(x,z,7+sin(z)*2,'cc86ff');rune(x+1,z,3,'85eaff')}"],["if(n===1){box(0,0,0,6","if(n>=2){\n const stone298=['','','adb879','b47755','d5ecf0','dba45e','c5ae83','837096'][n];\n for(let j=-16;j<=16;j++){\n for(let k of [-1,1]){\n paving(k*.69-.67,.009,j*1.16,1.31,1.12,shade(stone298,range(.82,1.1)));\n paving(j*1.16,.018,k*1.1-.55,1.12,1.06,shade(stone298,range(.8,1.08)))}\n }\n for(let side of [-1,1]){\n for(let j=-2;j<=2;j++){\n const z=j*6;\n if(n===5)maple(28*side,z,range(5,8));\n if(n===6){box(side*31,.015,z,7,.21,2.3,oak);barrel(side*30,z)}\n if(n===7)crystal(side*28,z,range(4,9),'b279ff');\n }\n if(n===5){tower(side*6,-21,9,2);maple(side*10,-22,10)}\n if(n===6){tower(side*6,-22,11,2);box(side*6,11,-22,1.6,1.3,1.6,'ffdd75',2)}\n if(n===7){box(side*5,5,-21,2,10,2,'494054');rune(side*5,-20,9,'ad71ff')}\n }\n if(n===7){box(0,10,-21,13,1.25,2,'62516f');crystal(0,-22,8,'e18cff')}\n fixed()\n }\n if(n===1){box(0,0,0,6"],["if(folk===1)for(let n=0;n<7;n++){","if(!enemy&&!npc){\n if(folk===0){for(let k=-2;k<=2;k++)beam([k*.064,.22,.13],[k*.083,.39-.025*abs(k),.21],.055,'3e91c7',1,.012)}\n if(folk===1)for(let j of [-1,1])beam([j*.16,.09,.018],[j*.36,.22,.11],.083,'7c9f45',1,.005);\n if(folk===2)for(let k=0;k<9;k++){let u=t*1.65+k*TAU/9;oval(.37*sin(u),.46+.036*cos(u*3),.37*cos(u),.034,.034,.034,'fce4a3',2,5,3)}\n if(folk===3)for(let j of [-1,1])beam([j*.39,.446,0],[j*.365,.619,-.126],.052,'ffca64',1,.006);\n if(folk===4)for(let j of [-1,1])for(let k=0;k<3;k++)beam([j*.11,.17-k*.11,.17],[j*(.18+k*.027),-.24-k*.079,.31],.068,'eec16d',1,.02);\n if(folk===5)for(let j of [-1,1])for(let k=0;k<3;k++)beam([j*.18,.05-k*.054,-.108],[j*.36,-.055-k*.083,.016],.066,'f1c381',1,.004);\n}\nif(folk===1)for(let n=0;n<7;n++){"]]){
+ if(!game298.includes(from))throw Error(from);
+ game298=game298.replace(from,()=>to)
+ }
+ document.open();document.write(game298);document.close()
+ }catch(e){console.error(e);document.body.innerHTML='Abra esta versão pelo servidor do jogo, com reinos295.html na mesma pasta. <a style="color:gold" href="./reinos295.html">Abrir V29.5</a>'}
+})();
+</script></body></html>
