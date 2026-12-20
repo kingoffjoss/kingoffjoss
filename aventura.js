@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id), pick=n=>Math.floor(Math.random()*n), ra
 const style=document.createElement('style');style.textContent='#kj,#birth{color:#f6e6bd;background:#101827;border:1px solid #997649;padding:18px;border-radius:16px;text-align:center}#kj{margin:auto;width:min(94vw,500px);max-height:86vh;overflow:auto}#kj::backdrop{background:#050910da}#kj button,#birth button,#guild291,#kj input,#birth input,#birth select{background:#24344a;color:#ffe4a3;padding:9px;border:1px solid #776044;border-radius:9px;margin:4px;font:15px system-ui;max-width:95%}#guild291{position:fixed;right:5px;top:38%;z-index:9999}#kj h2,#birth h2{font:bold 22px Georgia;margin:8px}#kj p{margin:9px}';document.head.append(style)
 document.body.insertAdjacentHTML('beforeend','<dialog id="kj"></dialog><button id="guild291">⚜ Guilda</button>')
 let d=$('kj'),grid=$('launch1811-kaelen').parentElement;grid.style.display='none'
-grid.insertAdjacentHTML('beforebegin','<form id="birth"><h2>Reinos de Âmbar · V29.2 β</h2><input required maxlength="18" placeholder="Seu nome"><select><option>Masculino</option><option>Feminino</option></select><button>Descobrir meu destino</button><p>Câmera 3D • F8 para mover livremente ou arraste com o botão direito. Roda para zoom.</p><p>Seu povo, classe e bênção serão sorteados.</p></form>')
+grid.insertAdjacentHTML('beforebegin','<form id="birth"><h2>Reinos de Âmbar · V29.3 β</h2><input required maxlength="18" placeholder="Seu nome"><select><option>Masculino</option><option>Feminino</option></select><button>Descobrir meu destino</button><p>Câmera 3D • F8 para mover livremente ou arraste com o botão direito. Roda para zoom.</p><p>Seu povo, classe e bênção serão sorteados.</p></form>')
 document.querySelectorAll('p').forEach(p=>{if(p.textContent.startsWith('Escolha sua classe'))p.textContent='Crie um aventureiro ou continue sua jornada.'})
 function init(){let r=pick(6),g=pick(12);player.stats[stat[r]]+=4;player.stats[stat[g%5]]+=2;return player.destiny={r,g,a:Array(12).fill(0),base:player.totalKills||0,i:0,q:null}}
 $('birth').onsubmit=e=>{e.preventDefault();let name=e.target.elements[0].value.trim();if(!/^[\p{L}\p{M}0-9 _-]{1,18}$/u.test(name))return alert('Use letras, números, espaços, _ ou -');if(readSave()&&!confirm('Substituir a campanha salva?'))return;runNew1811(CLASS_IDS[pick(6)]);if(!running||!player)return;player.name=name;player.sex=e.target.elements[1].value;init();saveGame();guild()}
@@ -19,17 +19,101 @@ $('swap291').onclick=()=>{if(q===null)x.q=k;else if(k-q>=10){let i=(CLASS_IDS.in
 d.querySelectorAll('[data-temple]').forEach(b=>b.onclick=()=>{let i=+b.dataset.temple;if(x.a[i]>=5||player.gold<50)return alert('Confira o limite e o saldo.');player.gold-=50;x.a[i]++;player.stats[stat[i%5]]++;refresh()})
 $('raid291').onclick=coop;saveGame()}
 $('guild291').onclick=guild
-let peer,link,host,code='',state='',hp=600,done=false,last=[0,0],hits=[0,0],timer
-function paint(){if($('status291'))$('status291').textContent=state;if($('hp291'))$('hp291').value=hp;if($('life291'))$('life291').textContent=hp+' / 600 PV';if($('code291'))$('code291').textContent=code}
-function finish(){if(done||hp!==0)return;done=true;state='Vitória em dupla!';if(player&&running){player.gold+=100;saveGame();state+=' +100 ouro'}paint()}
-function stop(){clearTimeout(timer);let p=peer;peer=link=null;p?.destroy();code='';state='Sala encerrada';paint()}
-function hit(i){if(!host||!link?.open||done||Date.now()-last[i]<450)return;last[i]=Date.now();hits[i]++;hp=Math.max(hits[0]&&hits[1]?0:1,hp-20);link.send(hp);finish();paint()}
-function bind(c,p){if(link||peer!==p){c.close();return}link=c;c.on('open',()=>{if(c!==link)return;clearTimeout(timer);state='Dupla conectada • ataquem juntos!';paint()});c.on('data',n=>{if(c!==link||done)return;if(host){if(n==='hit')hit(1)}else if(Number.isInteger(n)&&n>=0&&n<hp){hp=n;finish();paint()}});c.on('close',()=>{if(link===c){stop();state='Conexão encerrada';paint()}});c.on('error',()=>{if(c===link)stop()})}
-function connect(id){stop();host=!id;done=false;hp=600;hits=[0,0];state='Conectando…';paint()
-if(!window.Peer){let s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js';s.onload=()=>connect(id);s.onerror=()=>{state='Falha ao carregar PeerJS';paint()};document.head.append(s);return}
-let p=peer=new Peer();p.on('error',e=>{if(peer===p){stop();state='Conexão indisponível • '+e.type;paint()}});p.on('connection',c=>host?bind(c,p):c.close());p.on('open',key=>{if(peer!==p)return;if(host){code=key;state='Envie o código ao segundo jogador.';paint()}else{bind(p.connect(id,{reliable:true}),p);timer=setTimeout(()=>{if(!link?.open)stop()},25000)}})}
-function coop(){panel('<h2>⚔ Guardião de Âmbar</h2><p>Duelo cooperativo · 2 jogadores</p><p>Abra apenas com amigos. A conexão direta pode revelar seu IP ao parceiro. Para ganhar ouro, entre na campanha antes da batalha.</p><button id="make291">Criar sala</button><button id="copy291">Copiar código</button><p id="code291" style="user-select:text;overflow-wrap:anywhere"></p><input placeholder="Código do amigo" id="room291"><button id="join291">Entrar</button><p id="status291"></p><progress id="hp291" max="600"></progress><p id="life291"></p><button id="hit291">Atacar • 20</button><button id="end291">Sair da sala</button>');paint()
-$('make291').onclick=()=>connect('');$('join291').onclick=()=>{let id=$('room291').value.trim();if(/^[a-zA-Z0-9-]{6,64}$/.test(id))connect(id);else alert('Confira o código.')};$('copy291').onclick=async()=>{if(code)try{await navigator.clipboard.writeText(code);state='Código copiado';paint()}catch{prompt('Copie o código',code)}};$('end291').onclick=stop;$('hit291').onclick=()=>{if(!link?.open||done)return;host?hit(0):link.send('hit')}}
+let peer,host=false,code='',state='',timer,epoch=0,loader,won=false
+const links=new Map(),LIMIT=6
+const fresh=()=>({hp:0,max:0,count:1,attacks:0})
+let raid={...fresh(),count:0},me={}
+function paint(){
+ if(!$('status291'))return
+ $('status291').textContent=state
+ $('code291').textContent=code
+ $('count291').textContent=raid.count+' / 6 jogadores • '+raid.attacks+' golpes'
+ $('hp291').max=raid.max||1
+ $('hp291').value=raid.max?raid.hp:1
+ $('life291').textContent=raid.max?raid.hp+' / '+raid.max+' PV':'300 PV por jogador ao iniciar'
+ $('hit291').disabled=won||raid.count<2||!peer
+}
+function stop(reason='Sala encerrada'){
+ epoch++;clearTimeout(timer)
+ const p=peer;peer=null;links.clear();code='';raid=fresh();raid.count=0;state=reason;host=false
+ p?.destroy();paint()
+}
+function finish(){
+ if(won||!raid.max||raid.hp!==0)return
+ won=true;state='Vitória do grupo!'
+ if(player&&running){player.gold+=100;saveGame();state+=' +100 ouro'}
+}
+function sync(){
+ raid.count=1+links.size
+ finish()
+ if(!won)state=raid.count===1?'Convide mais alguém para atacar.':'Grupo conectado • '+(raid.max?'Ataquem juntos!':'O primeiro golpe inicia a batalha.')
+ for(const c of links.keys())if(c.open)c.send({...raid})
+ paint()
+}
+function hit(member){
+ if(!host||!peer||won||!links.size||!member)return
+ const now=Date.now()
+ if(now-member.last<450)return
+ member.last=now
+ if(!raid.max)raid.hp=raid.max=300*(1+links.size)
+ member.hit=true;raid.attacks++
+ const helpers=[me,...links.values()].filter(m=>m.hit).length
+ raid.hp=Math.max(helpers>=2?0:1,raid.hp-20)
+ sync()
+}
+function bind(c,p){
+ function leave(){
+  if(peer!==p||!links.delete(c))return
+  if(host)sync();else stop('O anfitrião encerrou a conexão.')
+ }
+ c.on('close',leave);c.on('error',leave)
+ c.on('open',()=>{
+  if(peer!==p)return c.close()
+  if(host&&(links.size>=LIMIT-1||won)){
+   c.send(won?'finished':'full');setTimeout(()=>c.close(),1200);return
+  }
+  links.set(c,{last:0,hit:false})
+  if(host)sync()
+ })
+ c.on('data',n=>{
+  if(peer!==p||!links.has(c)||won)return
+  if(host){if(n==='hit')hit(links.get(c));return}
+  if(n==='full'||n==='finished')return stop(n==='full'?'Sala cheia • limite de 6 jogadores':'Batalha encerrada')
+  if(!n||![n.hp,n.max,n.count,n.attacks].every(Number.isInteger)||n.count<2||n.count>6||n.hp<0||n.hp>n.max||n.max>1800||n.max<0)return
+  clearTimeout(timer);raid=n;state=n.max?'Ataquem juntos!':'Conectado • aguarde o grupo antes de atacar.'
+  finish();paint()
+ })
+}
+async function connect(id){
+ stop('Conectando…');const token=epoch
+ try{
+ if(!window.Peer)await(loader??=new Promise((resolve,reject)=>{
+  const s=document.createElement('script')
+  s.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js'
+  s.onload=resolve;s.onerror=reject;document.head.append(s)
+ }))
+ if(token!==epoch)return
+ host=!id;won=false;raid=fresh();me={last:0,hit:false}
+ const p=peer=new Peer()
+ timer=setTimeout(()=>{if(peer===p)stop('Tempo esgotado. Confira o código e a rede.')},25000)
+ p.on('error',e=>{if(peer===p&&!(host&&code&&['webrtc','peer-unavailable'].includes(e.type)))stop('Conexão indisponível • '+e.type)})
+ p.on('connection',c=>peer===p&&host?bind(c,p):c.close())
+ p.on('open',key=>{
+  if(peer!==p)return
+  if(host){clearTimeout(timer);code=key;sync()}
+  else bind(p.connect(id,{reliable:true}),p)
+ })
+ }catch{loader=null;if(epoch===token)stop('Falha ao iniciar a conexão. Tente novamente.')}
+}
+function coop(){
+ panel('<h2>⚔ Guardião de Âmbar</h2><p>2 a 6 jogadores • Aguarde todos antes do primeiro golpe. O anfitrião precisa permanecer online.</p><p>Jogue com amigos. A conexão direta pode revelar seu IP. Entre na campanha para ganhar ouro.</p><button id="make291">Criar sala</button><button id="copy291">Copiar código</button><p id="code291" style="user-select:text;overflow-wrap:anywhere"></p><input placeholder="Código do anfitrião" id="room291"><button id="join291">Entrar</button><p id="status291"></p><p id="count291"></p><progress id="hp291"></progress><p id="life291"></p><button id="hit291">Atacar • 20</button><button id="end291">Sair da sala</button>')
+ paint()
+ $('make291').onclick=()=>connect('')
+ $('join291').onclick=()=>{const id=$('room291').value.trim();if(/^[a-zA-Z0-9-]{6,64}$/.test(id))connect(id);else alert('Confira o código.')}
+ $('copy291').onclick=async()=>{if(code)try{await navigator.clipboard.writeText(code);state='Código copiado';paint()}catch{prompt('Copie o código',code)}}
+ $('end291').onclick=()=>stop()
+ $('hit291').onclick=()=>{if(host)hit(me);else for(const c of links.keys())if(c.open)c.send('hit')}
+}
 const paused=isPaused;isPaused=()=>d.open||paused()
 openOnline=coop
 d.addEventListener('keydown',e=>e.stopPropagation())
