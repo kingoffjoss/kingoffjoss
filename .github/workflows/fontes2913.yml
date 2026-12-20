@@ -1,0 +1,100 @@
+name: Validar fontes e templos V29.13
+on:
+  push:
+    branches: [testes/partida-v297]
+    paths: [reinos2913.html]
+permissions:
+  contents: read
+jobs:
+  chromium:
+    strategy:
+      fail-fast: false
+      matrix:
+        pair: [0]
+    env:
+      PAIR: ${{ matrix.pair }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /reinos295.html
+            /reinos2913.html
+      - name: Preparar navegador
+        run: |
+          npm install --no-save playwright@1.56.1
+          google-chrome --version
+      - name: Viajar, conversar e usar o altar
+        run: |
+          mkdir evidencias
+          python3 -m http.server 8080 --bind 127.0.0.1 &
+          node <<'JS'
+          const {chromium}=require('playwright');
+          
+          (async()=>{
+           const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
+           let failed=0;
+           const pair=Number(process.env.PAIR);for(let r=pair%6;r<pair%6+1;r++){
+           const page=await browser.newPage({viewport:{width:1200,height:760}});
+           page.setDefaultTimeout(55000);
+           page.on('pageerror',e=>{console.log('ERRO',e.stack.slice(0,350));failed++});page.on('console',e=>{if(e.type()==='error'||e.type()==='warning'&&/recupera|falha|Error|ReferenceError/i.test(e.text()))console.log('ERRO',e.text().slice(0,260))});
+           page.on('dialog',d=>d.type()==='confirm'?d.accept():d.dismiss());
+           try{
+           await page.goto('http://127.0.0.1:8080/reinos2913.html');
+           await page.waitForSelector('#folk296');
+           await page.fill('#birth input',['Humano','Orc','Fada','Gigante','Elfo','Pessoa-fera'][r]);
+           await page.selectOption('#folk296',String(r));
+           const selected=['kingoffjoss','assassin','paladin','kaelen','ranger','mage'][r];
+           await page.selectOption('#class299',selected);
+           await page.waitForFunction(()=>!document.getElementById('look10').hidden&&kingdoms22.diagnose().lastZone==='gallery');
+           await page.waitForTimeout(220);if(await page.locator('#look10').isHidden())throw Error('prévia');
+           console.log('FOTO'+(r+20)+':'+(await page.screenshot({type:'jpeg',quality:78})).toString('base64'));
+           await page.click('#look10 footer button:nth-of-type(2)');
+           await page.click('#birth button');
+           if(!await page.evaluate(([id,n])=>player.id===id&&player.destiny.r===n,[selected,r]))throw Error('Seleção');
+           console.log('PARTIDA',r,selected);
+           const shot=async i=>console.log('FOTO'+i+':'+(await page.screenshot({type:'jpeg',quality:72})).toString('base64'));
+           await page.waitForFunction(()=>!isPaused()&&kingdoms22.diagnose().lastZone.startsWith('playhome0')&&near13()?.id==='well');
+           await shot(50);await page.keyboard.press('e');await page.click('[data-go="v5"]');
+           await page.waitForFunction(()=>atlas27&&biomeIdx===5&&near13()?.id==='well'&&!kingdoms22.diagnose().broken);
+           await shot(51);
+           await page.click('#touch13');await page.click('[data-go="v17"]');
+           await page.waitForFunction(()=>biomeIdx===17&&!!atlas27);
+           console.log('PARTIDA duas viagens OK');
+           console.log('PARTIDA',await page.evaluate(()=>{
+            function check(){const list=stops13();if(!list.find(o=>o.id==='well')||list.filter(o=>o.job).length!==3||!list.find(o=>o.id==='hall'))throw Error('vilas');
+            for(const p of list){player.x=p.x+(p.id==='well'?75:0);player.y=p.y;nearbyNpc=nearbyPortal=null;if(near13()?.id!==p.id)throw Error('parada '+p.id+' '+biomeIdx);}}
+            for(let j=0;j<20;j++){enter27(j,690,550);check()}
+            changeBiome('village');check();sail295(1);check();player.x=800;player.y=635;return '22 fontes + 22 torres e 66 moradores'
+           }));
+           await page.waitForFunction(()=>kingdoms22.diagnose().lastZone.startsWith('playhome1'));await shot(52);
+           const move=async id=>page.evaluate(id=>{let p=stops13().find(o=>o.id===id);player.x=p.x;player.y=p.y;nearbyNpc=nearbyPortal=null;document.activeElement?.blur()},id);
+           await move('gift');await page.keyboard.press('e');await page.click('[data-go="mail"]');
+           await page.keyboard.press('e');if(!await page.isDisabled('[data-go="mail"]'))throw Error('correio');
+           await page.click('#dest13 [data-go="close"]');
+           await move('medic');await page.evaluate(()=>player.hp=42);await page.keyboard.press('e');await page.click('[data-go="heal"]');if(!await page.evaluate(()=>player.hp===player.maxHp))throw Error('cura');
+           await move('guide');await page.keyboard.press('e');await page.click('[data-go="hall"]');await page.waitForFunction(()=>route13==='hall');
+           await move('hall');await page.keyboard.press('e');
+           await page.waitForFunction(()=>interior20.active&&kingdoms22.diagnose().lastZone==='altar-1');await shot(53);
+           const walk=async()=>{await page.keyboard.down('w');try{await page.waitForFunction(()=>interior20.y<168)}finally{await page.keyboard.up('w')}await page.keyboard.press('e')};
+           await walk();await page.waitForSelector('[data-go="t11"]');await shot(54);
+           if(!await page.isDisabled('#dest13 [data-go="2"]'))throw Error('bloqueio');
+           await page.click('[data-go="t11"]');await page.waitForFunction(()=>kingdoms22.diagnose().lastZone==='altar11');await shot(55);
+           const before=await page.evaluate(()=>[player.stats.for,player.gold]);
+           await walk();await page.click('[data-go="offer"]');
+           if(!await page.evaluate(([f,g])=>player.destiny.a[11]===1&&player.stats.for===f+1&&player.gold===g-50,before))throw Error('oferta');
+           await page.evaluate(()=>player.gold=999);
+           for(let j=0;j<4;j++)await page.click('[data-go="offer"]');
+           if(!await page.isDisabled('[data-go="offer"]'))throw Error('limite');
+           await page.click('[data-go="back"]');await walk();
+           await page.click('#dest13 [data-go="0"]');await page.waitForFunction(()=>!inVillage&&dungeonMode?.id===0&&!interior20.active&&!kingdoms22.diagnose().broken);
+           console.log('PARTIDA serviços, oferenda, limite e masmorra OK');
+           }catch(e){failed++;console.log('FALHOU',r,e.stack.slice(0,470));console.log('FOTO9:'+(await page.screenshot({type:'jpeg',quality:53}).catch(()=>Buffer.alloc(0))).toString('base64'))}
+           finally{await page.close()}
+           }
+           await browser.close();if(failed)process.exitCode=1
+          })().catch(e=>{console.error(e);process.exit(1)})
+          JS
