@@ -17,10 +17,15 @@ jobs:
         run: |
           gh api repos/kingoffjoss/kingoffjoss/pages --jq "[.html_url,.status,.source,.build_type]" || true
           gh api repos/kingoffjoss/kingoffjoss --jq "[.has_pages,.homepage]"
-          for f in reinos297.html reinos295.html; do
-            curl -LsS -w "%{http_code} %{url_effective} %{size_download}\n" "https://kingoffjoss.github.io/kingoffjoss/$f" -o "$f"
+          for attempt in {1..10}; do
+            for f in reinos297.html reinos295.html; do
+            curl -LsS -w "%{http_code} %{url_effective} %{size_download}\n" "https://kingoffjoss.github.io/kingoffjoss/$f?v=297-$attempt" -o "$f"
             git hash-object "$f"
+            done
+            if [[ $(git hash-object reinos297.html) == 84736511b1da419a4de75d74cc427a2ef6485b34 && $(git hash-object reinos295.html) == 4dd364338cdcef6f72cd22454fb43aeb6b07b735 ]]; then exit 0; fi
+            sleep 8
           done
+          exit 1
   chromium:
     if: github.event.head_commit.message != 'Verificar publicação no Pages'
     runs-on: ubuntu-24.04
