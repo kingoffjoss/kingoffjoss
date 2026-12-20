@@ -8,29 +8,40 @@ permissions:
 jobs:
   demo:
     runs-on: ubuntu-24.04
-    timeout-minutes: 6
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
           sparse-checkout-cone-mode: false
           sparse-checkout: /reinos312.html
+          ref: 134efbb7e9a2675c5f3f54af4084466aa5099725
           persist-credentials: false
       - run: |
           npm install --no-save playwright@1.56.1
-          python3 -m http.server 8080 --bind 127.0.0.1 &
+          for n in {1..18}; do
+            curl -sL "https://kingoffjoss.github.io/kingoffjoss/reinos312.html?v=312" -o /tmp/game
+            if cmp -s reinos312.html /tmp/game; then break; fi
+            sleep 6
+          done
+          cmp reinos312.html /tmp/game
           node <<'JS'
           (async()=>{
           const b=await require('playwright').chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
           const p=await b.newPage({viewport:{width:850,height:530},hasTouch:true});
           p.on('pageerror',e=>console.log('ERRO',e.stack.slice(0,260)));p.on('console',e=>{if(e.type()==='error')console.log('ERRO',e.text().slice(0,230))});p.setDefaultTimeout(45000);
           const pic=async i=>console.log('FOTO'+i+':'+(await p.screenshot({type:'jpeg',quality:78})).toString('base64'));
-          await p.goto('http://127.0.0.1:8080/reinos312.html');
+          await p.goto('https://kingoffjoss.github.io/kingoffjoss/reinos312.html?v=312');
           await p.waitForFunction(()=>window.demo31&&demo31().frames>1);
           await p.waitForFunction(()=>Object.keys(demo31().ready).length>=9,{},{timeout:26000}).catch(()=>{});await pic(0);
           await p.keyboard.down('d');await p.waitForFunction(()=>demo31().x>.15);await p.keyboard.up('d');
           await p.click('#portrait');await p.waitForTimeout(350);
-          for(let i=0;i<6;i++){await p.keyboard.press(String(i+1));await p.waitForFunction(i=>demo31().race===i,i);await p.click('#mood');await p.waitForFunction(i=>demo31().faces===6&&demo31().portrait&&demo31().mood===(i+1)%3,i);await pic(i+1)}
-          await p.click("#portrait");await p.mouse.move(380,200);await p.mouse.down();await p.mouse.move(525,225);await p.mouse.up();await p.mouse.wheel(0,150);
+          for(let i=0;i<6;i++){await p.keyboard.press(String(i+1));await p.waitForFunction(i=>demo31().race===i,i);await p.click('#mood');await p.waitForFunction(i=>demo31().faces===6&&demo31().portrait&&demo31().mood===(i+1)%3,i);if(i===0||i===5)await pic(i+1)}
+          await p.click("#portrait");
+          for(let i=0;i<6;i++){
+            await p.keyboard.press(String(i+1));const key=i%2?'a':'d';const phase=await p.evaluate(()=>demo31().phase);
+            await p.keyboard.down(key);await p.waitForFunction(q=>demo31().phase>q+.3&&demo31().stride>.35,phase);await p.keyboard.up(key)
+          }
+          await p.mouse.move(380,200);await p.mouse.down();await p.mouse.move(525,225);await p.mouse.up();await p.mouse.wheel(0,150);
           await p.keyboard.press('f');await p.keyboard.down('e');await p.waitForFunction(()=>demo31().cam[1]>3.5);await p.keyboard.up('e');await pic(7);
           await p.keyboard.press('f');await p.setViewportSize({width:390,height:740});await p.waitForSelector('#pad');await p.touchscreen.tap(200,695);await pic(8);
           console.log('PARTIDA OK',await p.evaluate(()=>JSON.stringify(demo31())));await b.close()
