@@ -1,0 +1,37 @@
+name: Validar praça HD-2D
+on:
+  push:
+    branches: [testes/partida-v297]
+    paths: [reinos300.html, .github/workflows/praca300.yml]
+permissions:
+  contents: read
+jobs:
+  demo:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /reinos300.html
+          persist-credentials: false
+      - run: |
+          npm install --no-save playwright@1.56.1
+          node <<'JS'
+          (async()=>{
+          const b=await require('playwright').chromium.launch({channel:'chrome'});
+          const p=await b.newPage({viewport:{width:1200,height:760},hasTouch:true});
+          p.on('pageerror',e=>console.log('ERRO',e.message));p.setDefaultTimeout(5000);
+          const pic=async i=>console.log('FOTO'+i+':'+(await p.screenshot({type:'jpeg',quality:76})).toString('base64'));
+          await p.goto('file://'+process.cwd()+'/reinos300.html');
+          await p.waitForTimeout(560);await pic(0);
+          for(let i=0;i<6;i++){await p.locator('footer button').nth(i).click();await p.waitForFunction(i=>actor===i,i)}
+          await p.keyboard.down('d');await p.waitForFunction(()=>x>12);await p.keyboard.up('d');
+          await p.click('#sky');await p.waitForFunction(()=>night);
+          await p.setViewportSize({width:390,height:844});await p.waitForTimeout(450);
+          await p.touchscreen.tap(280,460);await p.waitForFunction(()=>x>35);await pic(1);
+          await p.setViewportSize({width:1200,height:760});await p.waitForTimeout(200);
+          await p.evaluate(()=>{for(let [a,b] of gems)if(!free(a,b))throw Error('cristal bloqueado '+a)});
+          console.log('PARTIDA OK');await b.close()
+          })().catch(e=>{console.log('FALHOU',e.message);process.exit(1)})
+          JS
