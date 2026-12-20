@@ -1,0 +1,18 @@
+name: Conferir materiais
+on:
+  push:
+    branches: [testes/partida-v297]
+    paths: [.github/workflows/materiais311.yml]
+permissions: {}
+jobs:
+  materiais:
+    runs-on: ubuntu-24.04
+    steps:
+      - run: |
+          for a in cobblestone_floor_08 weathered_planks castle_wall_slates leather_red_02 rusty_metal_02 brown_brick_floor_02 rough_wood plastered_wall_02 rock_wall_02 leather_white; do
+            (for t in diff nor_gl rough; do
+              curl -Ls --max-time 12 -o /dev/null -w "PARTIDA $a $t %{http_code} %{size_download}\n" "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/$a/${a}_${t}_1k.jpg"
+            done) &
+          done
+          curl -sIL https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/cobblestone_floor_08/cobblestone_floor_08_diff_1k.jpg
+          wait
