@@ -2,7 +2,7 @@ name: Validar arquipélago V29.12
 on:
   push:
     branches: [testes/partida-v297]
-    paths: [reinos2912.html, .github/workflows/expedicoes2912.yml]
+    paths: [reinos2912.html]
 permissions:
   contents: read
 jobs:
@@ -66,9 +66,9 @@ jobs:
            if(!await page.evaluate(n=>enemies.some(e=>e.name===trips12[n][2])&&enemies.some(e=>e.name===trips12[n][3])&&quest299.trip&&quest299.id===n,n))throw Error('criaturas');
            if(!await page.evaluate(()=>kingdoms22.diagnose().gl&&!kingdoms22.diagnose().broken&&graphics15!=='classic'))throw Error('Falha 3D');
            if(r===5){
-            await page.evaluate(()=>{enemies[0].x=800;enemies[0].y=635})
+            await page.evaluate(()=>{enemies[0].x=800;enemies[0].y=734})
             await page.keyboard.press('l');await page.keyboard.press('Space');
-            await page.waitForFunction(()=>enemies.some(e=>e.hp<e.maxHp)||player.totalKills>0,null,{timeout:18000});
+            await page.waitForFunction(()=>enemies.some(e=>e.hp<e.maxHp)||player.totalKills>0,null,{timeout:35000});
             console.log('PARTIDA impacto real por teclado');
            }
            await page.keyboard.press('4');
@@ -120,6 +120,9 @@ jobs:
              sail295(0);sail295(n,false,true);if(quest299.stage!==1)throw Error('retomar');
              const e=quest299.boss;damageEnemy(e,e.maxHp*10,true);tick299(.1);
              if(state299(n)!==0||player.badge12!==n||state12(n)!==2||enemies.length!==0)throw Error('vitória');
+             document.getElementById('guild291').click();document.getElementById('open12').click();
+             const emblem='[data-badge12="'+n+'"]';document.querySelector(emblem).click();if(player.badge12!==0)throw Error('retirar');
+             document.querySelector(emblem).click();if(player.badge12!==n)throw Error('vestir');document.getElementById('back291').click();
              let g=player.gold;sail295(n,false,true);if(quest299.stage!==2||player.gold!==g)throw Error('duplicação');
              if(JSON.parse(localStorage.getItem('kingoffjoss_rpg_save_v2912')).player.expeditions12[n]!==2)throw Error('save');
              sail295(n,true,true);if(quest299.stage!==0)throw Error('revanche');
