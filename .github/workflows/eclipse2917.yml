@@ -1,0 +1,71 @@
+name: Validar Eclipse, combos e chefes V29.17
+on:
+  push:
+    branches: [testes/partida-v297]
+    paths: [reinos2917.html]
+permissions:
+  contents: read
+jobs:
+  chromium:
+    strategy:
+      fail-fast: false
+      matrix:
+        pair: [0,1]
+    env:
+      PAIR: ${{ matrix.pair }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /reinos295.html
+            /reinos2916.html
+            /reinos2917.html
+      - name: Preparar navegador
+        run: |
+          npm install --no-save playwright@1.56.1
+          google-chrome --version
+      - name: Verificar Eclipse, combos e chefes no Chrome
+        run: |
+          mkdir evidencias
+          python3 -m http.server 8080 --bind 127.0.0.1 &
+          node <<'JS'
+          const {chromium}=require('playwright');
+          
+          (async()=>{
+           const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
+           let failed=0;
+           const pair=Number(process.env.PAIR);for(let r=pair%6;r<pair%6+1;r++){
+           const page=await browser.newPage({viewport:{width:1080,height:720}});
+           page.setDefaultTimeout(55000);
+           page.on('pageerror',e=>{console.log('ERRO',e.stack.slice(0,350));failed++});page.on('console',e=>{if(e.type()==='error'||e.type()==='warning'&&/recupera|falha|Error|ReferenceError/i.test(e.text()))console.log('ERRO',e.text().slice(0,260))});
+           page.on('dialog',d=>d.type()==='confirm'?d.accept():d.dismiss());
+           try{
+           await page.goto('http://127.0.0.1:8080/reinos2917.html');
+           await page.waitForSelector('#folk296');
+           const shot=async i=>console.log('FOTO'+i+':'+(await page.screenshot({type:'jpeg',quality:76})).toString('base64'));
+           const wait=async (n=2)=>{let t=await page.evaluate(()=>kingdoms22.diagnose().draws);await page.waitForFunction(([t,n])=>kingdoms22.diagnose().draws>=t+n||kingdoms22.diagnose().broken,[t,n]);if(await page.evaluate(()=>kingdoms22.diagnose().broken))throw Error('3D')};
+           const start=async (name,cls,race,sex='Masculino')=>{await page.evaluate(([name,cls,race,sex])=>{let f=document.querySelector('#birth');f.elements[0].value=name;document.querySelector('#sex13').value=sex;document.querySelector('#folk296').value=String(race);document.querySelector('#class299').value=cls;f.requestSubmit()},[name,cls,race,sex]);await page.waitForFunction(()=>running&&!isPaused()&&kingdoms22.diagnose().lastZone.startsWith('playhome0'));};
+           if(pair===0||pair===1){
+           await start(pair?'1635':'Nero','kingoffjoss',0);
+           console.log('PARTIDA',await page.evaluate(pair=>{
+           if(!!crowned14()!==!!pair)throw Error('identidade '+player.id);
+           worldClock24=803;
+           if(pair){equipWeapon('w1');secondary15('w23');rest316(5)}
+           return [player.name,player.id,crowned14(),SAVE_KEY]
+           },pair));
+           await wait();await shot(10+pair);
+           await page.mouse.move(510,475);await page.mouse.down({button:'right'});await page.mouse.move(510+405,475,{steps:3});await page.mouse.up({button:'right'});await wait();await shot(12+pair);
+           if(pair){
+           await page.keyboard.press('x');await page.waitForFunction(()=>player.sovereignMode);await wait();await shot(14)
+           }
+           }
+           }catch(e){failed++;console.log('FALHOU',r,e.stack.slice(0,470));console.log('FOTO9:'+(await page.screenshot({type:'jpeg',quality:53}).catch(()=>Buffer.alloc(0))).toString('base64'))}
+           finally{await page.close()}
+           }
+           await browser.close();if(failed)process.exitCode=1
+          })().catch(e=>{console.error(e);process.exit(1)})
+          JS
