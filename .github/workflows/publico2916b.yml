@@ -1,0 +1,77 @@
+name: Validar Modo Soberano público V29.16
+on:
+  push:
+    branches: [testes/partida-v297]
+    paths: [.github/workflows/publico2916b.yml]
+permissions:
+  contents: read
+jobs:
+  chromium:
+    strategy:
+      fail-fast: false
+      matrix:
+        pair: [0]
+    env:
+      PAIR: ${{ matrix.pair }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 709e240b81ce4b1d771b93f9742767027543c3f0
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /reinos295.html
+            /reinos2916.html
+      - name: Preparar navegador
+        run: |
+          npm install --no-save playwright@1.56.1
+          google-chrome --version
+      - name: Testar Modo Soberano no jogo publicado
+        run: |
+          mkdir evidencias
+          for n in {1..18}; do
+            curl -sL "https://kingoffjoss.github.io/kingoffjoss/reinos2916.html?v=2916b&check=$n" -o /tmp/game
+            if cmp -s reinos2916.html /tmp/game; then break; fi
+            sleep 5
+          done
+          cmp reinos2916.html /tmp/game
+          echo "PARTIDA arquivo publicado confirmado"
+          node <<'JS'
+          const {chromium}=require('playwright');
+          
+          (async()=>{
+           const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
+           let failed=0;
+           const pair=Number(process.env.PAIR);for(let r=pair%6;r<pair%6+1;r++){
+           const page=await browser.newPage({viewport:{width:1200,height:760}});
+           page.setDefaultTimeout(55000);
+           page.on('pageerror',e=>{console.log('ERRO',e.stack.slice(0,350));failed++});page.on('console',e=>{if(e.type()==='error'||e.type()==='warning'&&/recupera|falha|Error|ReferenceError/i.test(e.text()))console.log('ERRO',e.text().slice(0,260))});
+           page.on('dialog',d=>d.type()==='confirm'?d.accept():d.dismiss());
+           try{
+           await page.goto('https://kingoffjoss.github.io/kingoffjoss/reinos2916.html?v=2916b');
+           await page.waitForSelector('#folk296');
+           await page.evaluate(()=>{document.querySelector('#birth input').value='1635';document.querySelector('#birth').requestSubmit()});
+           await page.waitForFunction(()=>running&&!isPaused()&&kingdoms22.diagnose().lastZone.startsWith('playhome0'));
+           await page.evaluate(()=>{equipWeapon('w1');player.sovereignCharge=100;player.skillCd=0;document.activeElement.blur()});
+           await page.keyboard.press('x');await page.waitForFunction(()=>player.sovereignMode);
+           console.log('PARTIDA',await page.evaluate(()=>{
+           let p=player;if(p.sovereignTimer<58||p.sovereignTimer>60||p.rank!=='SSS+')throw Error('ativação '+p.sovereignTimer);
+           let before=number316(p.equippedWeapon);p.sovereignTimer=60;
+           for(let j=0;j<600;j++)update(.05);updateHud();renderV12Hud();let label=document.getElementById('special-label').textContent,bar=document.getElementById('special-bar').style.width;
+           if(Math.abs(p.sovereignTimer-30)>.001||Math.abs(parseFloat(bar)-50)>.02||!label.includes('30s')&&!label.includes('31s'))throw Error('metade '+[p.sovereignTimer,label,bar]);
+           for(let j=0;j<599;j++)update(.05);if(!p.sovereignMode)throw Error('fim precoce');
+           update(.051);if(p.sovereignMode||p.sovereignTimer>0||p.rank==='SSS+'||before-number316(p.equippedWeapon)!==35)throw Error('expiração '+[p.sovereignTimer,p.rank]);
+           p.survivalUsed=false;p.hp=0;handleDeath();if(!p.sovereignMode||p.sovereignTimer!==60)throw Error('sobrevivência');
+           return [label,bar,'60 s, bônus, expiração e sobrevivência OK']
+           }));
+           await page.waitForTimeout(1300);
+           if(await page.evaluate(()=>kingdoms22.diagnose().broken))throw Error('3D');
+           console.log('FOTO120:'+(await page.screenshot({type:'jpeg',quality:76})).toString('base64'));
+           }catch(e){failed++;console.log('FALHOU',r,e.stack.slice(0,470));console.log('FOTO9:'+(await page.screenshot({type:'jpeg',quality:53}).catch(()=>Buffer.alloc(0))).toString('base64'))}
+           finally{await page.close()}
+           }
+           await browser.close();if(failed)process.exitCode=1
+          })().catch(e=>{console.error(e);process.exit(1)})
+          JS
