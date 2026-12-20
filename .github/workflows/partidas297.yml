@@ -1,0 +1,68 @@
+name: Partidas das seis raças
+on:
+  push:
+    branches: [testes/partida-v297]
+permissions:
+  contents: read
+jobs:
+  chromium:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /reinos295.html
+            /reinos297.html
+      - name: Preparar navegador
+        run: |
+          npm install --no-save playwright@1.56.1
+          npx playwright install chromium --only-shell
+      - name: Jogar e registrar as seis raças
+        run: |
+          mkdir evidencias
+          python3 -m http.server 8080 --bind 127.0.0.1 &
+          node <<'JS'
+          const {chromium}=require('playwright');
+          
+          (async()=>{
+           const browser=await chromium.launch({args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
+           let failed=0;
+           for(let r=0;r<6;r++){
+           const page=await browser.newPage({viewport:{width:900,height:600}});
+           page.setDefaultTimeout(25000);
+           page.on('pageerror',e=>console.log('ERRO',e.message.slice(0,160)));
+           page.on('dialog',d=>d.dismiss());
+           try{
+           await page.goto('http://127.0.0.1:8080/reinos297.html');
+           await page.waitForSelector('#folk296');
+           await page.fill('#birth input','Teste '+r);
+           await page.selectOption('#folk296',String(r));
+           await page.click('#birth button');
+           await page.click('#back291');
+           await page.waitForFunction(()=>running&&!isPaused()&&kingdoms22.diagnose().lastZone.startsWith('play'));
+           const before=await page.evaluate(()=>[player.x,player.y]);
+           await page.keyboard.down('d');
+           try{await page.waitForFunction(([x,y])=>Math.hypot(player.x-x,player.y-y)>5,before)}finally{await page.keyboard.up('d')}
+           const frame=await page.evaluate(()=>kingdoms22.diagnose().draws);
+           await page.waitForFunction(n=>kingdoms22.diagnose().draws>n,frame);
+           const state=await page.evaluate(()=>({race:player.destiny.r,hero:player.id,x:player.x,y:player.y,active:running&&!isPaused(),...kingdoms22.diagnose()}));
+           console.log('PARTIDA',r,JSON.stringify(state));
+           if(!state.lastZone.startsWith('play')||!state.active||state.race!==r||state.broken||!state.faces)throw Error('Modelo ausente ou incorreto');
+           await page.screenshot({path:'evidencias/'+r+'.png'});
+           }catch(e){failed++;console.log('FALHOU',r,e.message.slice(0,360));await page.screenshot({path:'evidencias/erro'+r+'.png'}).catch(()=>{});}
+           finally{await page.close()}
+           }
+           await browser.close();
+           if(failed)process.exitCode=1
+          })().catch(e=>{console.error(e);process.exit(1)})
+          JS
+      - name: Guardar capturas das partidas
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: partidas
+          path: evidencias/
+          retention-days: 3
