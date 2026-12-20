@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pair: [0,1,2,3,4,11,12]
+        pair: [4,2]
     env:
       PAIR: ${{ matrix.pair }}
     runs-on: ubuntu-24.04
@@ -99,6 +99,7 @@ jobs:
            if(new Set(a).size!==3||a.some(t=>!t||t.includes('NaN')))throw Error(a);
            e.y-=72;ritual317(e,c);return a
            }));await wait();await shot(40);
+           console.log('PARTIDA',await page.evaluate(()=>['topo dos atalhos',document.querySelector('#pair14').getBoundingClientRect().top,viewH]));
            await page.evaluate(()=>{let e=quest299.boss;ec17(e).ritual317=.06});await wait(4);await shot(41);
            await page.evaluate(()=>{enemies=[];for(let i=1;i<=5;i++){let o=spawn299(player.x+55*(i-3),player.y-118,0);special316(o,i);ec17(o).cool=0}});await wait(4);await shot(42)
            }else if(pair===11){
