@@ -1,4 +1,4 @@
-name: Validar armas V29.15
+name: Validar armas e guarda V29.15
 on:
   push:
     branches: [testes/partida-v297]
@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pair: [0,1]
+        pair: [1,2]
     env:
       PAIR: ${{ matrix.pair }}
     runs-on: ubuntu-24.04
@@ -27,7 +27,7 @@ jobs:
         run: |
           npm install --no-save playwright@1.56.1
           google-chrome --version
-      - name: Verificar armas no Chrome
+      - name: Verificar armas e guarda no Chrome
         run: |
           mkdir evidencias
           python3 -m http.server 8080 --bind 127.0.0.1 &
@@ -48,7 +48,24 @@ jobs:
            const shot=async i=>console.log('FOTO'+i+':'+(await page.screenshot({type:'jpeg',quality:76})).toString('base64'));
            const wait=async (n=2)=>{let t=await page.evaluate(()=>kingdoms22.diagnose().draws);await page.waitForFunction(([t,n])=>kingdoms22.diagnose().draws>=t+n||kingdoms22.diagnose().broken,[t,n]);if(await page.evaluate(()=>kingdoms22.diagnose().broken))throw Error('3D')};
            const start=async (name,cls,race,sex='Masculino')=>{await page.evaluate(([name,cls,race,sex])=>{let f=document.querySelector('#birth');f.elements[0].value=name;document.querySelector('#sex13').value=sex;document.querySelector('#folk296').value=String(race);document.querySelector('#class299').value=cls;f.requestSubmit()},[name,cls,race,sex]);await page.waitForFunction(()=>running&&!isPaused()&&kingdoms22.diagnose().lastZone.startsWith('playhome0'));};
-           await start(pair?'1635':'Kora','kaelen',6,pair?'Masculino':'Feminino');
+           if(pair===2){
+           await start('Escudeiro','kaelen',1);
+           await page.evaluate(()=>{sail295(2);equipWeapon('w6');document.activeElement?.blur()});
+           await page.keyboard.down('g');
+           await page.waitForFunction(()=>pc17().guard&&pc17().guardAge>.26);await shot(20);
+           console.log('PARTIDA',await page.evaluate(()=>{
+           let c=pc17();player.invuln=0;c.barrier=0;player.aimAngle=0;let hp=player.hp,st=c.stamina;receiveDamage17(40,player.x+40,player.y);
+           if(hp-player.hp!==18||c.stamina>=st||player.equippedShield)throw Error('defesa pesada '+[hp,player.hp,c.stamina,st]);
+           player.invuln=0;c.guardAge=0;hp=player.hp;receiveDamage17(40,player.x+40,player.y);if(hp!==player.hp||!c.counter)throw Error('perfeita');
+           equipWeapon('w2');secondary15('w20');return 'bloqueio pesado e defesa perfeita OK'
+           }));await wait(2);await shot(21);await page.keyboard.up('g');
+           console.log('PARTIDA',await page.evaluate(()=>{
+           secondary15('w20');if(!player.equippedShield)throw Error('sem escudo');
+           let old=player.aimAngle;let f=kingdoms22.aim();let e=spawn299(player.x+Math.cos(player.aimAngle)*46,player.y+Math.sin(player.aimAngle)*46);e.hp=e.maxHp=900;
+           let c=pc17();c.stamina=100;player.attackCd=0;bash15();if(!c.bashCD15||c.stamina!==80||e.hp>=900||!ec17(e).effects.stagger)throw Error('pancada '+[c.bashCD15,e.hp,player.aimAngle]);
+           let hp=e.hp;bash15();if(e.hp!==hp)throw Error('recarga');return 'pancada, custo e recarga OK'
+           }));await wait();await shot(22);
+           }else await start(pair?'1635':'Kora','kaelen',6,pair?'Masculino':'Feminino');
            if(!pair){
            console.log('PARTIDA',await page.evaluate(()=>{
            let assert=(cond,s)=>{if(!cond)throw Error(s)};
