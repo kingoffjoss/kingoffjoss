@@ -1,6 +1,6 @@
 <!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><link rel="icon" href="data:,"><title>Reinos de Âmbar • Praça da Vila — V31.1</title>
 <style>
-body:after{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 48% 45%,transparent 36%,#05081180 103%)}canvas{filter:saturate(.82) contrast(1.12)}details{position:fixed;z-index:3;bottom:3px;right:8px;color:#fff;font:11px system-ui;text-shadow:0 1px 2px black}details[open]{background:#101924;padding:12px;max-width:310px}summary{cursor:pointer}a{color:#ffda98}@media(max-width:700px){details{bottom:90px}}
+body:after{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 48% 45%,transparent 36%,#05081180 103%)}canvas{filter:saturate(.82) contrast(1.035)}details{position:fixed;z-index:3;bottom:3px;right:8px;color:#fff;font:11px system-ui;text-shadow:0 1px 2px black}details[open]{background:#101924;padding:12px;max-width:310px}summary{cursor:pointer}a{color:#ffda98}@media(max-width:700px){details{bottom:90px}}
 
 *{box-sizing:border-box;touch-action:none;user-select:none}body{margin:0;overflow:hidden;background:#15212d;color:#fff2d7;font:14px system-ui}canvas{display:block}header,footer,aside,#tools,#pad,#status{position:fixed;z-index:1}header{top:22px;left:24px;text-shadow:0 2px 6px #000}small{font:bold 11px system-ui;letter-spacing:3px;color:#ffda94}h1{font:32px Georgia;margin:3px 0}footer,aside,#status{left:50%;transform:translateX(-50%);white-space:nowrap}footer,#tools{display:flex;gap:4px;background:#10191eeb;border:1px solid #bba16e88;border-radius:9px;padding:5px}footer{bottom:20px}button{color:inherit;font:600 13px system-ui;cursor:pointer;background:transparent;border:0;padding:10px 13px;border-radius:5px}button:hover,.on{background:#ecc681;color:#1b2127}aside{bottom:88px;font-size:12px;text-shadow:0 1px 4px black;background:#131c23ad;padding:6px 12px;border-radius:14px}#tools{right:18px;top:20px}#status{top:40%;background:#14202dec;padding:14px;border-radius:7px;white-space:normal;text-align:center}#pad{display:none;bottom:110px;left:20px;width:94px;height:94px;border:1px solid #fff9;background:#10233077;border-radius:100%}i{position:absolute;inset:28px;border-radius:50%;background:#ffe4b2bb}
 @media(pointer:coarse){#pad{display:block}}@media(max-width:750px),(max-height:500px){header{top:8px;left:10px}h1{font-size:19px}small{font-size:8px;letter-spacing:1px}#tools{top:7px;right:7px}button{font-size:11px;padding:8px 5px}footer{bottom:7px;gap:0}aside{bottom:58px;font-size:10px}#pad{bottom:89px}#tools,footer{padding:3px}}
@@ -99,7 +99,7 @@ grain(steel,.003);grain(marble,.023);
 const names=['Humano','Orc','Fada','Gigante','Elfo','Pessoa-fera'],scales=[1,1.15,.72,1.52,1.05,.97],hero=group(S,0,0,6),models=[];
 for(let r=0;r<6;r++){
  let root=group(hero),body=group(root,0,1,0),head=group(body,0,.81,0),limbs=[],wings=[],tail;
- root.scale.setScalar(scales[r]);body.scale.z=.93;head.scale.setScalar(.94);let cloth=material([0x164568,0x851e17,0x623c91,0x3c3443,0x154e39,0x813611][r]),skin=material([0xc89063,0x547438,0xffccac,0x89776c,0xf3bf92,0xb7672b][r]),armor=r===3?iron:r===1?leather:steel,wide=[1,1.22,.88,1.24,.91,1][r];body.scale.x=wide*.81;
+ root.scale.setScalar(scales[r]);body.scale.z=.93;head.scale.setScalar(.94);let cloth=material([0x164568,0x851e17,0x623c91,0x3c3443,0x154e39,0x813611][r]),skin=material([0xc89063,0x547438,0xffccac,0x89776c,0xf3bf92,0xb7672b][r]),armor=r===3?iron:r===1?leather:steel,wide=[1,1.22,.88,1.24,.91,1][r];body.scale.x=wide*.76;
  for(let j of [-1,1]){for(let k=0;k<5;k++)ball(body,gold,j*(.055+k*.04),.298+k*.045,.251-k*.016,.014,.014,.014);rod(body,gold,[0,.31,.254],[j*.14,.55,.208],.011)}
 obj(body,new T.OctahedronGeometry(),r===2?aqua:gold,0,.41,.25,.062,.095,.026);
 ball(body,black,0,.24,0,.291,.42,.189);ball(body,armor,0,.414,.02,.34,.318,.225);
@@ -151,28 +151,28 @@ pbr(wood,'rough_wood',[1,2],0x674938,.83);
 pbr(oak,'weathered_planks',[1,1],0x8a6850,.85);
 pbr(roof,'castle_wall_slates',[3,2],0x765744,.66);
 pbr(slate,'castle_wall_slates',[3,2],0x586675,.59);
-pbr(leather,'leather_white',[1,1],0x402416,.7);
+pbr(leather,'leather_white',[1,1],0x977763,.7);
 pbr(steel,'rusty_metal_02',[1,1],0xd4d6d8,.42,.33);
-const capeMat=material(0x42302a);capeMat.side=T.DoubleSide;pbr(capeMat,'leather_white',[1,1],0x513528,.86);
+const capeMat=material(0x42302a);capeMat.side=T.DoubleSide;pbr(capeMat,'leather_white',[1,1],0xb19785,.86);
 const baseFace='https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/models/gltf/LeePerrySmith/';
 assets.push(Promise.all([new GLTFLoader().loadAsync(baseFace+'LeePerrySmith.glb'),tex.loadAsync(baseFace+'Map-COL.jpg'),tex.loadAsync(baseFace+'Infinite-Level_02_Tangent_SmoothUV.jpg')]).then(([gltf,map,norm])=>{
 map.colorSpace=T.SRGBColorSpace;let mesh;gltf.scene.traverse(o=>{if(o.isMesh)mesh=o});
 let geo=mesh.geometry.clone();geo.center();geo.computeBoundingBox();let size=geo.boundingBox.getSize(new V());
 for(let r of [0,1,3,4]){
  let head=models[r].head;
- head.clear();
+ head.clear();head.scale.x=1.14;
  let mat=new T.MeshStandardMaterial({map,normalMap:norm,normalScale:new T.Vector2(.65,.65),roughness:.65,color:[0xffffff,0x82ae6a,0xffffff,0xc5ab92,0xffebca][r]});
- const f=new T.Mesh(geo,mat);f.castShadow=true;f.scale.set(.292/size.x,.406/size.y,.323/size.z);f.position.set(0,.018,.015);head.add(f);
+ const f=new T.Mesh(geo,mat);f.castShadow=true;f.scale.set(.538/size.x,.47/size.y,.422/size.z);f.position.set(0,-.019,.051);head.add(f);
  for(let i of [-1,1]){
- if(r===1)rod(head,bone,[i*.052,-.028,.139],[i*.077,.055,.204],.019,0);
+ if(r===1)rod(head,bone,[i*.058,-.049,.204],[i*.084,.032,.255],.019,0);
  if(r===4||r===1)rod(head,r===1?material(0x576735):material(0xbc8761),[i*.109,.034,0],[i*.282,.167,-.075],.044,0);
  if(r===3)rod(head,bone,[i*.124,.13,0],[i*.298,.363,0],.076,0)
  }
  if(r===0||r===4){
  let hair=material(r===4?0x977441:0x2c211d);
  ball(head,hair,0,.146,-.014,.143,.102,.157);
- for(let j=0;j<64;j++){let a=j*2.399,fr=cos(a),len=(r===4?.42:.19)*(.85+rand()*.31);if(fr<.45)rod(head,hair,[.116*sin(a),.163,.12*fr],[.154*sin(a),.133-len,.161*fr-.03],.031,.008)}
- if(r===0){let hat=material(0x382822);ball(head,hat,0,.176,0,.217,.086,.212);cyl(head,leather,0,.216,0,.184,.07);ball(head,hat,0,.212,0,.181,.109,.173);ball(head,hat,0,.159,0,.302,.017,.292)}
+ for(let j=0;j<64;j++){let a=j*2.399,fr=cos(a),len=(r===4?.42:.19)*(.85+rand()*.31);if(fr<.16)rod(head,hair,[.116*sin(a),.163,.12*fr],[.154*sin(a),.133-len,.161*fr-.03],.031,.008)}
+ if(r===0){let hat=material(0x624736);ball(head,hat,0,.176,0,.217,.086,.212);cyl(head,leather,0,.216,0,.184,.07);ball(head,hat,0,.212,0,.181,.109,.173);ball(head,hat,0,.184,0,.302,.016,.292)}
  }
 }
 ready.face=1}).catch(e=>{console.warn(e);ready.face=0}));
@@ -188,8 +188,8 @@ for(let [r,m] of models.entries()){
  for(let s of [-1,1]){box(m.body,leather,s*.245,.012,-.178,.131,.173,.121);box(m.body,gold,s*.245,.02,-.245,.033,.041,.01)}
 }
 let mist=new T.FogExp2(0x74757a,.066);S.fog=mist;
-sun.position.set(-8,10,-16);sun.color.set(0xffbf76);sun.intensity=2.35;hemi.color.set(0xabc7ed);hemi.intensity=.75;bounce.intensity=.62;
-glass.emissiveIntensity=1.65;water.color.set(0x284544);aqua.emissive.set(0x27656a);
+sun.position.set(-8,10,-16);sun.color.set(0xffbf76);sun.intensity=2.35;hemi.color.set(0xabc7ed);hemi.intensity=1.09;bounce.intensity=1.21;
+glass.emissiveIntensity=1.65;water.color.set(0x427680);aqua.emissive.set(0x0c6568);
 const flame=material(0xff6123);flame.emissive.set(0xff6715);flame.emissiveIntensity=4;
 let fires=[];
 for(let [x,z] of [[-1.6,4.55],[4,1],[-6,-5],[6,-6]]){
@@ -203,7 +203,7 @@ for(let [x,z] of [[-1.6,4.55],[4,1],[-6,-5],[6,-6]]){
  let sparks=new T.InstancedMesh(new T.SphereGeometry(1,4,3),flame,145);sparks.frustumCulled=false;g.add(sparks);
  fires.push({light,sparks});
 }
-function embers(t){for(let {light,sparks} of fires){light.intensity=23+3*sin(17*t)+2*sin(6*t);for(let j=0;j<145;j++){let q=(t*(.38+.15*sin(j))+j*.618)%1,r=j<58?.325:.32+.4*q,h=j<58?.32:2.6,a=j*41+q*.76,k=j<58?.08*(1-q):.009*(1-q*.8);matrix.makeScale(k,k*3,k);matrix.setPosition(sin(a)*r+q*q*.85,1.35+q*h,cos(a)*r);sparks.setMatrixAt(j,matrix)}sparks.instanceMatrix.needsUpdate=true}}
+function embers(t){for(let {light,sparks} of fires){light.intensity=23+3*sin(17*t)+2*sin(6*t);for(let j=0;j<145;j++){let q=(t*(.38+.15*sin(j))+j*.618)%1,r=j<58?.325:.32+.4*q,h=j<58?.32:2.6,a=j*41+q*.76,k=j<58?.054*(1-q):.009*(1-q*.8);matrix.makeScale(k,k*(j<58?4+2*sin(t*9+j):3),k);matrix.setPosition(sin(a)*r+q*q*.85,1.35+q*h,cos(a)*r);sparks.setMatrixAt(j,matrix)}sparks.instanceMatrix.needsUpdate=true}}
 
 let race=0,yaw=.33,pitch=.088,dist=2.38,flying=false,keys={},jx=0,jy=0,phase=0,last=0,frames=0;
 const touch=matchMedia('(pointer:coarse)').matches;
@@ -212,7 +212,7 @@ names.forEach((n,i)=>{let b=document.createElement('button');b.textContent=n;b.o
 function hint(){$('help').textContent=touch?'Arraste para girar · Pinça para zoom · Analógico para mover':flying?'WASD para voar · Q/E para descer e subir · F para voltar':'WASD ou setas · Arraste para girar · Roda para zoom · 1–6 raças · F para voar'}
 hint();
 function fly(){flying=!flying;$('free').textContent=flying?'Voltar':'Voar';$('free').className=flying?'on':'';hint()}
-$('free').onclick=fly;$('turn').onclick=()=>{if(flying)fly();yaw=hero.rotation.y+(abs(cos(yaw-hero.rotation.y)-1)<.1?PI:0);pitch=.065;dist=2.42;$('turn').textContent=cos(yaw-hero.rotation.y)>.8?'Costas':'Frente'};
+$('free').onclick=fly;$('turn').onclick=()=>{if(flying)fly();yaw=hero.rotation.y+(abs(cos(yaw-hero.rotation.y)-1)<.1?PI:0);pitch=.045;dist=1.96;$('turn').textContent=cos(yaw-hero.rotation.y)>.8?'Costas':'Frente'};
 onkeydown=e=>{let k=e.key.toLowerCase();keys[k]=1;if(k==='f'&&!e.repeat)fly();if(/^[1-6]$/.test(k))choose(+k-1)};
 onkeyup=e=>keys[e.key.toLowerCase()]=0;onblur=()=>{keys={};jx=jy=0};
 let fingers=new Map(),gap=0;
@@ -232,7 +232,7 @@ function render(ms){
  if(flying){let q=C.position;q.x=clamp(q.x+dx*v,-11.55,11.55);q.z=clamp(q.z+dz*v,-11.55,11.55);q.y=clamp(q.y+v*((keys.e||0)-(keys.q||0)+b*sin(pitch)),.32,19);C.lookAt(q.x-sin(yaw)*cos(pitch),q.y-sin(pitch),q.z-cos(yaw)*cos(pitch))}
  else{
  if(m>.05){if(valid(p.x+dx*v,p.z))p.x+=dx*v;if(valid(p.x,p.z+dz*v))p.z+=dz*v;hero.rotation.y=Math.atan2(dx,dz);phase+=dt*(keys.shift?13:9)}
- let h=1.47*scales[race]+(race===2?.27:0),l=dist*max(.85,scales[race]),u=sin(yaw)*cos(pitch),w=cos(yaw)*cos(pitch);
+ let h=(cos(yaw-hero.rotation.y)>.85?1.57:1.47)*scales[race]+(race===2?.27:0),l=dist*max(.85,scales[race]),u=sin(yaw)*cos(pitch),w=cos(yaw)*cos(pitch);
  while(l>1&&(max(abs(p.x+u*l),abs(p.z+w*l))>12.25||hypot(p.x+u*l,p.z+w*l)<2.55&&h+sin(pitch)*l<2.6))l-=.14;
  C.position.set(p.x+u*l,max(.24,h+sin(pitch)*l),p.z+w*l);let shift=(C.aspect<1?.19:.49)*scales[race]*clamp(-cos(yaw-hero.rotation.y),0,1);C.position.x+=cos(yaw)*shift;C.position.z-=sin(yaw)*shift;C.lookAt(p.x+cos(yaw)*shift,h,p.z-sin(yaw)*shift)}
  let model=models[race],run=!flying&&m>.05?1:0;
