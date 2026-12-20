@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pair: [0,1,2]
+        pair: [0,1,2,3]
     env:
       PAIR: ${{ matrix.pair }}
     runs-on: ubuntu-24.04
@@ -39,13 +39,13 @@ jobs:
            let failed=0;
            const pair=Number(process.env.PAIR);for(let r=pair%6;r<pair%6+1;r++){
            const page=await browser.newPage({viewport:{width:1200,height:760}});
-           page.setDefaultTimeout(35000);
+           page.setDefaultTimeout(65000);
            page.on('pageerror',e=>{console.log('ERRO',e.stack.slice(0,350));failed++});page.on('console',e=>{if(e.type()==='error'||e.type()==='warning'&&/recupera|falha|Error|ReferenceError/i.test(e.text()))console.log('ERRO',e.text().slice(0,260))});
            page.on('dialog',d=>d.type()==='confirm'?d.accept():d.dismiss());
            try{
            await page.goto('http://127.0.0.1:8080/reinos2914.html');
            await page.waitForSelector('#folk296');
-           await page.fill('#birth input',['Humano','Orc','Fada','Gigante','Elfo','Pessoa-fera'][r]);
+           await page.fill('#birth input',['Borin','Freya','Thorin','Garan'][r]);
            await page.selectOption('#sex13',pair===1?'Feminino':'Masculino');
            await page.selectOption('#folk296','6');
            const selected=['kingoffjoss','assassin','paladin','kaelen','ranger','mage'][r];
@@ -62,7 +62,52 @@ jobs:
            const shot=async i=>console.log('FOTO'+i+':'+(await page.screenshot({type:'jpeg',quality:72})).toString('base64'));
            await page.waitForFunction(()=>!isPaused()&&kingdoms22.diagnose().lastZone.startsWith('playhome0')&&near13()?.id==='well');
            const goto=async id=>page.evaluate(id=>{let p=stops13().find(o=>o.id===id);player.x=p.x;player.y=p.y;nearbyNpc=nearbyPortal=null;document.activeElement?.blur()},id);
-           if(pair===1){
+           if(pair===3){
+             const original=await page.evaluate(()=>{player.gold=374;saveGame();return readSave()});
+             async function secret(){
+              await page.reload();await page.waitForSelector('#folk296');
+              await page.fill('#birth input',String(1600+35));
+              await page.waitForFunction(()=>document.querySelector('#class299').disabled);
+              if(await page.inputValue('#class299')!=='kingoffjoss')throw Error('classe');
+              await page.click('#birth button');await page.waitForFunction(()=>running&&player.name==='Kingoffjoss'&&player.id==='kingoffjoss'&&kingdoms22.diagnose().lastZone.startsWith('playhome'));
+              if(!await page.evaluate(old=>localStorage.getItem(normal14key)===old&&readSave()!==old&&player.destiny.r===0,original))throw Error('campanha')
+             }
+             await secret();
+             console.log('PARTIDA',await page.evaluate(()=>{
+              if(!crowned14()||player.spells.length!==SPELL_CATALOG.length||player.weapons.length<22||player.weapons.some(w=>!canEquip(w))||player.maxHp<810)throw Error('poder real');
+              return [player.weapons.length,player.spells.length,player.maxHp]
+             }));
+             await page.click('#book13');await page.waitForSelector('[data-relic14="1"]');
+             await shot(42);
+             await page.click('[data-relic14="3"]');await page.click('[data-bless14="6"]');await page.keyboard.press('Escape');
+             await page.waitForFunction(()=>kit14()==='mage'&&runeKing14()===6&&!isPaused());
+             await page.evaluate(()=>document.activeElement?.blur());
+             await page.keyboard.press('5');await page.waitForFunction(()=>cast10?.i===3||player.cd10>0);
+             console.log('PARTIDA',await page.evaluate(()=>{
+              for(let [i,id] of CLASS_IDS.entries()){
+               equipWeapon('relic_'+id);
+               player.cd10=0;player.skillCd=0;pc17().signatureCd=0;
+               class10();if(cast10?.i!==i||kit14()!==id)throw Error('técnica '+i);
+               signature17();if(!pc17().signatureCd)throw Error('assinatura '+i);
+               useClassSkill();if(i&&!player.skillCd)throw Error('especial '+i);
+               tick10(1.3)
+              }
+              return '6 técnicas + 6 assinaturas + 6 especiais'
+             }));
+             await page.evaluate(()=>{player.gold=802;saveGame()});await shot(41);
+             await secret();
+             if(!await page.evaluate(()=>player.gold===802&&player.weapons.length>=22&&kit14()==='paladin'&&runeKing14()===6))throw Error('retomar soberano');
+             await page.reload();await page.click('#continue1811');await page.waitForFunction(()=>running&&player.gold===374&&player.destiny.r===6);
+             console.log('PARTIDA Soberano secreto criado, retomado e save normal preservado');
+             await page.evaluate(()=>{let legacy=JSON.parse(localStorage.getItem(kingKey14));legacy.player.gold=956;legacy.player.level=4;localStorage.setItem('kingoffjoss_rpg_save_v2913',JSON.stringify(legacy));localStorage.removeItem(kingKey14)});
+             let base=await page.evaluate(()=>readSave());
+             await page.reload();await page.waitForSelector('#folk296');
+             await page.fill('#birth input',String(1600+35));
+             await page.click('#birth button');
+             await page.waitForFunction(()=>running&&player.level===4&&player.gold===956&&player.name==='Kingoffjoss');
+             if(!await page.evaluate(old=>JSON.parse(localStorage.getItem(normal14key)).player.gold===374,base))throw Error('save legado');
+             console.log('PARTIDA recuperação de Kingoffjoss V29.13 OK')
+           }else if(pair===1){
              await page.keyboard.press('F3');await page.waitForSelector('[data-go="order14"]');await shot(33);
              await page.click('[data-go="order14"]');
              const gold=await page.evaluate(()=>player.gold);
