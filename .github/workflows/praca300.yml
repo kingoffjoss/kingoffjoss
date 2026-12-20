@@ -32,6 +32,13 @@ jobs:
           await p.touchscreen.tap(280,460);await p.waitForFunction(()=>x>35);await pic(1);
           await p.setViewportSize({width:1200,height:760});await p.waitForTimeout(200);
           await p.evaluate(()=>{for(let [a,b] of gems)if(!free(a,b))throw Error('cristal bloqueado '+a)});
+          await p.reload();await p.waitForTimeout(600);
+          for(const [u,v] of [[46,147],[245,134],[283,71],[172,40],[155,-78],[5,-82],[-83,-109],[-175,-60],[-184,69]]){
+            const pos=await p.evaluate(([a,b])=>[(a+Math.round(W/2-camX))*innerWidth/W,(b+Math.round(H*.51-camY))*innerHeight/H],[u,v]);
+            await p.mouse.click(...pos);
+            await p.waitForFunction(([a,b])=>Math.hypot(x-a,y-b)<6,[u,v],{timeout:3200}).catch(async()=>console.log('PARADA',u,v,await p.evaluate(()=>[x,y,count])));
+          }
+          await pic(2);if(await p.evaluate(()=>count)!==5)throw Error('Missão incompleta');
           console.log('PARTIDA OK');await b.close()
           })().catch(e=>{console.log('FALHOU',e.message);process.exit(1)})
           JS
