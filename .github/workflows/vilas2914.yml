@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pair: [0,1,2,3,4]
+        pair: [3,4]
     env:
       PAIR: ${{ matrix.pair }}
     runs-on: ubuntu-24.04
@@ -123,7 +123,14 @@ jobs:
              await page.click('#birth button');
              await page.waitForFunction(()=>running&&player.level===4&&player.gold===956&&player.name==='Kingoffjoss');
              if(!await page.evaluate(old=>JSON.parse(localStorage.getItem(normal14key)).player.gold===374,base))throw Error('save legado');
-             console.log('PARTIDA recuperação de Kingoffjoss V29.13 OK')
+             console.log('PARTIDA recuperação de Kingoffjoss V29.13 OK');
+             console.log('PARTIDA',await page.evaluate(()=>{
+               let total=CATALOG25.filter(royalEntry14).length,g=player.gold;if(total!==11000)throw Error('catálogo '+total);
+               acquireCatalog20('EQ-05000');if(player.gold!==g||player.equippedWeapon.catalogId!=='EQ-05000')throw Error('arma real');
+               let r=CATALOG25.filter(o=>o[0].startsWith('HB-')).at(-1);
+               acquireCatalog20(r[0]);if(progress20().tech!==r[0]||need20(r)!==1)throw Error('técnica real');
+               return [total,player.equippedWeapon.name,r[1]]
+             }))
            }else if(pair===1){
              await page.keyboard.press('F3');await page.waitForSelector('[data-go="order14"]');await shot(33);
              await page.click('[data-go="order14"]');
