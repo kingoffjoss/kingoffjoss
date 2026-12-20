@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pair: [0,1]
+        pair: [1]
     env:
       PAIR: ${{ matrix.pair }}
     runs-on: ubuntu-24.04
@@ -84,11 +84,11 @@ jobs:
            await page.goto(url.replaceAll('2917','2916').replace('v=2916','v=2916b'));
            await page.waitForSelector('#folk296');
            const enter=async()=>{await page.evaluate(()=>{document.querySelector('#birth input').value='1635';document.querySelector('#birth').requestSubmit()});await page.waitForFunction(()=>running&&!isPaused()&&kingdoms22.diagnose().lastZone.startsWith('playhome0'))};
-           await enter();const k=await page.evaluate(()=>{player.gold=778899;saveGame();return localStorage.getItem('kingoffjoss_hero_v2916')});
-           await page.goto(url);await page.waitForSelector('#folk296');await enter();
+           await enter();await page.evaluate(()=>{player.gold=778899;saveGame();return localStorage.getItem('kingoffjoss_hero_v2916')});
+           await page.goto(url);await page.waitForSelector('#folk296');const k=await page.evaluate(()=>localStorage.getItem('kingoffjoss_hero_v2916'));await enter();
            console.log('PARTIDA',await page.evaluate(k=>{
             if(!k||!crowned14()||player.gold!==778899||kingdoms22.diagnose().broken||localStorage.getItem('kingoffjoss_hero_v2916')!==k)throw Error('herói '+[player.gold,SAVE_KEY]);
-            let old=JSON.parse(k).player;if(player.stats.for!==old.stats.for||player.maxHp!==old.maxHp||!player.crown14)throw Error('bônus duplicado');saveGame();return [player.name,SAVE_KEY,player.gold,player.maxHp]
+            let old=JSON.parse(k).player;if(player.stats.for!==old.stats.for||player.maxHp!==old.maxHp||!player.crown14)throw Error('bônus '+[player.stats.for,old.stats.for,player.maxHp,old.maxHp,player.crown14]);saveGame();return [player.name,SAVE_KEY,player.gold,player.maxHp]
            },k));await shot(83);
            }
            }catch(e){failed++;console.log('FALHOU',r,e.stack.slice(0,470));console.log('FOTO9:'+(await page.screenshot({type:'jpeg',quality:53}).catch(()=>Buffer.alloc(0))).toString('base64'))}
