@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pair: [0,1,2,3,4,5,6,7,8,9]
+        pair: [0,1,2,8,9,10,11]
     env:
       PAIR: ${{ matrix.pair }}
     runs-on: ubuntu-24.04
@@ -192,6 +192,64 @@ jobs:
             p.invuln=0;hp=p.hp;volley319(e,c);p.x+=68;fire319(e,c,1.6);if(p.hp!==hp)throw Error('esquiva');
             volley319(e,c);p.invuln=99;return ['lanças e esquiva',c.rays319,hp]
            }));await wait(3);await shot(91)
+           }else if(pair===10){
+           await start('1635','kaelen',0);
+           await page.evaluate(()=>{
+            let pad={id:'Teste padrão',buttons:Array.from({length:17},()=>({pressed:false,value:0})),axes:[0,0,0,0]};
+            Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>[pad]});
+            window.stick318=(buttons=[],axes=[0,0,0,0])=>{pad.axes=axes;pad.buttons.forEach((b,i)=>{b.pressed=buttons.includes(i);b.value=Number(b.pressed)});pad23.poll(.016)};
+            stick318();stick318()
+           });
+           
+           console.log("PARTIDA",await page.evaluate(()=>{
+            let p=player;stick318([3]);stick318();if(!p.sovereignMode)throw Error("ativação "+[kit14(),p.sovereignCharge,p.id]);
+            p.sovereignTimer=44.6;stick318([3]);stick318([3]);stick318();for(let n=0;n<20;n++)update(.05);chargeSovereign(45);
+            if(p.sovereignMode||p.sovereignTimer||reserve319()!==44.6||p.sovereignCharge)throw Error('pausa '+[p.sovereignMode,p.sovereignTimer,reserve319(),p.sovereignCharge]);
+            saveGame();return ['pausa',reserve319()]
+           }));await wait();await shot(100);
+           await page.reload();await page.waitForSelector('#folk296');await start('1635','kaelen',0);
+           if(await page.evaluate(()=>reserve319()!==44.6))throw Error('restauro');
+           await page.keyboard.press('x');if(!await page.evaluate(()=>player.sovereignMode&&player.sovereignTimer<=44.6&&player.sovereignTimer>40))throw Error('retomar');
+           await page.keyboard.press('x');
+           await page.evaluate(()=>{
+            let pad={id:'Teste padrão',buttons:Array.from({length:17},()=>({pressed:false,value:0})),axes:[0,0,0,0]};
+            Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>[pad]});
+            window.stick318=(buttons=[],axes=[0,0,0,0])=>{pad.axes=axes;pad.buttons.forEach((b,i)=>{b.pressed=buttons.includes(i);b.value=Number(b.pressed)});pad23.poll(.016)};
+            stick318();stick318()
+           });
+           
+           console.log("PARTIDA",await page.evaluate(()=>{
+            let p=player,t=reserve319();equipWeapon("relic_mage");stick318([6,10]);stick318();
+            if(!p.sovereignMode||p.sovereignTimer!==t||kit14()!=='mage')throw Error('atalho '+[kit14(),p.sovereignMode,p.sovereignTimer,t]);
+            p.sovereignTimer=.01;update(.05);if(p.sovereignMode||reserve319())throw Error('final');
+            return ['reserva persistente e relíquia',t]
+           }))
+           }else if(pair===11){
+           await start('Nero','kingoffjoss',0);
+           await page.evaluate(()=>{
+            let pad={id:'Teste padrão',buttons:Array.from({length:17},()=>({pressed:false,value:0})),axes:[0,0,0,0]};
+            Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>[pad]});
+            window.stick318=(buttons=[],axes=[0,0,0,0])=>{pad.axes=axes;pad.buttons.forEach((b,i)=>{b.pressed=buttons.includes(i);b.value=Number(b.pressed)});pad23.poll(.016)};
+            stick318();stick318()
+           });
+           
+           console.log("PARTIDA",await page.evaluate(()=>{
+            let p=player,press=i=>{stick318([i]);stick318()},el=()=>document.activeElement;
+            p.sovereignCharge=100;press(3);if(p.sovereignTimer!==60)throw Error('60s');
+            p.sovereignTimer=33;press(3);if(reserve319()!==33)throw Error('33');
+            press(8);let tabs=[...document.querySelectorAll('#tabs14 [data-tab14]')],seen=[];
+            if(el().dataset.tab14!=='weapons')throw Error('abertura '+el().id);
+            for(let i=0;i<tabs.length;i++){press(13);seen.push(invTab);if(el().dataset.tab14!==invTab)throw Error('aba '+[i,invTab,el().id])}
+            if(new Set(seen).size!==16||invTab!=='weapons')throw Error('abas '+seen);
+            press(5);if(invTab!=='spells')throw Error('RB');press(4);
+            press(15);if(!el().dataset.cat14)throw Error('categorias '+el().id);
+            press(15);press(0);if(!el().dataset.cat14)throw Error('cat');press(14);press(0);
+            press(2);let row=el().closest('article'),id=row?.dataset.row319;
+            if(!id||!el().hasAttribute('data-equip14'))throw Error('arma '+el().outerHTML.slice(0,150));
+            press(0);if(p.equippedWeapon.id!==id||el().closest('article')?.dataset.row319!==id)throw Error('equipar '+[p.equippedWeapon.id,id,el().id]);
+            return [seen.join(' '),id]
+           }));await wait();await shot(110);
+           console.log('PARTIDA',await page.evaluate(()=>{let press=i=>{stick318([i]);stick318()};press(3);if(document.activeElement.id!=='tab-weapons')throw Error('Y');press(1);if(isPaused()||reserve319()!==33)throw Error('B');press(3);if(player.sovereignTimer!==33)throw Error('retomar');return 'Y B Y ok'}))
            }
            }catch(e){failed++;console.log('FALHOU',r,e.stack.slice(0,470));console.log('FOTO9:'+(await page.screenshot({type:'jpeg',quality:53}).catch(()=>Buffer.alloc(0))).toString('base64'))}
            finally{await page.close()}
