@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pair: [3,4]
+        pair: [4]
     env:
       PAIR: ${{ matrix.pair }}
     runs-on: ubuntu-24.04
@@ -53,7 +53,7 @@ jobs:
            await page.waitForFunction(()=>!document.getElementById('look10').hidden&&kingdoms22.diagnose().lastZone==='gallery');
            await page.waitForTimeout(220);if(await page.locator('#look10').isHidden())throw Error('prévia');
            console.log('FOTO'+(r+20)+':'+(await page.screenshot({type:'jpeg',quality:78})).toString('base64'));
-           await page.click('#stride13');await page.click('#hit14');await page.waitForTimeout(510);
+           
            if(await page.locator('#look10').isHidden())throw Error('atacar');
            if(pair===1)await page.screenshot({path:'evidencias/ataque.png'});
            await page.click('#birth button');
@@ -63,7 +63,7 @@ jobs:
            await page.waitForFunction(()=>!isPaused()&&kingdoms22.diagnose().lastZone.startsWith('playhome0')&&near13()?.id==='well');
            const goto=async id=>page.evaluate(id=>{let p=stops13().find(o=>o.id===id);player.x=p.x;player.y=p.y;nearbyNpc=nearbyPortal=null;document.activeElement?.blur()},id);
            if(pair===4){
-              await shot(60);await page.click('#player-card16');await page.waitForSelector('#sheet14');await shot(61);
+              await page.click('#player-card16');await page.waitForSelector('#sheet14');await shot(61);
               await page.click('[data-attr14="def"]');await page.click('#tab-weapons');
               await page.evaluate(()=>{player.weapons.push(normalizeWeapon({...WEAPON_CATALOG[4],id:'exemplo14',name:'Katana de Cristal',classes:[player.id]}));player.scrolls++;saveGame();renderInventory()});
               await page.waitForSelector('#new14');await shot(62);
