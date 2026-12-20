@@ -1,0 +1,75 @@
+name: Validar jogo público e seta V29.14
+on:
+  push:
+    branches: [testes/partida-v297]
+    paths: [.github/workflows/publico2914b.yml]
+permissions:
+  contents: read
+jobs:
+  chromium:
+    strategy:
+      fail-fast: false
+      matrix:
+        pair: [0]
+    env:
+      PAIR: ${{ matrix.pair }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: d577fd0a8604bcd79cd224ab0150bcf5ee3c93f5
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /reinos295.html
+            /reinos2914.html
+      - name: Preparar navegador
+        run: |
+          npm install --no-save playwright@1.56.1
+          google-chrome --version
+      - name: Testar seta com luz do dia, à noite e na ilha
+        run: |
+          mkdir evidencias
+          for n in {1..18}; do
+            curl -sL "https://kingoffjoss.github.io/kingoffjoss/reinos2914.html?v=2914b&check=$n" -o /tmp/game
+            if cmp -s reinos2914.html /tmp/game; then break; fi
+            sleep 5
+          done
+          cmp reinos2914.html /tmp/game
+          echo "PARTIDA arquivo publicado confirmado"
+          node <<'JS'
+          const {chromium}=require('playwright');
+          
+          (async()=>{
+           const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
+           let failed=0;
+           const pair=Number(process.env.PAIR);for(let r=pair%6;r<pair%6+1;r++){
+           const page=await browser.newPage({viewport:{width:1200,height:760}});
+           page.setDefaultTimeout(55000);
+           page.on('pageerror',e=>{console.log('ERRO',e.stack.slice(0,350));failed++});page.on('console',e=>{if(e.type()==='error'||e.type()==='warning'&&/recupera|falha|Error|ReferenceError/i.test(e.text()))console.log('ERRO',e.text().slice(0,260))});
+           page.on('dialog',d=>d.type()==='confirm'?d.accept():d.dismiss());
+           try{
+           await page.goto('https://kingoffjoss.github.io/kingoffjoss/reinos2914.html?v=2914b');
+           await page.waitForSelector('#folk296');
+           await page.evaluate(()=>{document.querySelector('#birth input').value='Orion';document.querySelector('#folk296').value='6';document.querySelector('#class299').value='kaelen';document.querySelector('#birth').requestSubmit()});
+           const shot=async i=>console.log('FOTO'+i+':'+(await page.screenshot({type:'jpeg',quality:73})).toString('base64'));
+           await page.waitForFunction(()=>running&&!isPaused()&&kingdoms22.diagnose().lastZone.startsWith('playhome0'));
+           async function check(n){
+            const stamp=await page.evaluate(()=>kingdoms22.diagnose().draws);
+            await page.waitForFunction(old=>kingdoms22.diagnose().draws>=old+3,stamp);
+            console.log('PARTIDA',await page.evaluate(()=>{
+             let t=navigation14();if(!t||!Number.isFinite(t.x)||kingdoms22.diagnose().broken)throw Error('seta');
+             return [t.name||t.label,Math.round(near299(t,player)),worldClock24]
+            }));await shot(n)
+           }
+           await page.evaluate(()=>{worldClock24=720;take14(20)});await check(70);
+           await page.evaluate(()=>{route13=null;enter27(2,690,550);worldClock24=1320});await check(71);
+           await page.evaluate(()=>{changeBiome('village');sail295(2);worldClock24=870});await check(72);
+           console.log('PARTIDA dia, noite e ilha OK');
+           }catch(e){failed++;console.log('FALHOU',r,e.stack.slice(0,470));console.log('FOTO9:'+(await page.screenshot({type:'jpeg',quality:53}).catch(()=>Buffer.alloc(0))).toString('base64'))}
+           finally{await page.close()}
+           }
+           await browser.close();if(failed)process.exitCode=1
+          })().catch(e=>{console.error(e);process.exit(1)})
+          JS
