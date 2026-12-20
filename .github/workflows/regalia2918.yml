@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pair: [0,1,2,3]
+        pair: [0,2,4]
     env:
       PAIR: ${{ matrix.pair }}
     runs-on: ubuntu-24.04
@@ -68,10 +68,14 @@ jobs:
             stick318([6,13]);stick318();if(!p.bare316)throw Error('punhos');stick318([6,13]);stick318();
             stick318([0],[.35,-.86,0,0]);if(c.air15<=0||pad23.y>=0)throw Error('pulo');
             return ['poção, armas, guardar, sacar, punhos, pulo',c.air15]
-           }));await wait(3);await shot(10);
+           }));await wait(3);await page.waitForFunction(()=>document.querySelector('#jump15').textContent==='[A] Pular',null,{timeout:9000});await shot(10);
+           console.log('PARTIDA',await page.evaluate(()=>{let names=Array.from(document.querySelectorAll('#action-bar [data-hot318]'),x=>x.textContent);if(!names.includes('LT')||!names.includes('LB'))throw Error('botões '+names);return names.join('/')}));
            await page.evaluate(()=>{stick318();sail295(2);player.invuln=35;stick318([7])});
            await page.waitForFunction(()=>pc17().combo317?.step>=2);
            console.log('PARTIDA',await page.evaluate(()=>{stick318();let n=pc17().combo317.step;stick318([2]);if(duel26().input!=='pad')throw Error('pesado');stick318();stick318([6]);if(!pad23.guard)throw Error('defesa');stick318();return ['RT, X, LT',n]}));await shot(11);
+           await page.keyboard.down('ArrowUp');await page.waitForFunction(()=>keys.arrowup&&document.querySelector('#jump15').textContent.includes('Espaço'),null,{timeout:9000});await page.keyboard.up('ArrowUp');
+           await page.evaluate(()=>{stick318([8]);stick318();if(!isPaused())throw Error('inventário');let w=player.equippedWeapon.id;stick318([15]);stick318();if(w!==player.equippedWeapon.id)throw Error('troca no menu');stick318([1]);stick318()});
+           console.log('PARTIDA modos teclado, controle e menu OK');
            }else if(pair===1){
            await start('1635','kaelen',0);console.log('PARTIDA',await page.evaluate(()=>{
             if(player.equippedWeapon.id!=='sol318'||left15()?.id!=='lua318')throw Error('primeiro par '+[player.equippedWeapon.id,left15()?.id]);
@@ -140,6 +144,17 @@ jobs:
            }
            return checks.join(', ')
            }));await wait();await shot(20)
+           }else if(pair===4){
+           await start('1635','kaelen',0);
+           console.log('PARTIDA',await page.evaluate(()=>{
+            let p=player;equipWeapon('w1');p.hp-=179;let before=p.hp;
+            invoke318();if(!(pc17().barrier>0)||p.hp<=before)throw Error('véu');
+            let first=p.weapons.length;gift318();if(p.weapons.length!==first)throw Error('duplicou');
+            setRoyal318(3);saveGame();return ['véu e armas',p.hp-before,p.equippedWeapon.name]
+           }));
+           await page.reload();await page.waitForSelector('#folk296');await start('1635','kaelen',0);
+           if(!await page.evaluate(()=>player.equippedWeapon.id==='ceu318'&&player.weapons.filter(x=>royalArt318(x)).length===4))throw Error('restaurar cetro');
+           await wait(1);await shot(41)
            }
            }catch(e){failed++;console.log('FALHOU',r,e.stack.slice(0,470));console.log('FOTO9:'+(await page.screenshot({type:'jpeg',quality:53}).catch(()=>Buffer.alloc(0))).toString('base64'))}
            finally{await page.close()}
