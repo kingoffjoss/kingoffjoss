@@ -163,6 +163,19 @@ for(let r of [0,1,3,4]){
  head.clear();head.scale.x=1.14;
  let mat=new T.MeshStandardMaterial({map,normalMap:norm,normalScale:new T.Vector2(.65,.65),roughness:.65,color:[0xffffff,0x82ae6a,0xffffff,0xc5ab92,0xffebca][r]});
  const f=new T.Mesh(geo,mat);f.castShadow=true;f.scale.set(.538/size.x,.47/size.y,.422/size.z);f.position.set(0,-.019,.051);head.add(f);
+ f.updateMatrix();f.matrixWorld.copy(f.matrix);
+ for(let i of [-1,1]){
+ let ray=new T.Raycaster(new V(i*.035,.084,.8),new V(0,0,-1)),hit=ray.intersectObject(f,false)[0];
+ if(hit){
+ let point=hit.point;
+ let eye=group(head,point.x,point.y,point.z+.003);eye.rotation.y=i*.21;
+ ball(eye,black,0,0,0,.020,.008,.005);
+ ball(eye,material(0xae9c83),0,-.001,.003,.016,.0058,.004);
+ ball(eye,black,0,0,.007,.007,.007,.002);
+ ball(eye,material(0xffffff),.002,.002,.009,.0016,.0016,.001);
+ }
+ }
+ 
  for(let i of [-1,1]){
  if(r===1)rod(head,bone,[i*.058,-.049,.204],[i*.084,.032,.255],.019,0);
  if(r===4||r===1)rod(head,r===1?material(0x576735):material(0xbc8761),[i*.109,.034,0],[i*.282,.167,-.075],.044,0);
@@ -170,8 +183,8 @@ for(let r of [0,1,3,4]){
  }
  if(r===0||r===4){
  let hair=material(r===4?0x977441:0x2c211d);
- ball(head,hair,0,.146,-.014,.143,.102,.157);
- for(let j=0;j<64;j++){let a=j*2.399,fr=cos(a),len=(r===4?.42:.19)*(.85+rand()*.31);if(fr<.16)rod(head,hair,[.116*sin(a),.163,.12*fr],[.154*sin(a),.133-len,.161*fr-.03],.031,.008)}
+ ball(head,hair,0,.154,.025,.139,.084,.164);
+ for(let j=0;j<64;j++){let a=j*2.399,fr=cos(a),len=(r===4?.42:.19)*(.85+rand()*.31);if(fr<.44)rod(head,hair,[.116*sin(a),.163,.12*fr],[.154*sin(a),.133-len,.161*fr-.03],.031,.008)}
  if(r===0){let hat=material(0x624736);ball(head,hat,0,.176,0,.217,.086,.212);cyl(head,leather,0,.216,0,.184,.07);ball(head,hat,0,.212,0,.181,.109,.173);ball(head,hat,0,.184,0,.302,.016,.292)}
  }
 }
@@ -191,6 +204,9 @@ let mist=new T.FogExp2(0x74757a,.066);S.fog=mist;
 sun.position.set(-8,10,-16);sun.color.set(0xffbf76);sun.intensity=2.35;hemi.color.set(0xabc7ed);hemi.intensity=1.09;bounce.intensity=1.21;
 glass.emissiveIntensity=1.65;water.color.set(0x427680);aqua.emissive.set(0x0c6568);
 const flame=material(0xff6123);flame.emissive.set(0xff6715);flame.emissiveIntensity=4;
+const fireMap=document.createElement('canvas');fireMap.width=64;fireMap.height=128;
+let flameCtx=fireMap.getContext('2d');flameCtx.scale(1,2);let grd=flameCtx.createRadialGradient(32,32,1,32,32,32);grd.addColorStop(0,'#ffefab');grd.addColorStop(.27,'#ffab3fd9');grd.addColorStop(.63,'#ff480049');grd.addColorStop(1,'#ff390000');flameCtx.fillStyle=grd;flameCtx.fillRect(0,0,64,64);
+let fireMat=new T.SpriteMaterial({map:new T.CanvasTexture(fireMap),transparent:true,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false});
 let fires=[];
 for(let [x,z] of [[-1.6,4.55],[4,1],[-6,-5],[6,-6]]){
  blocks.push([x,z,.54]);let g=group(S,x,0,z);
@@ -201,9 +217,9 @@ for(let [x,z] of [[-1.6,4.55],[4,1],[-6,-5],[6,-6]]){
  for(let j=0;j<14;j++)rod(g,iron,[.41*sin(j*2.4),1.28,.41*cos(j*2.4)],[.515*sin(j*2.4),1.59,.515*cos(j*2.4)],.021);
  let light=new T.PointLight(0xff842d,17,7,1.8);light.position.y=1.79;g.add(light);
  let sparks=new T.InstancedMesh(new T.SphereGeometry(1,4,3),flame,145);sparks.frustumCulled=false;g.add(sparks);
- fires.push({light,sparks});
+ let tongues=Array.from({length:19},(_,j)=>{let o=new T.Sprite(fireMat);g.add(o);return o});fires.push({light,sparks,tongues});
 }
-function embers(t){for(let {light,sparks} of fires){light.intensity=23+3*sin(17*t)+2*sin(6*t);for(let j=0;j<145;j++){let q=(t*(.38+.15*sin(j))+j*.618)%1,r=j<58?.325:.32+.4*q,h=j<58?.32:2.6,a=j*41+q*.76,k=j<58?.054*(1-q):.009*(1-q*.8);matrix.makeScale(k,k*(j<58?4+2*sin(t*9+j):3),k);matrix.setPosition(sin(a)*r+q*q*.85,1.35+q*h,cos(a)*r);sparks.setMatrixAt(j,matrix)}sparks.instanceMatrix.needsUpdate=true}}
+function embers(t){for(let {light,sparks,tongues} of fires){tongues.forEach((o,j)=>{let a=j*2.41,k=.48+.22*sin(t*9+a)+.19*cos(t*6+j);o.position.set(.29*sin(a)+.059*sin(t*6+j),1.38+k*.29,.29*cos(a));o.scale.set(.21,k,1)});light.intensity=23+3*sin(17*t)+2*sin(6*t);for(let j=0;j<145;j++){let q=(t*(.38+.15*sin(j))+j*.618)%1,r=j<58?.325:.32+.4*q,h=j<58?.32:2.6,a=j*41+q*.76,k=j<58?.013*(1-q):.009*(1-q*.8);matrix.makeScale(k,k*(j<58?4+2*sin(t*9+j):3),k);matrix.setPosition(sin(a)*r+q*q*.85,1.35+q*h,cos(a)*r);sparks.setMatrixAt(j,matrix)}sparks.instanceMatrix.needsUpdate=true}}
 
 let race=0,yaw=.33,pitch=.088,dist=2.38,flying=false,keys={},jx=0,jy=0,phase=0,last=0,frames=0;
 const touch=matchMedia('(pointer:coarse)').matches;
