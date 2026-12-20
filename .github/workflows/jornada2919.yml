@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pair: [3,4,5,6,7]
+        pair: [0,1,2,3,4,5,6,7,8,9]
     env:
       PAIR: ${{ matrix.pair }}
     runs-on: ubuntu-24.04
@@ -116,7 +116,7 @@ jobs:
            for(let j=0;j<5;j++){
             let i=(pair-3)+j*4;
             let snap=await page.evaluate(i=>{
-            enter27(i,382,487);worldClock24=740;
+            enter27(i,356,583);worldClock24=740;
             let a=obstacles.filter(o=>o.kind==='house'),gap=1e4,h=1e4,n=1e4;
             for(let o of a)for(let b of a)if(b!==o)gap=Math.min(gap,near299(b,o)-b.r-o.r);
             for(let t=0;t<170;t++){
@@ -143,6 +143,55 @@ jobs:
             return JSON.stringify(out)
            }));await wait();await shot(71);
            await page.evaluate(()=>{changeBiome('village');worldClock24=850});await wait();await shot(70)
+           }else if(pair===8){
+           await start('1635','kaelen',0);
+           await page.evaluate(()=>{
+            let pad={id:'Teste padrão',buttons:Array.from({length:17},()=>({pressed:false,value:0})),axes:[0,0,0,0]};
+            Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>[pad]});
+            window.stick318=(buttons=[],axes=[0,0,0,0])=>{pad.axes=axes;pad.buttons.forEach((b,i)=>{b.pressed=buttons.includes(i);b.value=Number(b.pressed)});pad23.poll(.016)};
+            stick318();stick318()
+           });
+           
+           console.log('PARTIDA',await page.evaluate(()=>{
+            sail295(2);enemies=[];player.invuln=85;
+            let p=player,c=pc17(),e=spawn299(p.x,p.y-155,0);e.hp=e.maxHp=1e6;duel26().target=e;
+            let n=p.mp;stick318([6,11]);stick318();if(!c.cd319||near299(p,e)>67||!ec17(e).effects.shock||n-p.mp!==38)throw Error('maré '+[near299(p,e),n,p.mp,c.cd319]);
+            return [seals319[0][0],e.hp]
+           }));await wait(2);await shot(80);
+           await page.click('#magic14');await page.locator('[data-seal319="1"]').first().click();await shot(81);await page.keyboard.press('b');
+           await page.evaluate(()=>{pc17().cd319=0;document.activeElement.blur()});await page.keyboard.press('F4');await wait(2);await shot(82);
+           console.log('PARTIDA',await page.evaluate(()=>{
+            let p=player,c=pc17(),e=enemies[0],hp=e.hp;
+            if(!c.suns319)throw Error('F4 '+p.seal319);
+            for(let k=0;k<105;k++)tickPowers319(c,.05);
+            if(e.hp>=hp||c.shots319!==0)throw Error('raios');
+            c.cd319=0;p.seal319=2;p.hp=p.maxHp-121;let prev=p.hp;cast319();
+            c.chainTime=0;
+            for(let j=1;j<=pair317().n;j++){p.attackCd=0;e.x=p.x;e.y=p.y-39;doAttack()}
+            if(p.hp-prev<Math.floor(p.maxHp*.095))throw Error('pacto '+[p.hp-prev,c.combo317?.label]);
+            return ['Sóis e pacto',hp-e.hp,p.hp-prev]
+           }));await wait();await shot(83)
+           }else if(pair===9){
+           await start('Nero','kingoffjoss',0);
+           console.log('PARTIDA',await page.evaluate(()=>{
+            let p=player;let mp=p.mp;cast319();if(p.mp!==mp||powers319===undefined||shelf318()!=='')throw Error('comum');
+            changeBiome('0');p.invuln=60;let z=trail24,prev=p.gold,po=p.potions,c=pc17();
+            if(!z?.stars319?.length)throw Error('runas');
+            for(let s of z.stars319){p.x=s.x;p.y=s.y;c.guard=false;p.dashTimer=0;c.air15=0;collect319(z);if(s.taken)throw Error('sem ação');c.air15=s.kind===0?.39:0;p.dashTimer=s.kind===1?.1:0;c.guard=s.kind===2;collect319(z);collect319(z)}
+            if(p.gold-prev!==120||p.potions-po!==1||state24().stars319.some(k=>!k))throw Error('recompensa');
+            c.air15=0;p.dashTimer=0;c.guard=false;z.step=1;let g=z.groups[1];p.x=g.at.x;p.y=g.at.y;advance24();let e=enemies.find(v=>v.elite319);
+            if(!e)throw Error('sentinela');
+            let q=ec17(e);e.x=p.x;e.y=p.y-107;q.ambush319=0;smart318(e,q,.016,107,0,107,1);
+            if(!q.wind)throw Error('emboscada');
+            return ['runas, sentinela',p.gold-prev]
+           }));await wait();await shot(90);
+           console.log('PARTIDA',await page.evaluate(()=>{
+            changeBiome('village');sail295(2);enemies=[];lord299(quest299);let e=quest299.boss,c=ec17(e),p=player;
+            e.x=p.x;e.y=p.y-135;e.teleCd=0;c.round317=2;tickEnemies17(.01);if(!c.lines319)throw Error('lanças');
+            p.invuln=0;let hp=p.hp;fire319(e,c,1.6);if(p.hp>=hp)throw Error('dano');
+            p.invuln=0;hp=p.hp;volley319(e,c);p.x+=68;fire319(e,c,1.6);if(p.hp!==hp)throw Error('esquiva');
+            volley319(e,c);p.invuln=99;return ['lanças e esquiva',c.rays319,hp]
+           }));await wait(3);await shot(91)
            }
            }catch(e){failed++;console.log('FALHOU',r,e.stack.slice(0,470));console.log('FOTO9:'+(await page.screenshot({type:'jpeg',quality:53}).catch(()=>Buffer.alloc(0))).toString('base64'))}
            finally{await page.close()}
