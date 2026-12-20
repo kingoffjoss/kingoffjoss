@@ -1,4 +1,4 @@
-name: Validar combate e saltos V29.15
+name: Validar combate, ilhas e progresso V29.15
 on:
   push:
     branches: [testes/partida-v297]
@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pair: [0,1,2,3,4]
+        pair: [6,4,3,5,1,0,2]
     env:
       PAIR: ${{ matrix.pair }}
     runs-on: ubuntu-24.04
@@ -22,12 +22,13 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /reinos295.html
+            /reinos2914.html
             /reinos2915.html
       - name: Preparar navegador
         run: |
           npm install --no-save playwright@1.56.1
           google-chrome --version
-      - name: Verificar combate e saltos no Chrome
+      - name: Verificar combate, ilhas e progresso no Chrome
         run: |
           mkdir evidencias
           python3 -m http.server 8080 --bind 127.0.0.1 &
@@ -48,7 +49,43 @@ jobs:
            const shot=async i=>console.log('FOTO'+i+':'+(await page.screenshot({type:'jpeg',quality:76})).toString('base64'));
            const wait=async (n=2)=>{let t=await page.evaluate(()=>kingdoms22.diagnose().draws);await page.waitForFunction(([t,n])=>kingdoms22.diagnose().draws>=t+n||kingdoms22.diagnose().broken,[t,n]);if(await page.evaluate(()=>kingdoms22.diagnose().broken))throw Error('3D')};
            const start=async (name,cls,race,sex='Masculino')=>{await page.evaluate(([name,cls,race,sex])=>{let f=document.querySelector('#birth');f.elements[0].value=name;document.querySelector('#sex13').value=sex;document.querySelector('#folk296').value=String(race);document.querySelector('#class299').value=cls;f.requestSubmit()},[name,cls,race,sex]);await page.waitForFunction(()=>running&&!isPaused()&&kingdoms22.diagnose().lastZone.startsWith('playhome0'));};
-           if(pair===3){
+           if(pair===5){
+           await start('Fênix','assassin',5,'Feminino');
+           for(let id=2;id<=10;id++){
+           console.log('PARTIDA',await page.evaluate(i=>{
+           changeBiome('village');sail295(i,true);if(!atSea299()||track15().length!==4)throw Error('fase '+i);
+           let q=quest299;let a=spawn299(730,704,0),b=spawn299(882,726,1);lord299(q);q.boss.hp*=.33;tickEnemies17(.02);
+           return [q.id,a.name,b.name,q.boss.name,ec17(q.boss).phase]
+           },id));await wait(2);if(id===8||id===10)await shot(50+id);
+           }
+           }else if(pair===6){
+           const url=page.url();
+           const shot=async i=>console.log('FOTO'+i+':'+(await page.screenshot({type:'jpeg',quality:76})).toString('base64'));
+           await page.goto(url.replaceAll('2915','2914').replace('v=2914','v=2914b'));
+           await page.waitForSelector('#folk296');
+           await page.evaluate(()=>{document.querySelector('#birth input').value='Orion';document.querySelector('#folk296').value='6';document.querySelector('#class299').value='kaelen';document.querySelector('#birth').requestSubmit()});
+           await page.waitForFunction(()=>running&&!isPaused()&&kingdoms22.diagnose().lastZone.startsWith('playhome0'));
+           const old=await page.evaluate(()=>{saveGame();return localStorage.getItem('kingoffjoss_rpg_save_v2914')});
+           if(!old)throw Error('sem gravação');await page.goto(url);
+           await page.click('#continue1811');await page.waitForFunction(()=>running&&!isPaused()&&kingdoms22.diagnose().lastZone.startsWith('playhome0'));
+           console.log('PARTIDA',await page.evaluate(old=>{
+           if(!player.kit15||!player.weapons.some(w=>w.id==='w20'))throw Error('kit');
+           equipWeapon('w2');secondary15('w20');saveGame();
+           if(!left15()||!localStorage.getItem('kingoffjoss_rpg_save_v2915')||localStorage.getItem('kingoffjoss_rpg_save_v2914')!==old)throw Error('migração');
+           sail295(2);worldClock24=790;document.activeElement.blur();return 'migração preservada e duas armas OK'
+           },old));
+           await page.keyboard.down('w');
+           await page.waitForFunction(()=>player.y<761);await page.keyboard.press('Space');
+           await page.waitForFunction(()=>pc17().air15>0&&player.y<727);
+           await shot(80);await page.keyboard.up('w');await page.waitForFunction(()=>player.trials15?.leap>=1);
+           await page.keyboard.press('Shift');
+           await page.waitForFunction(()=>pc17().stamina<99);
+           await page.waitForFunction(()=>!player.dashTimer);
+           console.log('PARTIDA',await page.evaluate(()=>{
+           let t=navigation14();if(!t||!Number.isFinite(t.x)||kingdoms22.diagnose().broken)throw Error('3D');
+           return ['salto com teclado, dash e mira OK',t.name||t.label,Math.round(near299(t,player)),worldClock24]
+           }));await shot(81)
+           }else if(pair===3){
            await start('Lira','kaelen',4,'Feminino');
            console.log('PARTIDA',await page.evaluate(()=>{
            let p=player,c=pc17();c.stamina=100;keys.d=true;
