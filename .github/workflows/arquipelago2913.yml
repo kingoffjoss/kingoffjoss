@@ -63,6 +63,7 @@ jobs:
            await page.waitForFunction(()=>!document.getElementById('look10').hidden&&kingdoms22.diagnose().lastZone==='gallery');
            await page.waitForTimeout(220);if(await page.locator('#look10').isHidden())throw Error('prévia');
            console.log('FOTO'+(r+20)+':'+(await page.screenshot({type:'jpeg',quality:78})).toString('base64'));
+           if(pair===2){await page.click('#stride13');await page.waitForTimeout(450);console.log('FOTO60:'+(await page.screenshot({type:'jpeg',quality:76})).toString('base64'))}
            await page.click('#look10 footer button:nth-of-type(2)');
            await page.click('#birth button');
            if(!await page.evaluate(([id,n])=>player.id===id&&player.destiny.r===n,[selected,r]))throw Error('Seleção');
@@ -91,6 +92,11 @@ jobs:
            if(pair<3){
             await page.evaluate(()=>{let e=enemies[0];e.x=player.x;e.y=player.y-109;e.hp=e.maxHp=999;document.activeElement?.blur()});await page.keyboard.press(String(pair+1));await page.waitForFunction(pair=>player.spellCds[pair]>0,pair,{timeout:15000});await pic(42);await page.evaluate(()=>{player.mp=player.maxMp});
            }
+           if(pair===2){
+            await page.keyboard.down('w');try{await page.waitForFunction(()=>moveState26(player).blend>.62&&player.y<785);await pic(61)}finally{await page.keyboard.up('w')}
+            await page.keyboard.press('Space');await page.waitForFunction(()=>!!moveState26(player).seq11);
+            await pic(62);console.log('PARTIDA deslocamento e ataque');
+            }
            if(n===7&&r===5){
             await page.evaluate(()=>{enemies[0].x=800;enemies[0].y=734})
             await page.keyboard.press('l');await page.keyboard.press('Space');
@@ -178,7 +184,7 @@ jobs:
              }
              player.destiny.q=0;player.totalKills=12;document.getElementById('guild291').click();
              const swap=document.getElementById('swapClass299'),next=CLASS_IDS[(CLASS_IDS.indexOf(player.id)+1)%6],old=player.destiny.r;
-             if(swap.options[2].textContent!==(female?'Guerreira':'Guerreiro'))throw Error('sexo guilda');swap.value=next;document.getElementById('swap291').click();if(player.equippedWeapon.bound10!==next||player.id!==next||player.destiny.r!==old)throw Error('troca');
+             for(let op of [...swap.options].slice(1)){if(op.textContent!==(female?['Soberana','Guerreira','Assassina','Maga','Arqueira','Paladina']:['Soberano','Guerreiro','Assassino','Mago','Arqueiro','Paladino'])[CLASS_IDS.indexOf(op.value)])throw Error('sexo guilda')}swap.value=next;document.getElementById('swap291').click();if(player.equippedWeapon.bound10!==next||player.id!==next||player.destiny.r!==old)throw Error('troca');
              return ['Seis classes + sorteios e troca OK',r,...seen]
            },r))
            }catch(e){failed++;console.log('FALHOU',r,e.stack.slice(0,470));console.log('FOTO9:'+(await page.screenshot({type:'jpeg',quality:53}).catch(()=>Buffer.alloc(0))).toString('base64'))}
