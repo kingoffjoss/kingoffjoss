@@ -4,14 +4,14 @@
 header,footer,aside,#hint{position:fixed;display:flex;align-items:center;gap:8px;left:50%;transform:translateX(-50%);white-space:nowrap}header{top:14px;width:96%;justify-content:space-between;pointer-events:none}section,button,footer,#hint{background:#121c2bec;border:1px solid #ad8651;border-radius:8px;box-shadow:0 3px 10px #10092055}section{padding:10px 16px}small{color:#ffd681;letter-spacing:2px;font:bold 10px system-ui}h1{margin:3px 0 0;font:22px Georgia}button{pointer-events:auto;color:inherit;padding:10px;font:600 13px system-ui;cursor:pointer}button:hover,button.on{background:#f4cb80;color:#282235}footer{bottom:15px;padding:5px;gap:4px}footer button{border:0;box-shadow:none;background:none}aside{bottom:76px;text-shadow:1px 1px 3px black;background:#111b29b8;padding:5px 12px;border-radius:15px;font-size:12px}#hint{top:19%;padding:9px 14px;display:none;white-space:normal;text-align:center;max-width:90vw;width:max-content}article{display:flex;align-items:center;gap:6px}#goal{font-size:13px}
 @media(max-width:650px),(max-height:480px){h1{font-size:16px}small{font-size:8px}section,button{padding:6px}header{top:6px}footer{bottom:5px;gap:0}footer button{font-size:11px;padding:8px 5px}aside{bottom:54px;font-size:10px}#goal{font-size:11px}#hint{top:22%}article{gap:3px}}
 </style><canvas id="view"></canvas>
-<header><section><small>REINOS DE ÂMBAR · V30.0</small><h1>Praça da Vila</h1></section><article><section id="goal"></section><button id="sky">Lua</button><button id="zoom" aria-label="Zoom">＋</button></article></header>
+<header><section><small>REINOS DE ÂMBAR · V30.0</small><h1>Praça da Vila</h1></section><article><section id="goal"></section><button id="sky">Lua</button><button id="zoom" aria-label="Zoom">+</button></article></header>
 <div id="hint"></div><aside id="help"></aside><footer id="races"></footer>
 <script>
 const $=id=>document.getElementById(id),cv=$('view'),c=cv.getContext('2d'),{sin,cos,abs,hypot,floor,PI}=Math;
-let W,H,t=0,seed=34,night=false,zoom=1,actor=0,walk=false,face=1,back=false,x=0,y=65,camX=0,camY=30,target=null,drag=false,keys={},count=0,until=0;
+let W,H,t=0,seed=34,night=false,zoom=1,actor=0,walk=false,face=1,back=false,x=0,y=65,camX=0,camY=5,target=null,drag=false,keys={},count=0,until=0;
 const names=['Humano','Orc','Fada','Gigante','Elfo','Pessoa-fera'],rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296),pick=a=>a[floor(rnd()*a.length)],clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
-function resize(){let s=Math.max(1,Math.min(innerWidth/330,innerHeight/260,2.55))*zoom;W=cv.width=Math.round(innerWidth/s);H=cv.height=Math.round(innerHeight/s);c.imageSmoothingEnabled=false}
-onresize=resize;resize();
+function resize(){let s=Math.max(1,Math.min(innerWidth/330,innerHeight/440,2.55))*zoom;W=cv.width=Math.round(innerWidth/s);H=cv.height=Math.round(innerHeight/s);c.imageSmoothingEnabled=false}
+onresize=()=>{resize();guide()};resize();
 const rect=(x,y,w,h,k)=>{c.fillStyle=k;c.fillRect(Math.round(x),Math.round(y),w,h)},oval=(x,y,w,h,k)=>{c.fillStyle=k;c.beginPath();c.ellipse(x,y,w,h,0,0,7);c.fill()},poly=(k,...a)=>{c.fillStyle=k;c.beginPath();for(let i=0;i<a.length;i+=2)c.lineTo(Math.round(a[i]),Math.round(a[i+1]));c.closePath();c.fill()},line=(k,a,b,d,e,w=1)=>{c.strokeStyle=k;c.lineWidth=w;c.beginPath();c.moveTo(a,b);c.lineTo(d,e);c.stroke()},glow=(x,y,r,k)=>{let g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,k);g.addColorStop(1,'transparent');c.save();c.globalCompositeOperation='lighter';rect(x-r,y-r,r*2,r*2,g);c.restore()};
 let world=[],lights=[],blocks=[],gems=[[-184,69],[155,-78],[283,71],[-83,-109],[46,147]],people=[[-123,13,4,'Lia • Os cristais dourados acendem a fonte.'],[129,69,1,'Bram • Procure junto às pontes e às casas.'],[226,-50,5,'Nilo • A praça muda ao luar.']];
 function add(a,b,fn,w=0,h=0){world.push({a,b,fn});if(w)blocks.push([a,b,w,h])}
@@ -50,6 +50,7 @@ function tree(a,b,n){
  let f=document.createElement('canvas');f.width=110;f.height=126;let d=f.getContext('2d');d.fillStyle='#462931';d.fillRect(49,48,12,78);d.fillStyle='#915035';d.fillRect(50,63,4,63);
  let pal=[['#732d31','#aa3822','#d75a20','#f49229','#ffd05a'],['#193637','#235342','#40723b','#86a13c','#c0cb51'],['#77332e','#b95c15','#e5921d','#ffc63c','#ffea73']][n];
  for(let j=0;j<5;j++)for(let i=0;i<210;i++){let u=rnd()*6.28,r=Math.sqrt(rnd())*(43-j*5);d.fillStyle=pal[j];d.fillRect(49+cos(u)*r-j*2,65+sin(u)*r*.83-j*9,4+floor(rnd()*10),4+floor(rnd()*7))}
+ for(let j=0;j<145;j++){let a=rnd()*PI*2,r=Math.sqrt(rnd())*40;d.fillStyle=pick(['#fff78855','#ffcc4422','#37192c44']);d.fillRect(49+cos(a)*r,53+sin(a)*r*.94,2+floor(rnd()*5),2)}
  add(a,b,()=>c.drawImage(f,-55,-126),10,8)
 }
 for(let i=-6;i<=6;i++){tree(i*74,-200-floor(rnd()*45),floor(rnd()*3));if(abs(i)>1)tree(i*76,250+floor(rnd()*50),floor(rnd()*3))}
@@ -95,8 +96,8 @@ function note(msg){$('hint').textContent=msg;$('hint').style.display='block';unt
 function choose(i){actor=i;[...$('races').children].forEach((b,j)=>b.className=i===j?'on':'');note(names[i]+' · '+['Aventureiro da vila','Presas e crista rubra','Asas de luz','Guardião de pedra','Orelhas pontudas','Cauda de raposa'][i])}
 names.forEach((n,i)=>{let b=document.createElement('button');b.textContent=n;b.onclick=()=>choose(i);$('races').append(b)});
 $('sky').onclick=()=>{night=!night;$('sky').textContent=night?'Sol':'Lua'};
-$('zoom').onclick=()=>{zoom=zoom===1?1.35:1;$('zoom').textContent=zoom===1?'＋':'−';resize()};
-function guide(){ $('help').textContent=innerWidth<650?'Toque para andar · Escolha uma raça abaixo':'WASD ou clique para andar   •   1–6 para trocar de raça   •   Aproxime-se dos cristais'}
+$('zoom').onclick=()=>{zoom=zoom===1?1.52:1;$('zoom').textContent=zoom===1?'+':'−';resize()};
+function guide(){ $('help').textContent=innerWidth<650||navigator.maxTouchPoints>0&&innerWidth<900?'Toque para andar · Escolha uma raça abaixo':'WASD ou clique para andar   •   1–6 para trocar de raça   •   Aproxime-se dos cristais'}
 guide();choose(0);$('hint').style.display='none';until=0;
 onkeydown=e=>{let k=e.key.toLowerCase();keys[k]=true;if('123456'.includes(k)&&k.length===1)choose(+k-1);if(k.startsWith('arrow'))e.preventDefault();target=null};
 onkeyup=e=>keys[e.key.toLowerCase()]=false;onblur=()=>{keys={};drag=false;target=null};
@@ -110,19 +111,19 @@ function frame(ms){
  if(target){dx=target[0]-x;dy=target[1]-y;if(hypot(dx,dy)<4){dx=dy=0;target=null}}
  let d=hypot(dx,dy),v=Math.min(110*dt,target?d:10)/(d||1);walk=d>0;
  if(walk){if(abs(dx)>.1)face=dx<0?-1:1;back=dy<-.3*abs(dx);if(free(x+dx*v,y))x+=dx*v;if(free(x,y+dy*v))y+=dy*v}
- camX+=(x-camX)*dt*6;camY+=(y-24-camY)*dt*6;
+ camX+=(x-camX)*dt*6;camY+=(y-(H<350?26:60)-camY)*dt*6;
  let p=people.findIndex(([a,b])=>hypot(a-x,b-y)<35);if(p!==near&&p>=0)note(people[p][3]);near=p;
  if(t>until)$('hint').style.display='none';
  c.save();c.translate(Math.round(W/2-camX),Math.round(H*.51-camY));rect(-2000,-2000,4000,4000,'#384d37');c.drawImage(bank,-700,-475);
  lights=[];let list=world.filter(o=>abs(o.a-camX)<W/2+110&&abs(o.b-camY)<H/2+165);
  for(let g of gems){let [a,b]=g;if(g[2])continue;if(hypot(a-x,b-y)<18){g[2]=true;count++;note(count===5?'A fonte de Âmbar despertou!':'Cristal de Âmbar · '+count+' de 5');continue}
  list.push({a,b,fn:()=>{let h=-16+3*sin(3*t+a);glow(0,h,21,'#ffc12add');poly('#ffba22',0,h-10,6,h,0,h+8,-6,h);poly('#fffbc0',0,h-10,0,h+8,-6,h)}})}
- $('goal').textContent='◆ '+count+' / 5';
+ $('goal').textContent=count===5?'◆ 5 / 5 ✓':'◆ '+count+' / 5';
  list.push({a:x,b:y,fn:()=>hero(actor,walk,face,back)});
  for(let o of list)oval(o.a+4,o.b, o.a===0&&o.b===0?47:14,5,'#291d3877');
  if(target)oval(...target,5,3,'#fff5ac');
  for(let o of list.sort((a,b)=>a.b-b.b)){c.save();c.translate(Math.round(o.a),Math.round(o.b));if(o.b>y+5&&o.b-y<130&&abs(o.a-x)<48)c.globalAlpha=.48;o.fn();c.restore()}
- if(night)rect(-1500,-1000,3000,2000,'#0b184592');
+ if(night){rect(-1500,-1000,3000,2000,'#0b184582');glow(0,-58,90,count===5?'#ffaa3999':'#33d5ff88');glow(x,y-18,46,'#ffcc6733')}
  for(let [a,b,r] of lights)glow(a,b,r,night?'#ff912cb0':'#fb8c2633');
  for(let i=0;i<94;i++){let a=400*sin(i*63)+16*sin(t+i),b=200*cos(i*42)-12*cos(t+i);rect(a,b,2,2,'#ffeb8b');if(night)glow(a,b,7,'#ffb92799')}
  c.restore();
