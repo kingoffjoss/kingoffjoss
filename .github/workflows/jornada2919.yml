@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pair: [8,10,11,12,13,14]
+        pair: [0,1,2,8,9,10,11,12,13,14,15]
     env:
       PAIR: ${{ matrix.pair }}
     runs-on: ubuntu-24.04
@@ -248,7 +248,7 @@ jobs:
             if(!id||!el().hasAttribute('data-equip14'))throw Error('arma '+el().outerHTML.slice(0,150));
             press(0);if(p.equippedWeapon.id!==id||el().closest('article')?.dataset.row319!==id)throw Error('equipar '+[p.equippedWeapon.id,id,el().id]);
             return [seen.join(' '),id]
-           }));await wait();await shot(110);
+           }));await shot(110);
            console.log('PARTIDA',await page.evaluate(()=>{let press=i=>{stick318([i]);stick318()};press(3);if(document.activeElement.id!=='tab-weapons')throw Error('Y');press(1);if(isPaused()||reserve319()!==33)throw Error('B');press(3);if(player.sovereignTimer!==33)throw Error('retomar');return 'Y B Y ok'}))
            }else if(pair===12){
            await start('Maya','mage',1);
@@ -309,6 +309,30 @@ jobs:
             kingdoms22.gallery22(cv,5,2.04,.4,0,2,true);c.drawImage(cv,800,645);
             document.body.append(out);out.id='testsheet';return '11 montarias'
            }));console.log('FOTO140:'+await page.evaluate(()=>document.getElementById('testsheet').toDataURL('image/jpeg',.87).split(',')[1]));
+           }else if(pair===15){
+           await page.evaluate(()=>{
+            let pad={id:'Teste padrão',buttons:Array.from({length:17},()=>({pressed:false,value:0})),axes:[0,0,0,0]};
+            Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>[pad]});
+            window.stick318=(buttons=[],axes=[0,0,0,0])=>{pad.axes=axes;pad.buttons.forEach((b,i)=>{b.pressed=buttons.includes(i);b.value=Number(b.pressed)});pad23.poll(.016)};
+            stick318();stick318()
+           });
+           
+           console.log('PARTIDA',await page.evaluate(()=>{
+            window.press319=i=>{stick318([i]);stick318()};
+            press319(0);if(document.activeElement!==document.querySelector('#birth input'))throw Error('nome '+document.activeElement.outerHTML.slice(0,115));
+            press319(0);if(!document.querySelector('.keys319[open]'))throw Error('teclado');
+            for(let i of [0,15,15,15,15,15,0,14,14,14,0,15,15,0,3])press319(i);
+            return document.querySelector('#birth input').value
+           }));
+           await page.waitForFunction(()=>!document.querySelector('.keys319'));
+           console.log('PARTIDA',await page.evaluate(()=>{
+            if(document.querySelector('#birth input').value!=='1635')throw Error('teclado');
+            let out=[];for(let i=0;i<5&&document.activeElement!==document.querySelector("#birth button");i++){press319(13);out.push(document.activeElement.id||document.activeElement.tagName)}
+            if(document.activeElement!==document.querySelector('#birth button'))throw Error('botão '+out);
+            press319(0);if(!running||!crowned14())throw Error('iniciar');
+            press319(9);if(!isPaused())throw Error('pausa');press319(1);press319(8);if(!isPaused())throw Error('mochila');press319(1);
+            return ['jornada completa pelo controle',out]
+           }));await wait();await shot(150)
            }
            }catch(e){failed++;console.log('FALHOU',r,e.stack.slice(0,470));console.log('FOTO9:'+(await page.screenshot({type:'jpeg',quality:53}).catch(()=>Buffer.alloc(0))).toString('base64'))}
            finally{await page.close()}
