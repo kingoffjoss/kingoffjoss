@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pair: [0,1,2]
+        pair: [3,4,5,6,7]
     env:
       PAIR: ${{ matrix.pair }}
     runs-on: ubuntu-24.04
@@ -110,6 +110,39 @@ jobs:
             return checks
            }));
            await wait();await shot(13)
+           }else if(pair>=3&&pair<=6){
+           await start('1635','kaelen',0);
+           let all=[];
+           for(let j=0;j<5;j++){
+            let i=(pair-3)+j*4;
+            let snap=await page.evaluate(i=>{
+            enter27(i,382,487);worldClock24=740;
+            let a=obstacles.filter(o=>o.kind==='house'),gap=1e4,h=1e4,n=1e4;
+            for(let o of a)for(let b of a)if(b!==o)gap=Math.min(gap,near299(b,o)-b.r-o.r);
+            for(let t=0;t<170;t++){
+            time14(.1);let l=stops13().slice(2);
+            for(let p of l){for(let o of obstacles)h=Math.min(h,near299(o,p)-o.r);for(let q of l)if(p!==q)n=Math.min(n,near299(p,q))}
+            }
+            if(gap<25||h<18||n<30)throw Error('espaço '+[i,gap,h,n]);
+            return [districts319[i][0],Math.floor(gap),Math.floor(h),Math.floor(n)]
+            },i);all.push(snap);console.log('PARTIDA',JSON.stringify(snap));
+            await wait(1);
+            if(j===0||j===2)await shot(30+i)
+           }
+           console.log('PARTIDA',all.length,'vilas OK')
+           }else if(pair===7){
+           await start('1635','kaelen',0);
+           console.log('PARTIDA',await page.evaluate(()=>{
+            let out=[];
+            for(let i=0;i<=1;i++){
+            if(i)sail295(1);let h=1e3,n=1e3,g=1e3;let shops=obstacles.filter(o=>o.kind==='house');
+            for(let o of shops)for(let q of shops)if(o!==q)g=Math.min(g,near299(o,q)-q.r-o.r);
+            for(let k=0;k<315;k++){time14(.1);tickNpc25(.1);let people=[...stops13().slice(2),...VILLAGE_NPCS];for(let v of people){for(let o of obstacles)h=Math.min(h,near299(o,v)-o.r);for(let q of people)if(q!==v)n=Math.min(n,near299(q,v))}}
+            out.push([i,g,h,n]);if(n<31||h<17)throw Error('praça '+JSON.stringify(out))
+            }
+            return JSON.stringify(out)
+           }));await wait();await shot(71);
+           await page.evaluate(()=>{changeBiome('village');worldClock24=850});await wait();await shot(70)
            }
            }catch(e){failed++;console.log('FALHOU',r,e.stack.slice(0,470));console.log('FOTO9:'+(await page.screenshot({type:'jpeg',quality:53}).catch(()=>Buffer.alloc(0))).toString('base64'))}
            finally{await page.close()}
