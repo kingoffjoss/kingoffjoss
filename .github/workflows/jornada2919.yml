@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pair: [0,1,2,8,9,10,11]
+        pair: [8,10,11,12,13,14]
     env:
       PAIR: ${{ matrix.pair }}
     runs-on: ubuntu-24.04
@@ -250,6 +250,65 @@ jobs:
             return [seen.join(' '),id]
            }));await wait();await shot(110);
            console.log('PARTIDA',await page.evaluate(()=>{let press=i=>{stick318([i]);stick318()};press(3);if(document.activeElement.id!=='tab-weapons')throw Error('Y');press(1);if(isPaused()||reserve319()!==33)throw Error('B');press(3);if(player.sovereignTimer!==33)throw Error('retomar');return 'Y B Y ok'}))
+           }else if(pair===12){
+           await start('Maya','mage',1);
+           await page.evaluate(()=>{
+            let pad={id:'Teste padrão',buttons:Array.from({length:17},()=>({pressed:false,value:0})),axes:[0,0,0,0]};
+            Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>[pad]});
+            window.stick318=(buttons=[],axes=[0,0,0,0])=>{pad.axes=axes;pad.buttons.forEach((b,i)=>{b.pressed=buttons.includes(i);b.value=Number(b.pressed)});pad23.poll(.016)};
+            stick318();stick318()
+           });
+           
+           console.log('PARTIDA',await page.evaluate(()=>{
+            let p=player;changeBiome('village');sail295(2);enemies=[];p.invuln=65;
+            let e=spawn299(p.x,p.y-85,0);e.hp=e.maxHp=1e7;
+            let res=[];for(let q of PET_TYPES.slice(1)){
+            selectPet(q.id);e.x=p.x;e.y=p.y-85;
+            p.hp=Math.ceil(p.maxHp*.45);p.mp=0;pc17().stamina=0;let hp=e.hp;tickFriend319(30);
+            let base=getPetBonuses();if(!(base.def>=1&&base.dmgMult>=1.01))throw Error('bônus '+q.id);
+            stick318([6,8]);stick318();
+            if(e.hp>=hp||!(p.petCd319>0)||isPaused()||!ec17(e).effects[pact319[q.id][4]])throw Error('golpe '+[q.id,hp,e.hp,p.petCd319,isPaused()]);
+            let h=e.hp;friend319();if(e.hp!==h)throw Error('tempo');
+            if(q.id==='owl'&&!p.mp||q.id==='golem'&&getPetBonuses().def-base.def!==35||q.id==='fairy'&&p.hp<p.maxHp*.65||q.id==='unicorn'&&pc17().stamina!==100)throw Error('efeito '+q.id);
+            res.push([q.id,hp-e.hp])
+            }
+            return JSON.stringify(res)
+           }));await wait();await shot(120)
+           }else if(pair===13){
+           await start('1635','kaelen',0);
+           await page.evaluate(()=>{
+            let pad={id:'Teste padrão',buttons:Array.from({length:17},()=>({pressed:false,value:0})),axes:[0,0,0,0]};
+            Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>[pad]});
+            window.stick318=(buttons=[],axes=[0,0,0,0])=>{pad.axes=axes;pad.buttons.forEach((b,i)=>{b.pressed=buttons.includes(i);b.value=Number(b.pressed)});pad23.poll(.016)};
+            stick318();stick318()
+           });
+           
+           console.log('PARTIDA',await page.evaluate(()=>{
+            let p=player;
+            if(TREE17.some(n=>t17(n.id)!==n.max)||TALENT_TREES.some(n=>p.talents[n.id]!==n.max)||!p.armors.some(o=>o.id==='a3'))throw Error('talentos');
+            let a=CATALOG25.filter(r=>/^(EQ|MG|HB)-/.test(r[0]));
+            if(a.some(r=>need20(r)>1||!royalEntry14(r)))throw Error('acesso');
+            let gold=p.gold;library319('EQ');let el=()=>document.activeElement;
+            if(!el().matches('.catrow25'))throw Error('atalho '+el().id);
+            stick318([0]);stick318();if(!el().getAttribute('onclick')?.includes('acquireCatalog20'))throw Error('detalhe '+el().id);
+            stick318([0]);stick318();if(p.equippedWeapon.rank!=='SSS+')throw Error('controle '+p.equippedWeapon.name);
+            for(let match of ['Peitoral','Escudo','Anel','Espada Curta']){let r=catalogMatches25.find(q=>q[3].includes(match));acquireCatalog20(r[0])}
+            if(p.gold!==gold||p.equippedArmor.rank!=='SSS+'||p.equippedAccessory.rank!=='SSS+')throw Error('acervo');
+            for(let k of ['MG','HB']){let r=a.find(v=>v[0].startsWith(k)&&v[2]==='SSS+');acquireCatalog20(r[0]);if(progress20().tech!==r[0])throw Error('técnicas')}
+            stick318([1]);stick318();if(isPaused())throw Error("voltar");
+            return [a.length,catalogMatches25.length,p.ownedMounts.length,p.equippedArmor.name]
+           }));await wait();await shot(130)
+           }else if(pair===14){
+           await start('1635','kaelen',0);
+           console.log('PARTIDA',await page.evaluate(()=>{
+            let out=document.createElement("canvas");out.width=1200;out.height=860;let c=out.getContext("2d");
+            let cv=document.createElement("canvas");cv.width=400;cv.height=215;
+            for(let i=0;i<11;i++){
+            kingdoms22.gallery22(cv,5,3.07,.06,i,0,false);c.drawImage(cv,400*(i%3),215*Math.floor(i/3))
+            }
+            kingdoms22.gallery22(cv,5,2.04,.4,0,2,true);c.drawImage(cv,800,645);
+            document.body.append(out);out.id='testsheet';return '11 montarias'
+           }));console.log('FOTO140:'+await page.evaluate(()=>document.getElementById('testsheet').toDataURL('image/jpeg',.87).split(',')[1]));
            }
            }catch(e){failed++;console.log('FALHOU',r,e.stack.slice(0,470));console.log('FOTO9:'+(await page.screenshot({type:'jpeg',quality:53}).catch(()=>Buffer.alloc(0))).toString('base64'))}
            finally{await page.close()}
