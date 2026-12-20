@@ -1,0 +1,65 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Reinos de Âmbar V29.7</title>
+<body style="background:#091627;color:#fff;font:16px system-ui">Preparando o arquipélago…
+<script>
+function tracker296(){
+ const hud=document.createElement('aside');
+ hud.style.cssText='position:fixed;top:23%;right:10px;z-index:40;pointer-events:none;background:#07192bea;border:1px solid #ad935c;border-radius:12px;color:#ffe3a3;text-align:center;font:600 12px system-ui;padding:8px;max-width:32vw';
+ hud.hidden=true;
+ hud.innerHTML='<div></div><canvas width="280" height="220" style="display:block;position:static;width:min(140px,28vw,29vh);height:auto;margin:auto"></canvas><span></span>';
+ document.body.append(hud);
+ const c=hud.querySelector('canvas').getContext('2d');
+ function dot(x,y,r,color){
+ c.beginPath();c.arc(140+(x-800)*.16,110+(y-550)*.16,r,0,Math.PI*2);c.fillStyle=color;c.fill()
+ }
+ setInterval(()=>{
+ hud.hidden=!running||!player||!inVillage||!coast295||isPaused();
+ if(hud.hidden)return;
+ const loot=player.coastLoot295||{},remaining=stones295().filter(p=>!loot[p.key]);
+ const dist=p=>Math.hypot(player.x-p.x,player.y-p.y);
+ remaining.sort((a,b)=>dist(a)-dist(b));
+ hud.firstChild.textContent=ports295[coast295]+' · '+(3-remaining.length)+'/3';
+ c.clearRect(0,0,280,220);
+ c.strokeStyle='#456171';c.lineWidth=2;
+ for(let r of [42,86]){c.beginPath();c.arc(140,110,r,0,Math.PI*2);c.stroke()}
+ const target=remaining[0];
+ if(target){
+ c.beginPath();c.moveTo(140+(player.x-800)*.16,110+(player.y-550)*.16);
+ c.lineTo(140+(target.x-800)*.16,110+(target.y-550)*.16);c.setLineDash([5,6]);c.strokeStyle='#ffdc84';c.stroke();c.setLineDash([]);
+ }
+ for(const p of remaining)dot(p.x,p.y,p===target?10:6,'#ffd363');
+ dot(player.x,player.y,9,'#56f6e5');
+ hud.lastChild.textContent=target?'◆ '+Math.round(dist(target)/27)+' m · +40 ouro':'✓ Área concluída';
+ },150)
+}
+(async()=>{
+ try{
+ const response=await fetch('./reinos295.html');
+ if(!response.ok)throw Error();
+ const html=await response.text();
+ if(!html.includes('function stones295()'))throw Error();
+ const updated=html
+.replace("let stage=i>=5?","let stage=i>=5&&i<9?")
+.replace("if(i>=5){cyl(0,-.076","if(i>=5&&i<9){cyl(0,-.076")
+.replace("if(i>=7){\n let boss","if(i===9||i===10){\n const hero=player?.id||'kaelen';\n camera([0,1.72,4.85],[0,1.36,0],1.06);\n for(let j=-1;j<=1;j++){\n const r=(i-9)*3+j+1;\n const model=newActor(j*2.31,0,PI+angle-.30*j,hero,{destiny:{r}});\n knight(model,t)\n }\n }else if(i>=7){\n let boss")
+.replace("PI+angle-.30*j,id);","PI+angle-.30*j,id,{destiny:player?.destiny,equippedShield:['kingoffjoss','kaelen','paladin'].includes(id)?{id:'sh2'}:null});")
+.replace("if(index>=5)return animals();","if(index===9||index===10){\n const names=['Humano','Orc','Fada','Gigante','Elfo','Pessoa-fera'],desc=['Porte médio','Presas e crista','Asas luminosas','Chifres dourados','Orelhas longas','Cauda e focinho'];\n const start=3*(index-9);\n sheet.querySelector('footer').innerHTML=names.slice(start,start+3).map((n,j)=>'<strong>'+n+'<small>'+desc[start+j]+'</small></strong>').join('');\n return\n }if(index>=5)return animals();")
+.replace("'Monstros','Chefes'].entries()","'Monstros','Chefes','Raças I','Raças II'].entries()")
+.replace("if(folk===4)for(let j of [-1,1])beam([j*.144,.108,0],[j*.468,.307,.08],.101,'ffce9f',1,.004);","if(folk===1)for(let n=0;n<7;n++){\n const v=n/6;\n beam([0,.29-.18*v,-.12+.32*v],[0,.55-.32*v,-.09+.45*v],.076,'982b1a',1,.026)\n}\nif(folk===4)for(let j of [-1,1]){\n beam([j*.144,.108,0],[j*.55,.39,.15],.11,'ffce9f',1,.004);\n oval(j*.34,.21,.107,.034,.058,.034,'54ffc0',2,6,4)\n}")
+ .replace('O destino escolhe sua raça, classe e bênção.', 'Escolha uma raça ou deixe o destino decidir. Classe e bênção são sorteadas.')
+ .replace('<button>Descobrir meu destino　→', '<label>Raça<select id="folk296"><option value="">Sortear raça</option></select></label><p id="trait296" aria-live="polite" style="color:#f7da99;margin:0 0 9px"></p><button>Descobrir meu destino　→')
+ .replace("function init(){let r=pick(6)", "function init(choice=''){let r=/^[0-5]$/.test(choice)?Number(choice):pick(6)")
+ .replace('player.sex=e.target.elements[1].value;init();', "player.sex=e.target.elements[1].value;init($('folk296').value);")
+ .replace("$('difficulty294').append", `
+ const traits296=['Porte médio e armadura da classe','Pele verde, presas e ombreiras','Pequena, com asas luminosas','Grande estatura e chifres dourados','Orelhas pontudas e detalhes verdes','Cauda, focinho e orelhas de fera'];
+ const bonuses296=['ESP','Força','Inteligência','Defesa','Agilidade','Força'];
+ const choice296=$('folk296');
+ races.forEach((name,i)=>choice296.add(new Option(name+' · +4 '+bonuses296[i],String(i))));
+ choice296.onchange=()=>$('trait296').textContent=choice296.value===''?'Uma das seis raças será sorteada.':traits296[choice296.value];
+ choice296.onchange();
+ $('difficulty294').append`)
+ .replace("+' | Raça +4 '+stat[x.r]", "+' | Raça +4 '+bonuses296[x.r]+'<p>'+traits296[x.r]+'</p>'")
+ .replaceAll('V29.5','V29.7').replace('function stones295()', 'window.addEventListener("load",'+tracker296.toString()+');\nfunction stones295()');
+ document.open();document.write(updated);document.close()
+ }catch{document.body.innerHTML='Abra esta versão pelo servidor do jogo, com reinos295.html na mesma pasta. <a style="color:gold" href="./reinos295.html">Abrir V29.5</a>'}
+})();
+</script></body></html>
