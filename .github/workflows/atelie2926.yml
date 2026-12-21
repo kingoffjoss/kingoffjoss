@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pair: [301,302,303,304,305,306,310,311,312,313,314,315,316,70,71,307,308]
+        pair: [320,321,322,323,324,305,306,307,308,310,311,312,313,314,315,316,301,302,303,304,70,71]
     env:
       PAIR: ${{ matrix.pair }}
     runs-on: ubuntu-24.04
@@ -139,7 +139,7 @@ jobs:
              player.x=0;player.y=-126;turn323=1;return [total,stops]
             }));await wait(4);await shot(3050);
             console.log('PARTIDA',await page.evaluate(()=>{
-             let p=locals326().find(p=>p.x<-300);player.x=p.x+37;player.y=p.y;update(.015);if(!near13()?.walker326)throw Error('pedestre '+near13()?.name);
+             let p=locals326().find(p=>p.x<-300&&!homes326().some(q=>Math.hypot(q.x-p.x-37,q.y-p.y)<84));player.x=p.x+37;player.y=p.y;update(.015);if(!near13()?.walker326)throw Error('pedestre '+near13()?.name);
              activate13();document.querySelector('#dest13 [data-go=well]').click();if(route13!=='well')throw Error('rota');return [p.name,route13]
             }))
            }else if(pair===306){
@@ -188,6 +188,53 @@ jobs:
             await page.click('#dest13 [data-go=close]');await page.click('#interior20 .out326');await wait(2);
             await page.reload();await page.waitForSelector('#folk296');await page.click('#continue1811');await page.waitForFunction(()=>running&&player);await wait(2);
             console.log('PARTIDA',await page.evaluate(()=>{let w=player.weapons.find(w=>w.id.startsWith('craft325'));if(!w||player.gold!==22||!near13()?.id.startsWith('store'))throw Error('salvar compra');return [player.gold,w.name]}))
+           }else if(pair===320){
+            await start('Mel','ranger',2,'Feminino');await wait(2);
+            console.log('PARTIDA',await page.evaluate(()=>{
+             let doors=0,all=0,bad=[],roles=new Set();
+             for(let i=20;i>=0;i--){
+              if(i!==20)enter27(i,615,621);
+              let h=homes326();
+              for(let p of h){
+               player.x=p.x;player.y=p.y;nearbyNpc=nearbyPortal=null;if(atlas27)tickAtlas27(.01,p.x,p.y);
+               if(near13()!==p||obstacles.some(o=>near299(p,o)<o.r+30))bad.push([i,p.number,p.name,p.x,p.y,near13()?.name,atlas27?.prompt?.label]);
+               if(p.o.role==='home')doors++;all++;roles.add(p.job)
+              }
+             }
+             if(bad.length||doors!==1115||roles.size!==8)throw Error('casas '+JSON.stringify([doors,all,bad.length,bad.slice(0,4)]));return [doors,all,roles.size]
+            }));await wait(2)
+           }else if(pair>=321&&pair<=324){
+            await start('Mel','kaelen',pair-321);await wait(3);
+             await page.evaluate(()=>{
+             const pad={id:'Controle padrão',buttons:Array.from({length:17},()=>({pressed:false,value:0})),axes:[0,0,0,0]};
+             Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>[pad]});
+             window.joy=(buttons=[],axes=[0,0,0,0])=>{pad.axes=axes;pad.buttons.forEach((b,i)=>{b.pressed=buttons.includes(i);b.value=Number(b.pressed)});pad23.poll(.023)};
+             window.tap=i=>{joy([i]);joy()};window.focused=()=>document.activeElement;
+             joy();joy();
+            });
+           
+           
+            console.log('PARTIDA',await page.evaluate(i=>{
+             if(i)enter27(i*4,615,670);worldClock24=i%2?1300:520;
+             let p=homes326().find(p=>p.o.role==='home'&&p.job===i+1);
+             player.x=p.x+p.ux*115;player.y=p.y+p.uy*115;turn323=Math.round(-p.yaw*2/Math.PI);
+             window.doorTest=p;return [p.name,p.job,p.x,p.y]
+            },pair-321));await wait(3);await shot(pair*10);
+            await page.evaluate(()=>{
+             let p=window.doorTest;player.x=p.x;player.y=p.y;update(.01);
+             if(near13()!==p)throw Error('porta '+near13()?.name);tap(0);
+             if(!interior20.active||interior20.npc!==p||!kingdoms22.diagnose().lastZone.startsWith('home326'))throw Error('entrar '+kingdoms22.diagnose().lastZone);
+             tap(0)
+            });await page.waitForFunction(()=>counterNear326(),null,{timeout:45000});await shot(pair*10+1);
+            console.log('PARTIDA',await page.evaluate(()=>{
+             tap(0);let btn=document.querySelector('#dest13[open] [data-go=parcel]');if(!btn)throw Error('conversar');
+             btn.click();let q=routeTarget13();
+             if(!q?.host326||interior20.active)throw Error('rota '+route13);
+             let g=player.gold,old=player.potions;player.x=q.x;player.y=q.y;update(.01);tap(0);interior20.x=210;interior20.y=160;tap(0);
+             document.querySelector('[data-go=parcel]').click();if(player.gold!==g+80||player.potions!==old+1)throw Error('prêmio');
+             tap(0);if(document.querySelector('#dest13 [data-go=parcel]'))throw Error('duplicado');tap(1);tap(1);
+             if(isPaused()||interior20.active)throw Error('volta');return [q.name,player.gold,player.potions]
+            }));await wait(2)
            }
            }catch(e){failed++;console.log('FALHOU',r,e.stack.slice(0,470));console.log('FOTO9:'+(await page.screenshot({type:'jpeg',quality:53}).catch(()=>Buffer.alloc(0))).toString('base64'))}
            finally{await page.close()}
