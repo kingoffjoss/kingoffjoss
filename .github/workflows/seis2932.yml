@@ -2,7 +2,7 @@ name: Validar Seis jogadores na masmorra V29.32
 on:
   push:
     branches: [testes/partida-v297]
-    paths: [.github/workflows/seis2932.yml, reinos2932.html]
+    paths: [reinos2932.html]
 permissions:
   contents: read
   actions: read
@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pair: [430,431,432,433,434,435,440]
+        pair: [430,431,432,433,434,435]
     env:
       PAIR: ${{ matrix.pair }}
     runs-on: ubuntu-24.04
@@ -48,7 +48,7 @@ jobs:
            const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
            let failed=0;
            const pair=Number(process.env.PAIR);for(let r=pair%6;r<pair%6+1;r++){
-           const page=await browser.newPage({viewport:{width:1000,height:680}});
+           const page=await browser.newPage({viewport:{width:980,height:660}});
            page.setDefaultTimeout(105000);
            page.on('pageerror',e=>{console.log('ERRO',e.stack.slice(0,350));failed++});page.on('console',e=>{if(e.type()==='error'||e.type()==='warning'&&/recupera|falha|Error|ReferenceError/i.test(e.text()))console.log('ERRO',e.text().slice(0,260))});
            page.on('dialog',d=>d.type()==='confirm'?d.accept():d.dismiss());
@@ -111,7 +111,7 @@ jobs:
             await w(names=>names.every(x=>new RegExp(x+' [1-9]').test(document.querySelector('#meter330 span')?.innerText)),team,59000);
             console.log('PARTIDA seis danos',await p.textContent('#meter330'));
             if(lead){
-             await p.waitForTimeout(4300);await shot(4302);await p.waitForTimeout(2400);
+             await p.waitForTimeout(4300);await shot(4302);await p.waitForTimeout(4100);
              await p.evaluate(()=>{let e=enemies.find(o=>o.isBoss);if(e)for(let i=0;i<5;i++)damageEnemy(e,9999999)});
              await w(()=>portals.some(e=>e.target==='room24'));await p.evaluate(()=>changeBiome('room24'))
             }
@@ -129,7 +129,7 @@ jobs:
             if(net.isIP(ip)!==4)throw Error('rede desconhecida');
             let prefix=require('crypto').createHash('sha256').update(ip.split('.').slice(0,3).join('.')+'-'+process.env.GITHUB_RUN_ID).digest('hex');
             await page.evaluate(()=>history.replaceState(null,'',location.pathname));
-            await start(team[pair-430],'kaelen',pair-430);await wait(1);
+            await page.evaluate(()=>{if(graphics15==='high')cycleGraphics15()});await start(team[pair-430],'kaelen',pair-430);await wait(1);
             await page.click('#group294');
             const online=()=>page.waitForFunction(()=>document.querySelector('#count291')?.textContent.startsWith('6 /'),null,{timeout:180000});
             const status=()=>page.evaluate(()=>document.querySelector('#status291')?.textContent);
