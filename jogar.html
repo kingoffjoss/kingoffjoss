@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><title>Reinos de Âmbar</title>
+<style>body{margin:0;color:#ffe2a9;background:radial-gradient(ellipse at center,#193347,#08131e 70%);height:100dvh;display:grid;place-items:center;text-align:center;font:16px system-ui}h1{font:700 clamp(27px,6vw,50px) Georgia}p{color:#b3d4de}a{color:#ffd18c}</style></head>
+<body><main>◆<h1>Reinos de Âmbar</h1><p id="loading">Abrindo o reino…</p><a hidden href="jogar.html">Tentar novamente</a></main>
+<script>
+(async()=>{
+ try{
+ const r=await fetch('./versao.json?t='+Date.now(),{cache:'no-store'});
+ if(!r.ok)throw Error('versão');
+ const {arquivo}=await r.json();
+ if(!/^reinos[0-9]{3,8}\.html$/.test(arquivo))throw Error('arquivo');
+ const game=await fetch('./'+arquivo,{cache:'no-cache'});
+ if(!game.ok)throw Error('jogo');
+ const html=await game.text();
+ if(!html.includes('Reinos de Âmbar'))throw Error('conteúdo');
+ document.open();document.write(html);document.close()
+ }catch{
+ document.getElementById('loading').textContent='Não foi possível abrir o jogo. Confira a conexão e tente de novo.';
+ document.querySelector('a').hidden=false
+ }
+})();
+</script></body></html>
