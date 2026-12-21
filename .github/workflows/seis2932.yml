@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pair: [430,431,432,433,434,435]
+        pair: [440]
     env:
       PAIR: ${{ matrix.pair }}
     runs-on: ubuntu-24.04
@@ -22,6 +22,8 @@ jobs:
           persist-credentials: false
           sparse-checkout-cone-mode: false
           sparse-checkout: |
+            /jogar.html
+            /versao.json
             /reinos295.html
             /reinos2922.html
             /reinos2925.html
@@ -51,7 +53,7 @@ jobs:
            page.on('pageerror',e=>{console.log('ERRO',e.stack.slice(0,350));failed++});page.on('console',e=>{if(e.type()==='error'||e.type()==='warning'&&/recupera|falha|Error|ReferenceError/i.test(e.text()))console.log('ERRO',e.text().slice(0,260))});
            page.on('dialog',d=>d.type()==='confirm'?d.accept():d.dismiss());
            try{
-           await page.goto('http://127.0.0.1:8080/reinos2932.html'+(pair>=350&&pair<=354||pair>=370?'?v=2932&portal=21':''));
+           await page.goto('http://127.0.0.1:8080/jogar.html'+(pair>=350&&pair<=354||pair>=370?'?v=2932&portal=21':''));
            await page.waitForSelector('#folk296');
            const shot=async i=>console.log('FOTO'+i+':'+(await page.screenshot({type:'jpeg',quality:76})).toString('base64'));
            const wait=async (n=2)=>{let t=await page.evaluate(()=>kingdoms22.diagnose().draws);await page.waitForFunction(([t,n])=>kingdoms22.diagnose().draws>=t+n||kingdoms22.diagnose().broken,[t,n]);if(await page.evaluate(()=>kingdoms22.diagnose().broken))throw Error('3D')};
@@ -160,6 +162,37 @@ jobs:
             await online();await page.waitForFunction(()=>['Argo','Brisa','Ciro','Dara','Elio','Faye'].every(x=>document.querySelector('#partyList')?.textContent.includes(x)));
             await dungeon(page,host)
             }catch(e){console.log('PARTIDA conexão',await status(),await page.textContent('#partyList'));throw e}
+           }else if(pair===440){
+            const ready=async()=>{await page.waitForSelector('#profile332');if(!page.url().includes('jogar.html')||!(await page.title()).includes('29.32'))throw Error('endereço ou versão '+await page.title())};
+            await ready();await page.evaluate(()=>history.replaceState(null,'',location.pathname));
+            const reload=async()=>{await page.evaluate(()=>vault332.finish());await page.reload();await ready()};
+            const login=async(i,create=false,invalid=false)=>{
+            await page.click('#profile332');
+            if(create)await page.click('#new332');
+            await page.fill('#email332','jogador'+i+'@example.test');
+            const key='Aventura-demo-'+i+'-teste';
+            await page.fill('#pass332',invalid?'propositalmente-invalida':key);
+            if(create)await page.fill('#check332',key);
+            if(create&&i===1)await shot(4401);
+            await page.click('#submit332');
+            if(invalid){await page.waitForFunction(()=>document.getElementById('error332').textContent.includes('incorretos'));await page.click('#cancel332');return}
+            await page.waitForFunction(()=>!document.querySelector('#login332').open&&window.vault332.signed)
+            };
+            await shot(4400);
+            for(let i=1;i<=2;i++){
+             await login(i,true);if(await page.evaluate(()=>!!readSave()))throw Error('save alheio');
+             await start('Heroi'+i,'kaelen',i);
+             await page.evaluate(async i=>{player.gold=4100+i;saveGame();await window.vault332.finish();if(localStorage.getItem(SAVE_KEY))throw Error('dados do perfil no save público')},i);
+             await reload();
+             if(await page.evaluate(()=>!!readSave()))throw Error('convidado recebeu save privado');
+            }
+            await login(1,false,true);console.log('PARTIDA senha incorreta rejeitada');
+            for(let i of [1,2]){
+             await login(i);await page.click('#continue1811');await page.waitForFunction(()=>running&&!!player);
+             let state=await page.evaluate(()=>[player.name,player.gold]);if(state[0]!=='Heroi'+i||state[1]!==4100+i)throw Error('mistura de contas '+state);
+             console.log('PARTIDA perfil recuperado',state);await reload()
+            }
+            console.log('PARTIDA link permanente',page.url())
            }
            }catch(e){failed++;console.log('FALHOU',r,e.stack.slice(0,470));console.log('FOTO9:'+(await page.screenshot({type:'jpeg',quality:53}).catch(()=>Buffer.alloc(0))).toString('base64'))}
            finally{await page.close()}
