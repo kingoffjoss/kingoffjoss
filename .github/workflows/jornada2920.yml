@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pair: [0,8,9,10,11,14,15,16,18,19,20,21,23,24]
+        pair: [25,26,27,20,21,19,24,23,9,15,16,22]
     env:
       PAIR: ${{ matrix.pair }}
     runs-on: ubuntu-24.04
@@ -23,6 +23,7 @@ jobs:
           sparse-checkout: |
             /reinos295.html
             /reinos2919.html
+            /arte2920/
             /reinos2920.html
       - name: Preparar navegador
         run: |
@@ -30,6 +31,7 @@ jobs:
           google-chrome --version
       - name: Verificar Modelos e combate no Chrome
         run: |
+          node arte2920/montar.cjs --check
           mkdir evidencias
           python3 -m http.server 8080 --bind 127.0.0.1 &
           node <<'JS'
@@ -399,6 +401,42 @@ jobs:
             c.role='arqueiro';if(!sidestep320(a,c,.05,119,0,119,1))throw Error("arqueiro");
             p.bare316=false;equipWeapon('w2');secondary15('w20');document.activeElement.blur();return [a.x-x,player.equippedWeapon.name,left15()?.name]
            }));await page.keyboard.press('0');await wait();await shot(240);await page.waitForFunction(()=>player.attackCd<=0);await page.keyboard.press('0');await wait();await shot(241)
+           }else if(pair===25){
+           await start('Ayra','kaelen',0,'Feminino');
+           let data=await page.evaluate(()=>{
+            let out=document.createElement('canvas'),cv=document.createElement('canvas');out.width=1200;out.height=765;cv.width=400;cv.height=255;
+            let c=out.getContext('2d'),arr=[[0,0,0,.25],[0,1,.57,1],[1,2,.39,.33],[0,2,-.18,1.108],[0,2,.44,1.894],[2,2,.16,2.618],[2,0,1.11,1],[2,1,-.64,1],[1,0,-.23,.6]];
+            for(let [i,[k,pace,angle,t]] of arr.entries()){
+            kingdoms22.gallery22(cv,12,t,angle,k,pace,true);
+            c.drawImage(cv,(i%3)*400,Math.floor(i/3)*255)
+            }
+            return out.toDataURL('image/jpeg',.91).split(',')[1]
+           });console.log('FOTO250:'+data);
+           await page.evaluate(()=>inspect22());await page.getByRole('button',{name:'Manoplas',exact:true}).click();
+           await page.click('#punch320');await page.click('#punch320');await page.click('#zoom320');await shot(251);
+           await page.getByRole('button',{name:'Anões',exact:true}).click();await shot(252);
+           await page.keyboard.press('b');console.log('PARTIDA galeria com três combinações, combo, guarda e anões')
+           }else if(pair===26||pair===27){
+           await start(pair===26?'1635':'Gael','kaelen',pair===26?0:6);
+           await page.evaluate(()=>{
+            let pad={id:'Teste padrão',buttons:Array.from({length:17},()=>({pressed:false,value:0})),axes:[0,0,0,0]};
+            Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>[pad]});
+            window.stick318=(buttons=[],axes=[0,0,0,0])=>{pad.axes=axes;pad.buttons.forEach((b,i)=>{b.pressed=buttons.includes(i);b.value=Number(b.pressed)});pad23.poll(.016)};
+            stick318();stick318()
+           });
+           
+           console.log('PARTIDA',await page.evaluate(pair=>{
+            let p=player;
+            p.invuln=80;equipWeapon('w21');secondary15('w22');
+            if(!left15()||left15().id!=='w22')throw Error('par '+left15()?.id);
+            if(pair===27){sail295(1);enemies=[];let e=spawn299(p.x,p.y-67,0);e.hp=e.maxHp=1e6;duel26().target=e}
+            stick318([6]);return [p.equippedWeapon.name,left15().name]
+           },pair));await wait();await shot(260);
+           await page.evaluate(()=>{stick318();stick318([7])});await wait(4);await shot(261);
+           console.log('PARTIDA',await page.evaluate(()=>{
+            stick318();let p=player,q=pc17();if(kingdoms22.diagnose().broken)throw Error("render");
+            return [p.equippedWeapon.kind,q.combo317?.step,p.hp]
+           }));await page.evaluate(()=>{equipWeapon('w2');secondary15('w22')});await wait();await shot(262)
            }
            }catch(e){failed++;console.log('FALHOU',r,e.stack.slice(0,470));console.log('FOTO9:'+(await page.screenshot({type:'jpeg',quality:53}).catch(()=>Buffer.alloc(0))).toString('base64'))}
            finally{await page.close()}
