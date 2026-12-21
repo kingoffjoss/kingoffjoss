@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pair: [460,461,462,463,464,465,466,467]
+        pair: [460,461,462,463,464,465,466,467,468,469]
     env:
       PAIR: ${{ matrix.pair }}
     runs-on: ubuntu-24.04
@@ -83,7 +83,7 @@ jobs:
             console.log('PARTIDA esquivas',await page.evaluate(()=>{
             let ids=new Set(),mov=new Set(),e=evolve333;
             let initial=player.id,race=player.destiny.r;
-            for(let r=0;r<7;r++)for(let c=0;c<6;c++){
+            for(let r=0;r<9;r++)for(let c=0;c<6;c++){
              player.destiny.r=r;player.id=CLASS_IDS[c];player.dashTimer=0;pc17().stamina=100;player.aimAngle=.7;doDash();
              let a=e.dodge(),q=duel26();if(Math.abs(q.roll-a.duration)>.001||pc17().stamina!==80||player.dashCd!==0||Math.abs(q.rollAngle-player.dashAim15)>.001)throw Error('direção/vigor '+JSON.stringify(a));
              let d=0;while(player.dashTimer>.0000001){let dt=Math.min(.016,player.dashTimer);player.dashTimer-=dt;d+=e.dashTime(player,dt)*Math.hypot(player.dashVx,player.dashVy)}
@@ -91,9 +91,9 @@ jobs:
              ids.add(a.name);mov.add(JSON.stringify([a.duration,a.bend,a.distance,e.poseDash(a,.5)]))
             }
             player.id=initial;player.destiny.r=race;
-            if(mov.size!==42||ids.size!==42)throw Error('variações');return [ids.size,mov.size]
+            if(mov.size!==54||ids.size!==54)throw Error('variações');return [ids.size,mov.size]
             }));
-            for(let i=0;i<7;i++){await page.evaluate(i=>{player.destiny.r=i;player.id=CLASS_IDS[i%6];player.dashTimer=0;pc17().stamina=100;doDash();duel26().roll=1},i);await wait(1)}
+            for(let i=0;i<9;i++){await page.evaluate(i=>{player.destiny.r=i;player.id=CLASS_IDS[i%6];player.dashTimer=0;pc17().stamina=100;doDash();duel26().roll=evolve333.dodge().duration*.86},i);await wait(1)}
             await report()
            }else if(pair===463){
             await start('Helio','mage',2);await wait(1);
@@ -134,7 +134,7 @@ jobs:
             let e=enemies[0];e.hp=e.maxHp=900000;
             for(let j=0;j<150;j++){a.tick(.25);damageEnemy(e,5,false,'Fogo')}
             for(let j=0;j<50;j++)a.won({isBoss:j<3});
-            a.complete333();a.complete333();if(s.done.s9)throw Error('entrega precoce');return s.quests.s9
+            a.complete333();a.complete333();a.complete333();if(s.done.s9)throw Error('entrega precoce');return s.quests.s9
             }));
             await page.keyboard.press('F9');await check();await touch('g7');await touch('task');await shot(4661);
             console.log('PARTIDA prêmio',await page.evaluate(()=>{let a=evolve333,s=a.data();if(!s.done.s9||s.sub!=='s9'||!s.eq.includes('s9:9')||a.rank(a.catalog.s9,9)!==1)throw Error('prêmio');return [a.balance(),s.eq]}));
@@ -154,6 +154,20 @@ jobs:
             await touch('invest');await touch('invest');await shot(4670);
             console.log('PARTIDA graus',await page.evaluate(before=>{let a=evolve333,s=a.data();if(before!==6||a.balance()!==1||a.rank(a.catalog.r5,0)!==3)throw Error('preço');let b=document.querySelector('#evo333 [data-do=invest]');if(!b.disabled)throw Error('saldo negativo');return [before,a.balance(),s.ranks]},before));
             await touch('g7');await shot(4671);await touch('close');await report()
+           }else if(pair===468||pair===469){
+            const angel=pair===468,r=angel?7:8,cls=angel?'mage':'ranger',sex=angel?'Feminino':'Masculino';
+            await page.selectOption('#sex13',sex);await page.selectOption('#folk296',String(r));await page.selectOption('#class299',cls);await page.waitForTimeout(1450);await shot(pair*10);
+            await start(angel?'Elyra':'Varkan',cls,r,sex);await wait(2);await shot(pair*10+1);await report();
+            await page.keyboard.press('F9');await check();await touch('g2');await shot(pair*10+2);await touch('close');
+            console.log('PARTIDA save',await page.evaluate(r=>{if(player.destiny.r!==r||!saveGame())throw Error('raça ou save');return [player.destiny.r,player.stats,evolve333.dodge().name]},r));
+            await page.reload({waitUntil:'commit'});await page.waitForSelector('#continue1811');await page.click('#continue1811');await page.waitForFunction(()=>running&&!isPaused());await wait(1);
+            console.log('PARTIDA especial',await page.evaluate(r=>{
+            if(player.destiny.r!==r||kingdoms22.diagnose().broken)throw Error('retorno');
+            startArenaMatch();player.invuln=999;player.hp=player.maxHp*.45;
+            let e=enemies[0];e.hp=e.maxHp=900000;e.x=player.x;e.y=player.y-47;
+            let hp=player.hp;power299();if(!(e.hp<900000)||(r===7?!(player.hp>hp&&pc17().barrier>=5):!ec17(e).effects.burn))throw Error('poder '+[r,player.hp,hp,e.hp,pc17().barrier]);
+            return [player.destiny.r,900000-e.hp,player.hp-hp,pc17().barrier,!!ec17(e).effects.burn]
+            },r));await wait(1);await report()
            }
            }catch(e){failed++;console.log('FALHOU',r,e.stack.slice(0,470));console.log('FOTO9:'+(await page.screenshot({type:'jpeg',quality:53}).catch(()=>Buffer.alloc(0))).toString('base64'))}
            finally{await page.close()}
