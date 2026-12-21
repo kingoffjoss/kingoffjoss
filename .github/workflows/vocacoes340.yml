@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pair: [9]
+        pair: [14,7,8,6]
     env:
       PAIR: ${{ matrix.pair }}
     runs-on: ubuntu-24.04
@@ -61,7 +61,42 @@ jobs:
            page.on('dialog',d=>d.type()==='confirm'?d.accept():d.dismiss());
            try{
            await page.goto(pair===1?'http://127.0.0.1:8080/reinos2938.html':'http://127.0.0.1:8080/reinos2940.html');await page.waitForSelector('#folk296',{state:'attached',timeout:35000});
-           if(pair===9){
+           if(pair===14){
+            const startHero=async()=>{await page.evaluate(()=>{let f=document.querySelector('#birth'),input=f.elements[0];input.value='1635';input.dispatchEvent(new Event('input',{bubbles:true}));f.requestSubmit()});await page.waitForFunction(()=>running&&inVillage&&!isPaused(),null,{polling:130,timeout:44000})};
+            await startHero();
+            await page.evaluate(()=>{
+            let box=document.createElement('div');document.body.append(box);library13(box,'');
+            let count=box.querySelectorAll('[data-use13][data-key13="0"]').length;console.log('CASO grimorio '+box.querySelector('h3').textContent+' total '+count+' lista '+player.spells.length);
+            if(count!==40||new Set(player.spells.map(s=>s.id)).size!==40)throw Error('livro incompleto');
+            for(let [group,n] of [['Gerais',11],['Técnicas',6],['Classes',11],['Especiais',6],['Exclusivas',6]]){
+             box.querySelector('[data-mode13="'+group+'"]').click();if(box.querySelectorAll('[data-use13]').length!==3*n)throw Error('filtro '+group)
+            }
+            box.querySelector('[data-mode13="Classes"]').click();
+            for(let [i,k] of ['mage','bard','cleric'].entries())box.querySelector('[data-use13="book340_job_'+k+'"][data-key13="'+i+'"]').click();
+            box.querySelector('[data-mode13="Equipadas"]').click();
+            console.log('CASO equipadas '+player.equippedSpells.map(i=>player.spells[i].name).join(', '));if(player.equippedSpells.some(j=>player.spells[j].mode340!=='job'))throw Error('atalhos');
+            box.remove();saveGame()
+            });
+            await page.reload();await page.waitForSelector('#folk296',{state:'attached'});await startHero();
+            await page.evaluate(()=>{
+            let p=player;
+            if(p.equippedSpells.map(i=>p.spells[i]?.index340).join()!=='mage,bard,cleric')throw Error('atalhos recarregados '+JSON.stringify(p.equippedSpells));
+            console.log('CASO 3 atalhos conservados em novo acesso');
+            watch322().next=[0];bell322();respond322();wave322(6);
+            let enemy=enemies.find(e=>e.hp>0);enemy.x=p.x+55;enemy.y=p.y;enemy.hp=enemy.maxHp=9999999;
+            let entries=royalBook340(p),used=[];
+            for(let a of entries){
+             p.spellCds=[0,0,0];p.equippedSpells=[p.spells.findIndex(s=>s.id===a.id),-1,-1];
+             p.aimAngle=0;p.skillCd=0;p.cd10=0;pc17().signatureCd=0;p.mp=p.maxMp;p.heat=100;p.sovereignCharge=100;p.sovereignMode=false;
+             castEquippedSpell(0);
+             if(a.mode340==='tech')tick10(1.25);
+             if(!(p.spellCds[0]>0||p.mp<p.maxMp||p.sovereignMode||p.heat<100))throw Error('sem efeito '+a.name+' '+p.cd10+' '+pc17().signatureCd+' '+p.mp);
+             if(p.id!=='kingoffjoss'||source340!==null)throw Error('identidade');
+             used.push(a.name)
+            }
+            console.log('CASO '+used.length+' habilidades adicionais conjuradas '+used.slice(-6).join(' / '));
+            })
+           }else if(pair===9){
            await page.evaluate(()=>{let f=document.querySelector('#birth'),input=f.elements[0];input.value='1635';input.dispatchEvent(new Event('input',{bubbles:true}));f.requestSubmit()});
            await page.waitForFunction(()=>running&&inVillage&&!isPaused(),null,{polling:160});
            await page.evaluate(()=>{
