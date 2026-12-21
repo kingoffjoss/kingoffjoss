@@ -2,7 +2,7 @@ name: Validar Invasões e masmorras V29.22
 on:
   push:
     branches: [testes/partida-v297]
-    paths: [reinos2922.html, .github/workflows/jornada2922.yml]
+    paths: [reinos2922.html]
 permissions:
   contents: read
 jobs:
@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pair: [80,81,82,83,84,85,86,70,71]
+        pair: [80,81,82,83,84,85,86,87,88,89]
     env:
       PAIR: ${{ matrix.pair }}
     runs-on: ubuntu-24.04
@@ -99,11 +99,11 @@ jobs:
              }
              spawnDungeonRoom();let z=trail24;z.step=z.groups.length-1;Object.assign(player,z.exit);advance24();
              let e=enemies[0];if(!e.isBoss||e.skin322!==i+5)throw Error('chefe '+JSON.stringify(e));
-             player.y+=102;player.invuln=60;bossPattern17(e,ec17(e));
+             floatTexts=[];particles=[];player.y+=102;player.invuln=60;bossPattern17(e,ec17(e));
              if(!bossTelegraphs.length)throw Error('especial');
              return [d.name,e.name,paths.size,bossTelegraphs.length]
             },pair-81));
-            await wait(4);await shot(810+pair);
+            await wait(9);await shot(810+pair);
             console.log('PARTIDA',await page.evaluate(()=>{let e=enemies[0],n=player.weapons.length;damageEnemy(e,1e8,true);if(player.weapons.length!==n+1)throw Error('arma de chefe');return player.haul322[0]}));await wait(2)
            }else if(pair===86){
             await start('Celia','kaelen',6,'Feminino');
@@ -121,6 +121,69 @@ jobs:
              bell322();respond322();wave322(3);watch322().raid.hp=0;wave322(.1);
              if(watch322().fails!==1||atlas27.wave||enemies.length)throw Error('falha');
              return [stats,towns.size,player.gems.length]
+            }));await wait(2)
+           }else if(pair===87){
+            await start('Nina','kaelen',0,'Feminino');
+            console.log('PARTIDA',await page.evaluate(()=>{
+             let cv=document.createElement('canvas');cv.width=720;cv.height=400;
+             for(let r=0;r<7;r++)kingdoms22.gallery22(cv,11,2.4,.15,{id:'kaelen',r,sec:.32,normal14:true,sex:'Feminino'},3,true);
+             for(let slot=0;slot<25;slot++)kingdoms22.gallery22(cv,8,2.47,.16,slot,3,true);
+             inspect22();document.querySelectorAll('#inspect22 nav button')[8].click();let f=document.querySelector('#inspect22 select');
+             if(f.options.length!==25)throw Error('galeria '+f.options.length);f.value=21;f.onchange();return [7,25,f.selectedOptions[0].textContent]
+            }));await page.waitForFunction(()=>document.querySelector('#inspect22').dataset.frame320==='8');await shot(871);
+            await page.evaluate(()=>{document.querySelectorAll('#inspect22 nav button')[7].click();let f=document.querySelector('#inspect22 select');if(f.options.length!==45)throw Error('galeria mobs');f.value=40;f.onchange()});await page.waitForFunction(()=>document.querySelector('#inspect22').dataset.frame320==='7');await shot(872)
+           }else if(pair===88){
+            await start('Nina','kaelen',0);
+            await page.evaluate(()=>{
+             const pad={id:'Controle padrão',buttons:Array.from({length:17},()=>({pressed:false,value:0})),axes:[0,0,0,0]};
+             Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>[pad]});
+             window.joy=(buttons=[],axes=[0,0,0,0])=>{pad.axes=axes;pad.buttons.forEach((b,i)=>{b.pressed=buttons.includes(i);b.value=Number(b.pressed)});pad23.poll(.023)};
+             window.tap=i=>{joy([i]);joy()};window.focused=()=>document.activeElement;
+             joy();joy();
+            });
+           
+            console.log('PARTIDA',await page.evaluate(()=>{
+             signal322(33);tap(9);let btn=()=>focused().textContent;
+             for(let n=0;n<24&&!btn().includes('Defesa das vilas');n++)tap(13);
+             if(!btn().includes('Defesa das vilas'))throw Error('pausa '+btn());
+             tap(0);if(!document.querySelector('#dest13').open)throw Error('abrir');
+             for(let i=0;i<6&&focused().dataset.go!=='go';i++)tap(13);
+             tap(0);if(!defending322())throw Error('controle '+btn());
+             wave322(2);let q=watch322().raid;
+             let e=enemies[0],d=near299(e,well322),dt=.05,n=0;
+             while(q.hp===100&&n<330){siege322(e,ec17(e),dt);n++}
+             if(q.hp!==92||n*dt<3)throw Error('tempo '+n);
+             saveGame();return [towns27[q.i],d,n*dt,q.hp]
+            }));
+            await page.reload();await page.waitForSelector('#folk296');await page.click('#continue1811');await page.waitForFunction(()=>running&&player);await wait(2);
+            console.log('PARTIDA',await page.evaluate(()=>{let q=watch322().raid;if(!defending322()||q.hp>92||q.wave!==1||!enemies[0].ram322)throw Error('restauração');return [q.hp,q.wave,atlas27.area]}))
+           }else if(pair===89){
+            await start('Ravi','kaelen',0);
+            console.log('PARTIDA',await page.evaluate(()=>{
+             unlockedBiomes=20;let rooms=0,stages=0;
+             const clear=()=>{for(let e of enemies)damageEnemy(e,1e7,true);enemies=enemies.filter(e=>e.hp>0)};
+             for(let i=0;i<5;i++){
+              startDungeon(i);player.invuln=90;
+              for(let room=1;room<=DUNGEONS[i].rooms;room++){
+               let z=trail24;rooms++;
+               if(dungeonMode.room!==room)throw Error('sala');
+               for(let j=0;j<3;j++){
+                let g=z.groups[j];Object.assign(player,g.at);if(!z.active)advance24();
+                if(!enemies.length)throw Error('spawn '+[room,j]);
+                clear();advance24();
+                for(let k=0;z.seal&&k<9;k++){
+                 let q=z.seal;let {x,y}=objective316(z);Object.assign(player,{x,y});
+                 if(q.job===1){let o=z.props.find(o=>o.seal);break316(o,true);break316(o,true)}
+                 if(q.job===3)pc17().air15=.36;
+                 pulse316(z,1.71);clear();pc17().air15=0
+                }
+                if(z.step!==j+1)throw Error('selo '+[i,room,j,z.step]);stages++
+               }
+               update(.02);if(!portals.some(p=>p.target==='room24'))throw Error('portal');changeBiome('room24')
+              }
+              if(!ensureV13().dungeonClears[i])throw Error('vitória '+i);changeBiome('village')
+             }
+             return [rooms,stages,ensureV13().dungeonClears]
             }));await wait(2)
            }
            }catch(e){failed++;console.log('FALHOU',r,e.stack.slice(0,470));console.log('FOTO9:'+(await page.screenshot({type:'jpeg',quality:53}).catch(()=>Buffer.alloc(0))).toString('base64'))}
