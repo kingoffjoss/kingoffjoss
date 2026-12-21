@@ -1,0 +1,116 @@
+name: Validar Torre dos Templos portal343live
+on:
+  push:
+    branches: [testes/partida-v297]
+    paths: [.github/workflows/portal343live.yml]
+permissions:
+  contents: read
+jobs:
+  chromium:
+    strategy:
+      fail-fast: false
+      matrix:
+        pair: [1,2]
+    env:
+      PAIR: ${{ matrix.pair }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 19
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Preparar navegador
+        run: |
+          npm install --no-save playwright@1.56.1
+          google-chrome --version
+      - name: Verificar navegação da torre no Chrome
+        run: |
+          mkdir evidencias
+          for n in {1..45}; do
+            if curl -fsSL "https://kingoffjoss.github.io/kingoffjoss/versao.json?t=$GITHUB_RUN_ID-$n" | grep -q reinos2943; then break; fi
+            sleep 5
+          done
+          cat > teste.cjs <<'JS'
+          const {chromium}=require('playwright');
+          
+          (async()=>{
+           const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows']});
+           let failed=0;
+           const pair=Number(process.env.PAIR);for(let r=pair%6;r<pair%6+1;r++){
+           const original=browser.newPage.bind(browser);browser.newPage=async opts=>{const p=await original(opts);await p.addInitScript(()=>{let raf=requestAnimationFrame.bind(window);window.requestAnimationFrame=f=>{if(f.name==='loop'){window.tickTest339=f;return 1}return raf(f)}});return p};const page=await browser.newPage({viewport:{width:970,height:690}});
+           page.setDefaultTimeout(120000);
+           page.on('pageerror',e=>{console.log('ERRO',e.stack.slice(0,350));failed++});page.on('console',e=>{if(/^(CASO|DIAG)/.test(e.text()))console.log(e.text().slice(0,380));else if(e.type()==='error'||e.type()==='warning'&&/recupera|falha|Error|ReferenceError/i.test(e.text()))console.log('ERRO',e.text().slice(0,260))});
+           page.on('dialog',d=>d.type()==='confirm'?d.accept():d.dismiss());
+           try{
+           await page.waitForTimeout(150);
+           await page.goto('https://kingoffjoss.github.io/kingoffjoss/jogar.html');await page.waitForSelector('#folk296',{state:'attached',timeout:55000});
+           await page.evaluate(name=>{let f=document.querySelector('#birth'),input=f.elements[0];input.value=name;input.dispatchEvent(new Event('input',{bubbles:true}));if(name!=='1635'){document.querySelector('#folk296').value='1';document.querySelector('#class299').value='mage'}f.requestSubmit()},pair===1?'1635':'Lira');
+           await page.waitForFunction(()=>running&&!!player,null,{polling:150,timeout:35000});
+           const evaluate=fn=>page.evaluate(fn),wait=fn=>page.waitForFunction(fn,null,{polling:150,timeout:10500});
+           const press=k=>page.keyboard.press(k);
+           await evaluate(()=>{
+            const gp={id:'Xbox Standard',mapping:'standard',connected:true,index:0,axes:[0,0,0,0],buttons:Array.from({length:17},()=>({value:0,pressed:false,touched:false}))};
+            Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>[gp]});
+            window.poll343=(btn=-1,ay=0,ax=0)=>{gp.axes[0]=ax;gp.axes[1]=ay;gp.buttons.forEach((b,k)=>{b.pressed=b.touched=k===btn;b.value=Number(b.pressed)});pad23.poll(.016)};
+            poll343();poll343();openInterior20('gate13');poll343()
+           });
+           const tap=k=>page.evaluate(k=>{poll343(k);poll343()},k);
+           const state=async label=>console.log("CASO",label,JSON.stringify(await evaluate(()=>[interior20.active,interior20.shrine13,Math.round(interior20.y),document.getElementById('dest13').open,document.activeElement?.dataset?.go,document.getElementById('interior-status20').textContent,player.gold])));
+           if(!(await page.title()).includes('V29.43'))throw Error('versão antiga');
+           await state('entrada');
+           console.log("FOTO1:"+(await page.screenshot({type:'jpeg',quality:70})).toString('base64'));
+           if(pair===1)await press('e');else await tap(0);
+           await state('aproxima');
+           await wait(()=>document.getElementById('dest13').open);
+           await state('lista');
+           console.log("FOTO2:"+(await page.screenshot({type:'jpeg',quality:70})).toString('base64'));
+           const count=await evaluate(()=>document.querySelectorAll('#dest13 .rows13 button').length);if(count!==20)throw Error('lista '+count);
+           if(pair===1)await press('ArrowRight');else await tap(15);
+           await state('direita');
+           if(pair===1)await press('Enter');else await tap(0);
+           await state('santuário');await wait(()=>interior20.shrine13>=0&&!document.getElementById('dest13').open);
+           if(pair===1)await tap(0);else await press('e');
+           await wait(()=>document.getElementById('dest13').open);
+           await state('altar');
+           let gold=await evaluate(()=>player.gold);
+           if(pair===1)await tap(0);else await press('e');
+           await state('oferenda');
+           if(!await page.evaluate(g=>player.gold===g-50&&player.destiny.a[interior20.shrine13]===1,gold))throw Error('oferenda');
+           await tap(1);await state('fechar');
+           if(await evaluate(()=>document.getElementById('dest13').open))throw Error('B não fechou');
+           await tap(1);if(await evaluate(()=>interior20.active))throw Error('B não saiu');
+           console.log('CASO A B E e setas OK');
+           await evaluate(()=>{openInterior20('gate13');poll343(-1,-1)});
+           await wait(()=>interior20.y<175);await evaluate(()=>poll343());await tap(0);await state('analógico');
+           await wait(()=>document.getElementById('dest13').open);
+           if(pair===1){
+            const temples=await evaluate(()=>{
+             for(let k=0;k<12;k++){
+              let btn=document.querySelector('#dest13 button[data-go="t'+k+'"]');
+              if(!btn||btn.disabled)throw Error('santuário '+k);
+              btn.click();if(interior20.shrine13!==k)throw Error('destino '+k);
+              teleport13(-1);interior20.y=140;interactInterior20();
+             }return names13.length
+            });console.log('CASO destinos dos templos',temples);
+            for(const id of [0,1,2,3,4,5,6,7]){
+            const data=await page.evaluate(i=>{
+             if(i>0){changeBiome('village');openInterior20('gate13');interior20.y=115;interactInterior20()}
+             const btn=document.querySelector('#dest13 button[data-go="'+i+'"]');btn.click();
+             if(dungeonMode?.id!==i)throw Error('não entrou na masmorra '+i);
+             let pack=[{isBoss:true,hp:100,maxHp:100}];pack322(pack,{step:0});
+             return [dungeonMode.id,DUNGEONS[i].name,pack[0].name,hosts322[i+5][5]]
+            },id);
+            console.log('CASO masmorra',data.join(' · '))
+            }
+           }else{
+            await press('Escape');await page.waitForTimeout(450);await state('Esc');
+            if(await evaluate(()=>document.querySelector('#dest13').open))throw Error('Esc');
+           }
+           
+           }catch(e){failed++;console.log('FALHOU',r,e.stack.slice(0,470));console.log('FOTO9:'+(await page.screenshot({type:'jpeg',quality:53}).catch(()=>Buffer.alloc(0))).toString('base64'))}
+           finally{await page.close()}
+           }
+           await browser.close();if(failed)process.exitCode=1
+          })().catch(e=>{console.error(e);process.exit(1)})
+          JS
+          node teste.cjs
