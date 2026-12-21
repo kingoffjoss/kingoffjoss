@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pair: [34,35,36,23,27,29,31,15,7]
+        pair: [37,38,39,34,35,36,15,29,31,23,27,28]
     env:
       PAIR: ${{ matrix.pair }}
     runs-on: ubuntu-24.04
@@ -532,6 +532,47 @@ jobs:
             return [before,after,snap(),player.totalKills]
             }));await wait();await shot(361)
            }
+           }else if(pair===37||pair===38){
+            await start('1635','kaelen',0);await page.evaluate(()=>{player.gold=867532;equipWeapon('trono320_8');saveGame()});
+            await page.click('#travelSave320');await page.fill('#pass320','teste-temporario');await shot(370);
+            if(pair===37){
+            let [dl]=await Promise.all([page.waitForEvent('download'),page.click('#export320')]);
+            const file=await dl.path();
+            let other=await browser.newPage({viewport:{width:1366,height:812}});other.setDefaultTimeout(70000);
+            other.on('pageerror',e=>{console.log('ERRO',e.stack.slice(0,230));failed++});other.on('dialog',d=>d.accept());
+            await other.goto(page.url());await other.waitForSelector('#folk296');
+            await other.evaluate(()=>{let f=document.querySelector('#birth');f.elements[0].value='1635';f.requestSubmit()});await other.waitForFunction(()=>running&&crowned14());
+            await other.click('#travelSave320');await other.fill('#pass320','teste-incorreto');await other.setInputFiles('#open320',file);
+            await other.waitForFunction(()=>document.querySelector('#copyMsg320')?.textContent.includes('incorreta'));if(await other.evaluate(()=>player.gold===867532))throw Error('senha');
+            await other.fill('#pass320','teste-temporario');await other.setInputFiles('#open320',[]);await other.setInputFiles('#open320',file);
+            await other.waitForFunction(()=>player.gold===867532&&player.equippedWeapon.id==='trono320_8'&&crowned14()&&!isPaused());
+            console.log('PARTIDA arquivo restaurado em outro contexto com senha e equipamentos');await other.close()
+            }else{
+            console.log('PARTIDA',await page.evaluate(async()=>{
+            let root=await navigator.storage.getDirectory();let h=await root.getFileHandle('auto.ambar',{create:true});
+            window.showSaveFilePicker=async()=>h;
+            let btn=document.querySelector('#link320');if(!btn)throw Error('botão');
+            btn.click();return 'selecionado'
+            }));await page.waitForFunction(()=>document.getElementById('unlink320')&&!writing320);
+            await page.evaluate(()=>{player.gold=456777;saveGame()});await page.waitForFunction(()=>!writing320);
+            console.log('PARTIDA',await page.evaluate(async()=>{
+            if(!linked320)throw Error('vínculo');let h=linked320.handle,o=await openBundle320(await h.getFile(),'teste-temporario');if(o.data.player.gold!==456777)throw Error('atualizar');let out=await h.createWritable();await out.write('outro');await out.close();await mirror320();if(linked320||await (await h.getFile()).text()!=='outro')throw Error('conflito');return 'gravação e bloqueio de conflito OK'
+            }))
+            }
+           }else if(pair===39){
+            await start('1635','kaelen',0);
+            await page.evaluate(()=>{sail295(2);player.x=800;player.y=660;player.invuln=80;enemies=[];player.left15=null;equipWeapon('trono320_16');draw316()});await wait(1);
+            console.log('PARTIDA',await page.evaluate(()=>{
+            let pad={id:'Teste padrão',buttons:Array.from({length:17},()=>({pressed:false,value:0})),axes:[0,0,0,0]};
+            Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>[pad]});
+            pad23.poll(.016);pad23.poll(.016);
+            let before=player.aimAngle;pad.axes[2]=.9;for(let i=0;i<13;i++)pad23.poll(.03);
+            let after=player.aimAngle;if(angleDiff17(before,after)<.15)throw Error('analógico');
+            let e=spawn299(887,548);e.hp=e.maxHp=100000;pad.axes[2]=0;pad.buttons[11].pressed=true;pad.buttons[11].value=1;pad23.poll(.016);
+            if(duel26().target!==e)throw Error('fixar');projectiles=[];doAttack();let m=projectiles[0];
+            if(!m||angleDiff17(Math.atan2(m.vy,m.vx),Math.atan2(e.y-player.y,e.x-player.x))>.001)throw Error('direção');
+            return ['controle com mira e disparo',before,after]
+            }));await wait(1);await shot(391)
            }
            }catch(e){failed++;console.log('FALHOU',r,e.stack.slice(0,470));console.log('FOTO9:'+(await page.screenshot({type:'jpeg',quality:53}).catch(()=>Buffer.alloc(0))).toString('base64'))}
            finally{await page.close()}
