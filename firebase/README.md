@@ -14,7 +14,17 @@ O arquivo público `firebase-public.json` fornece `projectId`, `appId` e `apiKey
 
 O jogo verifica a disponibilidade do serviço de contas e se uma consulta sem login a um documento de teste é recusada. Essa consulta não confirma se as regras de acesso entre contas estão corretas. O teste completo de isolamento usa os emuladores do Firebase com as regras deste repositório.
 
-## Vincular um personagem existente
+## Entrar com Google e vincular Kingoffjoss
+
+1. Ative o provedor Google em **Authentication → Método de login**, caso ainda esteja desativado. Confira os [requisitos do Firebase para o login Google](https://firebase.google.com/docs/auth/web/google-signin).
+2. No aparelho e perfil do navegador com o progresso original, salve a partida e exporte uma cópia. Abra [o jogo](https://kingoffjoss.github.io/kingoffjoss/jogar.html) e escolha **Entrar ou criar conta → Online → Entrar com Google**. Autorize a janela do Google e escolha a conta desejada. O login identifica a conta, sem copiar automaticamente dados locais.
+3. Em **Meus personagens**, escolha **Vincular Kingoffjoss** ou **Kingoffjoss · Vínculo e histórico**. Essa opção aparece ao detectar a partida, um perfil local do mesmo e-mail ou o personagem na nuvem.
+4. Confira o destino. Para uma partida de convidado, escolha **Usar cópia deste navegador**. Para uma conta local com o mesmo e-mail, digite a senha antiga do jogo e escolha **Consultar conta local**. Nunca digite a senha do Google no jogo.
+5. Compare os dados e confirme em **Vincular Kingoffjoss**. Aguarde a confirmação do servidor. A cópia de origem continua salva neste aparelho. As demais campanhas ficam inalteradas.
+6. Em outro navegador, entre pelo Google na mesma conta e abra o personagem em **Meus personagens**. Se trocar a versão ativa, a anterior estará no histórico e poderá ser restaurada. Cada versão ocupa parte do limite do save.
+7. Se o personagem estiver ausente, confirme o perfil original do navegador e o e-mail selecionado antes de começar uma nova partida. Se um dispositivo tiver gravado enquanto você comparava as versões, entre de novo antes de repetir a operação.
+
+## Migrar a conta inteira por e-mail e senha
 
 1. No navegador original, conserve o progresso local e exporte uma cópia antes de migrar.
 2. Abra [o jogo](https://kingoffjoss.github.io/kingoffjoss/jogar.html). Em **Conta online → Criar conta**, informe o e-mail e uma senha exclusiva. Confirme o e-mail recebido.
