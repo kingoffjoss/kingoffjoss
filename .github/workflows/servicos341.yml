@@ -1,0 +1,38 @@
+name: Validar serviços do projeto Firebase
+on:
+  push:
+    branches: [testes/partida-v297]
+    paths: [.github/workflows/servicos341.yml]
+permissions:
+  contents: read
+jobs:
+  setup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 7359772df8dd01817bba2fd2ac1bb6331095fa04
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /firebase-public.json
+      - name: Conferir configuração do projeto sem usar dados de jogadores
+        run: |
+          node <<'JS'
+          const {apiKey,projectId}=require('./firebase-public.json');
+          const domain='kingoffjoss.github.io';
+          async function check(label,url){
+            const r=await fetch(url,{headers:{Referer:'https://'+domain+'/kingoffjoss/jogar.html'},signal:AbortSignal.timeout(15000)});
+            const data=await r.json();
+            if(!r.ok){
+              const e=data.error;
+              console.log("DIAG",label,r.status,e?.status,e?.details?.[0]?.reason||'',e?.message?.split('https:')[0]?.slice(0,180));
+            }else if(label==='Auth'){
+              console.log('DIAG Auth',r.status,'projeto',data.projectId,'domínio',data.authorizedDomains?.includes(domain))
+            }else throw Error('Rever as regras de leitura no Firestore');
+          }
+          Promise.all([check('Auth','https://identitytoolkit.googleapis.com/v1/projects?key='+apiKey),
+            check('Firestore','https://firestore.googleapis.com/v1/projects/'+projectId+'/databases/(default)/documents/amberPlayers/test-'+crypto.randomUUID()+'?key='+apiKey)])
+            .catch(e=>{console.error(e.message);process.exitCode=1})
+          JS
