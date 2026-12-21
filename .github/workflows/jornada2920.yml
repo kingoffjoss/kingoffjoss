@@ -2,7 +2,7 @@ name: Validar Modelos e combate V29.20
 on:
   push:
     branches: [testes/partida-v297]
-    paths: [reinos2920.html]
+    paths: [reinos2920.html, .github/workflows/jornada2920.yml]
 permissions:
   contents: read
 jobs:
@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pair: [25,26,27,20,21,19,24,23,9,15,16,22]
+        pair: [27,12,13,17,18,8,10,11,0,2]
     env:
       PAIR: ${{ matrix.pair }}
     runs-on: ubuntu-24.04
@@ -429,12 +429,12 @@ jobs:
             let p=player;
             p.invuln=80;equipWeapon('w21');secondary15('w22');
             if(!left15()||left15().id!=='w22')throw Error('par '+left15()?.id);
-            if(pair===27){sail295(1);enemies=[];let e=spawn299(p.x,p.y-67,0);e.hp=e.maxHp=1e6;duel26().target=e}
+            if(pair===27){sail295(2);enemies=[];let e=spawn299(p.x,p.y-67,0);e.hp=e.maxHp=1e6;duel26().target=e}
             stick318([6]);return [p.equippedWeapon.name,left15().name]
            },pair));await wait();await shot(260);
            await page.evaluate(()=>{stick318();stick318([7])});await wait(4);await shot(261);
            console.log('PARTIDA',await page.evaluate(()=>{
-            stick318();let p=player,q=pc17();if(kingdoms22.diagnose().broken)throw Error("render");
+            stick318();let p=player,q=pc17();if(!inVillage&&!q.combo317?.step)throw Error('combo de manoplas');if(kingdoms22.diagnose().broken)throw Error("render");
             return [p.equippedWeapon.kind,q.combo317?.step,p.hp]
            }));await page.evaluate(()=>{equipWeapon('w2');secondary15('w22')});await wait();await shot(262)
            }
