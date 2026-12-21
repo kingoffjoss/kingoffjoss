@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pair: [420,421,422,423,424,425,403,404,405,390,391,392,393,394,395,396,370,402]
+        pair: [426,427,428,422,403,404,424,390,396,425,405,370]
     env:
       PAIR: ${{ matrix.pair }}
     runs-on: ubuntu-24.04
@@ -63,7 +63,7 @@ jobs:
              await page.click('#make291');
              await page.waitForFunction(()=>!!document.querySelector('#code291').textContent||/indisponível|Falha|esgotado/.test(document.querySelector('#status291').textContent),null,{timeout:39000});
              let code=await page.textContent('#code291');if(!code)throw Error('criação');console.log('PARTIDA sala criada · código',code.length,'caracteres');
-             await guest.fill('#room291',code);await guest.click('#join291');await Promise.all([ready(page),ready(guest)]);await log()
+             await guest.fill('#room291',code.toLowerCase());await guest.click('#join291');await Promise.all([ready(page),ready(guest)]);await log()
             };
             try{
              await page.evaluate(()=>localStorage.setItem('isolated29','host'));
@@ -90,6 +90,8 @@ jobs:
               console.log('PARTIDA movimento sincronizado',pos[0],Math.round(pos[1]-x));
              }
              await shot(pair*10+1);
+             for(let i=0;i<2;i++)await pairPages[i].waitForFunction(i=>{let ok=false;party294.draw(o=>{if(o.folk===(i?1:4)&&o.look329?.equippedWeapon?.id&&o.look329?.worn320?.length===6)ok=true});return ok},i,{timeout:18000});
+             console.log('PARTIDA raças, armas e seis espaços de traje recebidos');
              await Promise.all(pairPages.map(p=>p.click('#group294')));await guest.click('#end291');
              await page.waitForFunction(()=>document.querySelector('#count291').textContent.startsWith('1 /'),null,{timeout:20000});await page.click('#end291');
              console.log('PARTIDA criação, entrada, conversa, ataque, movimento e saída em dois Chromes privados')
@@ -101,6 +103,20 @@ jobs:
             await page.evaluate(()=>{toggleInventory();let h=homes326().find(q=>q.o.style324==='inn');player.x=h.x;player.y=h.y;update(.02);enterStore326(h);openVault328()});
             await page.selectOption('#vault328 select:first-child','weapons');await shot(pair*10+2);
             console.log('PARTIDA inventário e baú')
+           }else if(pair===426||pair===427){
+            await page.evaluate(()=>history.replaceState(null,'',location.pathname));
+            await start(pair===426?'1635':'Nara',pair===426?'kaelen':'ranger',pair===426?0:4);await wait(1);
+            await page.evaluate(()=>{eventClaims.add(0);changeBiome('0');player.invuln=100});
+            await wait(2);for(let i=0;i<3;i++){
+             await page.waitForFunction(()=>player.attackCd<=0);
+             console.log('PARTIDA',await page.evaluate(()=>{doAttack();if(!(player.attackCd>0))throw Error('não atacou');return [player.equippedWeapon.name,moveState26(player).off15,player.attackCd]}));
+             await wait(2);if(i===1)await shot(pair*10)
+            }
+            await wait(5)
+           }else if(pair===428){
+            await page.setViewportSize({width:390,height:844});await page.fill('#birth input','Lara');await page.click('#birth326');await page.waitForSelector('#vanity326[data-draw=ok]');
+            await page.click('[data-op=wear]');await page.click('[data-val=moon]');await shot(4280);
+            await page.click('[data-op=save]');console.log('PARTIDA personalização móvel')
            }else if(pair===424){
             for(let j=0;j<7;j++){
             await page.selectOption('#folk296',String(j));await page.click('#hit14');await page.waitForTimeout(450);await shot(4240+j)}
