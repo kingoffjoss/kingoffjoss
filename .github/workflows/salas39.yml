@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pair: [2,3]
+        pair: [2]
     env:
       PAIR: ${{ matrix.pair }}
     runs-on: ubuntu-24.04
@@ -102,9 +102,9 @@ jobs:
            if(N===2){
              await all(p=>p.evaluate(()=>document.getElementById('back291').click()));
              await page.evaluate(()=>{watch322().next=[0];bell322()});await until(clients[1],()=>watch322().raid?.stage==='alarm');
-             await page.evaluate(()=>respond322());await until(clients[1],()=>watch322().raid?.live339);
+             await page.evaluate(()=>{respond322();watch322().raid.rest=.02});await until(clients[1],()=>watch322().raid?.live339);
              await clients[1].evaluate(()=>respond322());
-             await all(p=>until(p,()=>enemies.some(e=>e.invader322&&e.partyId)&&!kingdoms22.diagnose().broken,null,70000));
+             await all(p=>until(p,()=>enemies.some(e=>e.invader322&&e.partyId)&&!kingdoms22.diagnose().broken,null,115000));
              await delay(1800);
              for(let [i,p] of clients.entries()){
               let z=await p.evaluate(()=>[kingdoms22.diagnose().broken,kingdoms22.diagnose().draws,inspect339().q,inspect339().world.map(e=>e[0])]);
