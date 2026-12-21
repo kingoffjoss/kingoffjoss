@@ -17,7 +17,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /firebase-public.json
-      - name: Conferir configuração do projeto (database341) sem usar dados de jogadores
+      - name: Conferir configuração do projeto (rulesLive3411) sem usar dados de jogadores
         run: |
           node <<'JS'
           const {apiKey,projectId}=require('./firebase-public.json');
