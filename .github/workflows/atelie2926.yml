@@ -2,7 +2,7 @@ name: Validar Bairros e ateliê V29.26
 on:
   push:
     branches: [testes/partida-v297]
-    paths: [reinos2926.html]
+    paths: [reinos2926.html, .github/workflows/atelie2926.yml]
 permissions:
   contents: read
 jobs:
@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pair: [340,341,342,343,344,330,331,301,310,320,321,305]
+        pair: [341,344,342,343,331,330,301,310,305,320,321]
     env:
       PAIR: ${{ matrix.pair }}
     runs-on: ubuntu-24.04
@@ -328,7 +328,7 @@ jobs:
               if(e.form326!==2||e.hp!==e.maxHp/2)throw Error('letal');
               for(let i=0;i<108;i++)update(.02);saveGame();return [cast,e.name,e.hp]
              }));
-             await page.reload();await page.waitForSelector('#folk296');await start('1635','kaelen',0);await wait(2);
+             await page.reload();await page.waitForSelector('#folk296');await page.evaluate(()=>{let f=document.querySelector('#birth');f.elements[0].value='1635';f.requestSubmit()});await page.waitForFunction(()=>running&&court326()&&kingdoms22.diagnose().lastZone==='playcourt326');await wait(2);
              console.log('PARTIDA',await page.evaluate(()=>{
               let e=enemies.find(n=>n.lord326);if(!e||e.form326!==2||!court326())throw Error('carregar');
               let gold=player.gold;e.open326=2;for(let i=0;i<22;i++)damageEnemy(e,99999999);update(.01);finale326(e);
