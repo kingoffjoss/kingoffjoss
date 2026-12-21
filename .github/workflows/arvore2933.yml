@@ -62,7 +62,7 @@ jobs:
            page.setDefaultTimeout(34000);
            if(pair===460){
             await start('Nara','mage',1,'Feminino');await wait(1);
-            await page.keyboard.press('F9');await check();await touch('g2');await touch('n5');await shot(4600);
+            await page.click('#book333');await check();await touch('g2');await touch('n5');await shot(4600);
             console.log('PARTIDA',await page.evaluate(()=>{let e=evolve333,names=new Set(),n=0;
             for(let b of Object.values(e.catalog)){let codes=new Set();for(let i=0;i<1000;i++){let v=e.node(b,i);if(!v.name||!v.desc||/undefined|NaN/.test(v.desc+v.name+b.paths[v.path])||!b.paths[v.path]||!Number.isFinite(e.need(i)))throw Error('nó '+v.code);codes.add(v.code);n++}
             if(codes.size!==1000)throw Error('total')}
@@ -73,11 +73,11 @@ jobs:
             await page.evaluate(()=>{toggleInventory();invTab='advanced';renderInventory()});await page.click('.show333');await check();await report()
            }else if(pair===461){
             const openKing=async()=>{await page.evaluate(()=>{let f=document.querySelector('#birth'),field=f.elements[0];field.value='1635';field.dispatchEvent(new Event('input',{bubbles:true}));f.requestSubmit()});await page.waitForFunction(()=>running&&crowned14()&&unlockedBiomes===20)};
-            await openKing();await page.click('[data-go=resume]');await page.waitForFunction(()=>!isPaused());await wait(1);
+            await openKing();if(await page.locator('[data-go=resume]').isVisible())await page.click('[data-go=resume]');await page.waitForFunction(()=>!isPaused());await wait(1);
             await page.keyboard.press('F9');await check();await touch('p9');await touch('s9');await touch('n9');await shot(4610);
             await page.evaluate(()=>{if(!Object.values(evolve333.catalog).every(b=>evolve333.progress(b)===1000)||!player.evo333.eq.includes('k0:999'))throw Error('rei')});
             await touch('g2');await page.selectOption('#pick333','f41');await touch('p8');await touch('s7');await touch('n4');await touch('equip');await touch('close');
-            console.log('PARTIDA rei',await page.evaluate(()=>{if(!player.evo333.eq.includes('f41:874'))throw Error('seleção');startArenaMatch();let e=enemies[0];e.x=player.x;e.y=player.y-63;e.hp=e.maxHp=50000;player.invuln=999;let old=player.mp;evolve333.cast();if(e.hp>=50000||player.mp>=old)throw Error('poder');return [e.hp,player.mp,player.evo333.eq]}));await wait(1);await report()
+            console.log('PARTIDA rei',await page.evaluate(()=>{if(!player.evo333.eq.includes('f41:874'))throw Error('seleção');startArenaMatch();let e=enemies[0];e.x=player.x;e.y=player.y-63;e.hp=e.maxHp=50000;player.invuln=999;let old=player.mp;evolve333.cast();if(e.hp>=50000||player.mp>=old)throw Error('poder');return [e.hp,player.mp,player.evo333.eq]}));await wait(1);await shot(4611);await report()
            }else if(pair===462){
             await start('Dara','kaelen',4);await wait(1);
             console.log('PARTIDA esquivas',await page.evaluate(()=>{
