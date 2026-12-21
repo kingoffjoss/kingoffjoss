@@ -81,7 +81,7 @@ jobs:
            async function google(){
             await click('profile332');await wait(()=>!document.querySelector('#google342').disabled);
             const pop=p.waitForEvent('popup',{timeout:16000});
-            await p.click('#google342');
+            await click('google342');
             const win=await pop;win.setDefaultTimeout(13000);
             await win.waitForLoadState('domcontentloaded');await win.waitForTimeout(550);
             console.log('DIAG Popup',await win.locator('body').innerText().then(t=>t.slice(0,260)));
@@ -91,10 +91,10 @@ jobs:
              const add=win.getByText(/add new account|add account|create a new account/i);
              if(await add.count())await add.first().click();
              console.log('DIAG form',await win.evaluate(()=>[...document.querySelectorAll('input,button')].map(x=>x.name+'-'+x.type+'-'+x.id+'-'+x.textContent).join(',').slice(0,430)));
-             await win.locator('input[name=email],input[type=email],input#email').first().fill(email);
-             const name=win.locator('input[name=displayName],input[name=name]');
+             await win.locator('#email-input').first().fill(email);
+             const name=win.locator('#display-name-input');
              if(await name.count())await name.first().fill('Ana');
-             await win.locator('input[name=email],input[type=email],input#email').first().press('Enter')
+             await win.locator('#sign-in').click()
             }
             await wait(()=>vault332.signed||(!document.querySelector('#google342').disabled&&!!document.querySelector('#error332').textContent));
             if(!await p.evaluate(()=>vault332.online))throw Error(await p.locator('#error332').textContent());
@@ -108,7 +108,7 @@ jobs:
            async function confirmKing(source,amt){
             await wait(()=>document.querySelector('#kingLink342')?.hidden===false);
             if(!await p.evaluate(()=>document.querySelector('#royal342').open))await click('kingLink342');
-            if(source==='local')await p.fill('#royal342 input',pass);
+            if(source==='local')await p.evaluate(x=>document.querySelector('#royal342 input').value=x,pass);
             await click('from342'+source);await wait(()=>!document.querySelector('#preview342').hidden||!!document.querySelector('#result342').textContent);
             const stats=await p.locator('#stats342').textContent();
             if(!stats.includes(amt))throw Error(stats+' '+await p.locator('#result342').textContent());
