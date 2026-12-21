@@ -1,0 +1,109 @@
+name: Validar Contratos da guilda e voo V29.35
+on:
+  push:
+    branches: [testes/partida-v297]
+    paths: [reinos2935.html]
+permissions:
+  contents: read
+jobs:
+  chromium:
+    strategy:
+      fail-fast: false
+      matrix:
+        pair: [480,481,482,483]
+    env:
+      PAIR: ${{ matrix.pair }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /reinos295.html
+            /reinos2922.html
+            /reinos2925.html
+            /reinos2927.html
+            /reinos2928.html
+            /reinos2929.html
+            /reinos2930.html
+            /reinos2931.html
+            /reinos2932.html
+            /reinos2933.html
+            /reinos2934.html
+            /reinos2935.html
+      - name: Preparar navegador
+        run: |
+          npm install --no-save playwright@1.56.1
+          google-chrome --version
+      - name: Verificar Contratos da guilda e voo no Chrome
+        run: |
+          mkdir evidencias
+          python3 -m http.server 8080 --bind 127.0.0.1 &
+          node <<'JS'
+          const {chromium}=require('playwright');
+          
+          (async()=>{
+           const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
+           let failed=0;
+           const pair=Number(process.env.PAIR);for(let r=pair%6;r<pair%6+1;r++){
+           const page=await browser.newPage({viewport:{width:1080,height:720}});
+           page.setDefaultTimeout(44000);
+           page.on('pageerror',e=>{console.log('ERRO',e.stack.slice(0,350));failed++});page.on('console',e=>{if(e.type()==='error'||e.type()==='warning'&&/recupera|falha|Error|ReferenceError/i.test(e.text()))console.log('ERRO',e.text().slice(0,260))});
+           page.on('dialog',d=>d.type()==='confirm'?d.accept():d.dismiss());
+           try{
+           await page.goto('http://127.0.0.1:8080/reinos2935.html'+(false?'?v=2935&portal=21':''));
+           await page.waitForSelector('#folk296');
+           const shot=async i=>console.log('FOTO'+i+':'+(await page.screenshot({type:'jpeg',quality:76})).toString('base64'));
+           const wait=async (n=2)=>{let t=await page.evaluate(()=>kingdoms22.diagnose().draws);await page.waitForFunction(([t,n])=>kingdoms22.diagnose().draws>=t+n||kingdoms22.diagnose().broken,[t,n]);if(await page.evaluate(()=>kingdoms22.diagnose().broken))throw Error('3D')};
+           const start=async (name,cls,race,sex='Masculino')=>{await page.evaluate(([name,cls,race,sex])=>{let f=document.querySelector('#birth');f.elements[0].value=name;document.querySelector('#sex13').value=sex;document.querySelector('#folk296').value=String(race);document.querySelector('#class299').value=cls;f.requestSubmit()},[name,cls,race,sex]);await page.waitForFunction(()=>running&&!isPaused()&&kingdoms22.diagnose().lastZone.startsWith('playhome0'));};
+           page.setDefaultTimeout(55000);
+           const log=async()=>console.log('PARTIDA estado',await page.evaluate(()=>[document.title,player.name,player.rank,player.destiny.r,player.order334?.grade,player.hp,player.maxMp,player.spells.length,kingdoms22.diagnose().broken].join(' / ')));
+           const reload=async()=>{await page.evaluate(()=>{saveGame();running=false});await page.reload({waitUntil:'commit'});await page.waitForSelector('#continue1811');await page.click('#continue1811');await page.waitForFunction(()=>running&&!isPaused());await wait(1)};
+           const near=async()=>page.evaluate(()=>{let n=VILLAGE_NPCS.find(n=>n.id==='valeria');if(!n||!order334.home())throw Error('Praça '+[!!n,coast295,!!atlas27,atSea299()]);player.x=n.x;player.y=n.y+20});
+           const join=async()=>{await near();await page.click('#guild291');await page.click('#register334',{timeout:9000});await page.click('#back291');await wait(1)};
+           
+           const click=async id=>page.locator(id).first().click({timeout:11500});
+           const press=async id=>click('[data-task335="'+id+'"]');
+           const walk=async()=>{await near();await page.click('#guild291');await click('#entry335');await page.waitForFunction(()=>interior20.active);await wait(2)};
+           const openHall=async()=>{await walk();await click('#read335');await page.waitForSelector('#board335',{timeout:7500})};
+           const exitHall=async()=>{await click('#back291');await click('.out326')};
+           const king=async()=>{await page.evaluate(()=>{let f=document.querySelector('#birth'),field=f.elements[0];field.value='1635';field.dispatchEvent(new Event('input',{bubbles:true}));f.requestSubmit()});await page.waitForFunction(()=>running&&crowned14()&&unlockedBiomes===20);if(await page.locator('[data-go=resume]').isVisible())await page.click('[data-go=resume]');await page.waitForFunction(()=>!isPaused());await wait(1)};
+           const starter=async()=>{await start('Lina','ranger',4,'Feminino');await wait(1);await near();await page.evaluate(()=>{const random=Math.random;try{Math.random=()=>.1;if(!order334.measure()||player.order334.grade!==0)throw Error('cadastro')}finally{Math.random=random}})};
+           if(pair===480){
+            await starter();await page.evaluate(()=>openNpcModal(VILLAGE_NPCS.find(n=>n.id==='valeria')));await click('#hallEntry335');await wait(2);await shot(4800);
+            await page.keyboard.press('x');await page.waitForSelector('#board335',{timeout:8000});await shot(4801);
+            await press('r8');await page.evaluate(()=>{if(guild335.accept(24)||document.querySelector('[data-task335=accept]'))throw Error('bloqueio')});
+            await press('r0');await press('accept');await exitHall();
+            await page.evaluate(()=>{if(guild335.active()?.id!==0||guild335.claim(0))throw Error('acesso');startArenaMatch();let e=enemies[0];order334.earn(e);if(guild335.book().jobs[0].kill)throw Error('arena');
+            arenaMode=false;player.invuln=999;for(let i=0;i<2;i++){let t=enemies.find(o=>o.hp>0);t.hp=1;damageEnemy(t,900,true,'Luz')}
+            if(guild335.book().jobs[0].kill!==2)throw Error('abates '+JSON.stringify(guild335.book()));changeBiome('village');saveGame()});
+            await reload();await openHall();await press('q1');await press('accept');await press('q0');await press('accept');
+            console.log('PARTIDA persistência',await page.evaluate(()=>{if(guild335.book().jobs[0].kill!==2||guild335.active().id!==0)throw Error('perda');order334.earn({});order334.earn({});return guild335.book()}));
+            await press('q0');await shot(4802);
+            const prev=await page.evaluate(()=>[player.gold,player.order334.pg]);await press('claim');
+            console.log('PARTIDA recompensa',await page.evaluate(prev=>{if(guild335.claim(0)||player.gold-prev[0]!==90||player.order334.pg-prev[1]!==15||!guild335.book().paid[0])throw Error('prêmio');return [player.gold,player.order334.pg]},prev));await exitHall();await log()
+           }else if(pair===481){
+            await king();await openHall();await press('r8');await shot(4810);
+            console.log('PARTIDA 27',await page.evaluate(()=>{let a=guild335,count=0,names=new Set();
+            for(let q of a.list){if(!a.accept(q.id)||a.claim(q.id))throw Error('aceite '+q.id);names.add(q.title);
+            for(let [key,goal] of Object.entries(q.goals))for(let i=1;i<=goal;i++)a.track(key,key==='chain'?i:1,['town','cave','school','hunt'].includes(key)?i:null);
+            if(!a.claim(q.id)||a.claim(q.id)||a.accept(q.id))throw Error('entrega '+q.id);count++
+            }if(count!==27||names.size!==27)throw Error('total');return [count,names.size,player.order334.pg]}));
+            await press('q26');await shot(4811);await exitHall()
+           }else if(pair===482){
+            await starter();await walk();await page.locator('#interior-canvas20').click({position:{x:Math.round((await page.locator('#interior-canvas20').boundingBox()).width*.817),y:115}});
+            await page.waitForSelector('#board335',{timeout:6500});await press('q1');await press('accept');await exitHall();
+            await page.evaluate(()=>{player.mats.herb=22;player.gold=900;craftItem('potion');craftItem('potion');if(!guild335.done(guild335.active()))throw Error('oficina '+JSON.stringify(guild335.book()))});
+            await openHall();await press('claim');await shot(4820);await exitHall();await log()
+           }else if(pair===483){
+            await starter();await page.setViewportSize({width:390,height:844});await openHall();await press('r7');await press('q23');await shot(4830);
+            await page.evaluate(()=>{let d=document.getElementById('kj');if(d.scrollWidth>d.clientWidth+2)throw Error('largura '+d.scrollWidth+' / '+d.clientWidth)});await exitHall();await log()
+           }
+           }catch(e){failed++;console.log('FALHOU',r,e.stack.slice(0,470));console.log('FOTO9:'+(await page.screenshot({type:'jpeg',quality:53}).catch(()=>Buffer.alloc(0))).toString('base64'))}
+           finally{await page.close()}
+           }
+           await browser.close();if(failed)process.exitCode=1
+          })().catch(e=>{console.error(e);process.exit(1)})
+          JS
