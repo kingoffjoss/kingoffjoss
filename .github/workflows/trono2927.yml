@@ -1,0 +1,313 @@
+name: Validar Trono Partido V29.27
+on:
+  push:
+    branches: [testes/partida-v297]
+    paths: [reinos2927.html, .github/workflows/trono2927.yml]
+permissions:
+  contents: read
+jobs:
+  chromium:
+    strategy:
+      fail-fast: false
+      matrix:
+        pair: [370,371,372,373,374,340,341,342,343,350,352,356]
+    env:
+      PAIR: ${{ matrix.pair }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /reinos295.html
+            /reinos2922.html
+            /reinos2925.html
+            /reinos2926.html
+            /reinos2927.html
+      - name: Preparar navegador
+        run: |
+          npm install --no-save playwright@1.56.1
+          google-chrome --version
+      - name: Verificar Trono Partido no Chrome
+        run: |
+          mkdir evidencias
+          python3 -m http.server 8080 --bind 127.0.0.1 &
+          node <<'JS'
+          const {chromium}=require('playwright');
+          
+          (async()=>{
+           const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
+           let failed=0;
+           const pair=Number(process.env.PAIR);for(let r=pair%6;r<pair%6+1;r++){
+           const page=await browser.newPage({viewport:{width:1080,height:720}});
+           page.setDefaultTimeout(55000);
+           page.on('pageerror',e=>{console.log('ERRO',e.stack.slice(0,350));failed++});page.on('console',e=>{if(e.type()==='error'||e.type()==='warning'&&/recupera|falha|Error|ReferenceError/i.test(e.text()))console.log('ERRO',e.text().slice(0,260))});
+           page.on('dialog',d=>d.type()==='confirm'?d.accept():d.dismiss());
+           try{
+           await page.goto('http://127.0.0.1:8080/reinos2927.html'+(pair>=350&&pair<=354||pair>=370?'?v=2927&portal=21':''));
+           await page.waitForSelector('#folk296');
+           const shot=async i=>console.log('FOTO'+i+':'+(await page.screenshot({type:'jpeg',quality:76})).toString('base64'));
+           const wait=async (n=2)=>{let t=await page.evaluate(()=>kingdoms22.diagnose().draws);await page.waitForFunction(([t,n])=>kingdoms22.diagnose().draws>=t+n||kingdoms22.diagnose().broken,[t,n]);if(await page.evaluate(()=>kingdoms22.diagnose().broken))throw Error('3D')};
+           const start=async (name,cls,race,sex='Masculino')=>{await page.evaluate(([name,cls,race,sex])=>{let f=document.querySelector('#birth');f.elements[0].value=name;document.querySelector('#sex13').value=sex;document.querySelector('#folk296').value=String(race);document.querySelector('#class299').value=cls;f.requestSubmit()},[name,cls,race,sex]);await page.waitForFunction(()=>running&&!isPaused()&&kingdoms22.diagnose().lastZone.startsWith('playhome0'));};
+           if(pair>=370){
+             const openKing=async()=>{await page.evaluate(()=>{let f=document.querySelector('#birth'),field=f.elements[0];field.value='1635';field.dispatchEvent(new Event('input',{bubbles:true}));f.requestSubmit()});await page.waitForFunction(()=>running&&crowned14()&&unlockedBiomes===20)};
+            const direct=async()=>{await openKing();await page.waitForSelector('#dest13[open] [data-go=royalFight]');};
+            const click=async key=>page.click('#dest13[open] [data-go='+key+']');
+            if(pair===371||pair===373){
+             const link=page.url();
+             if(pair===373){await page.goto(link.replaceAll('2927','2926'));await page.waitForSelector('#folk296')}
+             await start('Ayla','kaelen',0);await wait(1);
+             console.log('PARTIDA',await page.evaluate(()=>{
+              if(player.weapons.some(w=>w.portal327)||player.armors.some(w=>w.portal327))throw Error('liberação antes da vitória');
+              player.x=155;player.y=265;unlockedBiomes=20;challenge326();player.invuln=90;
+              let e=enemies[0];e.open326=2;for(let i=0;i<20;i++)damageEnemy(e,999999999);
+              for(let i=0;i<110;i++)update(.02);
+              e.open326=2;for(let i=0;i<20;i++)damageEnemy(e,999999999);update(.01);
+              if(!player.wins326||!portals[0].isVictoryPortal)throw Error('vitória');
+              changeBiome('village');saveGame();return [player.wins326,player.gold,player.weapons.filter(x=>x.portal327).length]
+             }));
+             await page.goto(link.split('?')[0]+'?v=2927&portal=21&continue=1');await page.waitForSelector('#folk296');await page.click('#continue1811');await page.waitForFunction(()=>running&&!isPaused());await wait(1);
+             console.log('PARTIDA',await page.evaluate(()=>{
+              let p=player;
+              if(p.weapons.filter(w=>w.portal327).length!==4||p.armors.filter(w=>w.portal327).length!==2||!earned327()||crowned14())throw Error('acervo '+[p.wins326,p.weapons.length,p.armors.length]);
+              if(!loadout327(0,1)||left15()?.id!=='p21_lua'||p.equippedWeapon.id!=='p21_sol'||p.equippedArmor.id!=='p21_moon')throw Error('par');
+              toggleInventory();setInvTab('weapons');return [p.name,p.wins326,p.equippedArmor.name,left15().name]
+             }));await shot(pair*10);
+            }else{
+             await direct();
+             if(pair===370||pair===374){
+              await click('relics327');await page.waitForTimeout(1450);await shot(pair*10);
+              if(pair===374){await click('set2');await click('kit1');await page.waitForTimeout(900);await shot(3741)}
+              await click('equip327');await page.waitForSelector('#dest13[open] [data-go=royalFight]');
+              console.log('PARTIDA',await page.evaluate(i=>{
+               let p=player,ids=[p.equippedWeapon.id,left15()?.id,p.equippedArmor.id];
+               if(ids.join()!==(i===370?'p21_sol,p21_lua,p21_sun':'p21_ruina,,p21_moon')||p.equippedShield||p.weapons.filter(w=>w.portal327).length!==4)throw Error('equipar '+ids);
+               let n=power327({hp:100,maxHp:300,isBoss:true},100,'R');if(Math.round(n)!==(i===370?118:156))throw Error('bonus '+n);return [ids,n]
+              },pair))
+             }
+             await click('royalFight');await page.waitForFunction(()=>court326()&&kingdoms22.diagnose().lastZone==='playcourt326');await wait(2);
+             if(pair===372){
+              console.log('PARTIDA',await page.evaluate(()=>{
+               let e=enemies[0],c=ec17(e);e.form326=2;e.cycle326=1;e.delay326=0;player.invuln=0;reign326(e,c,.021);
+               if(e.cast326.id!==5)throw Error('maré');
+               reign326(e,c,1.21);let hp=player.hp;e.tide327.r=near299(e,player)-15;
+               jump15();vault15(.22,player.x,player.y);reign326(e,c,.03);if(!e.tide327.dodge||hp!==player.hp)throw Error('pulo');reign326(e,c,1);if(e.open326<1)throw Error('abertura');
+               resetAir15();e.tide327={x:e.x,y:e.y,r:near299(e,player)-16};reign326(e,c,.02);if(!(player.hp<hp))throw Error('onda');return ['maré',hp,player.hp,e.open326]
+              }))
+             }else{
+              await page.evaluate(()=>{let e=enemies[0];player.invuln=60;e.delay326=7;player.x=e.x;player.y=e.y+243});await wait(2);await shot(pair*10+2);
+              await page.evaluate(()=>{let e=enemies[0];e.open326=1;for(let i=0;i<14;i++)damageEnemy(e,99999999);for(let i=0;i<107;i++)update(.02);e.delay326=5;player.x=e.x;player.y=e.y+279});await wait(2);await shot(pair*10+3);
+              console.log('PARTIDA',await page.evaluate(()=>{let p=player;if(!loadout327(3,0)||p.equippedWeapon.id!=='p21_astro'||left15())throw Error('cetro');return [p.equippedWeapon.name,guards326(),enemies[0].name]}));await wait(2)
+             }
+            }
+           }else if(pair===363){
+            await page.evaluate(()=>history.replaceState(null,'',location.pathname));await start('1635','kaelen',0);await wait(1);
+            console.log('PARTIDA',await page.evaluate(()=>{
+             let p=player;p.gold=0;toggleInventory();setInvTab('weapons');let f=document.querySelector('[data-filter14=rank326]');f.value='B';f.dispatchEvent(new Event('change'));
+             let pics=Array.from(document.querySelectorAll('#stash14 [data-row319] canvas'));if(!pics.length||pics.some(c=>c.entry326.rank!=='B'))throw Error('filtro');
+             let w=pics[0].entry326;equipWeapon(w.id);
+             let n=p.weapons.length,old=p.potions;setInvTab('craft');craftItem('potion');setInvTab('forge');refineWeapon();forgeProceduralWeapon();buyProtectRune();
+             if(p.weapons.length!==n+1||p.potions!==old+1||p.refineBonus!==1||p.gold!==0)throw Error('cartão '+[p.weapons.length,p.potions,p.refineBonus,p.gold]);
+             if(!saveGame())throw Error('salvar');return [w.name,p.refineBonus,p.potions,p.weapons.length,p.gold]
+            }));await shot(3630);
+            await page.reload();await page.waitForSelector('#folk296');await start('1635','kaelen',0);
+            console.log('PARTIDA',await page.evaluate(()=>{if(player.refineBonus!==1||!player.weapons.some(w=>w.id.startsWith('pw_')))throw Error('refino');return [player.equippedWeapon.name,player.refineBonus]}))
+           }else if(pair>=355&&pair<=362){
+            await page.evaluate(()=>history.replaceState(null,'',location.pathname));
+            await start('1635','kaelen',0);await wait(1);
+            if(pair===355){
+            console.log('PARTIDA',await page.evaluate(()=>{
+             let p=player,all=[...p.weapons,...p.armors,...p.shields,...p.accessories],ids=new Set(all.map(w=>w.id)),free=CATALOG25.filter(r=>royalEntry14(r)&&need20(r)===1);
+             if(CATALOG25.some(r=>r[0].startsWith('EQ-')&&!ids.has('cat_'+r[0]))||ids.size!==all.length||p.owned320.length!==wardrobe320.length||free.length!==CATALOG25.length)throw Error('acervo '+[ids.size,all.length,p.owned320.length,free.length]);
+             if(p.gems.length<GEM_GRADES.length*GEM_CATALOG.length||p.ownedMounts.length<MOUNT_CATALOG.length)throw Error('companheiros');
+             let gold=p.gold;for(let kind of ['IT','HB','MG']){let row=CATALOG25.find(r=>r[0].startsWith(kind+'-')&&r[2]==='SSS+');catalogDetail25(row[0]);acquireCatalog20(row[0]);if(p.gold!==gold||kind!=='IT'&&progress20().tech!==row[0])throw Error('catalogo '+kind)}
+             let raw=localStorage.getItem(SAVE_KEY);sanitizeSave(raw);if(raw.length>700000)throw Error('tamanho '+raw.length);
+             let counts=[p.weapons.length,p.armors.length,p.shields.length,p.accessories.length,p.owned320.length,p.gems.length,p.ownedMounts.length,raw.length];
+             let id='EQ-88888',r=[id,'Teste dos reis','A',categories20[1],'Aço','8','90'];CATALOG25.push(r);crown14();r[1]='Lâmina renovada';crown14();let copies=p.weapons.filter(w=>w.catalogId===id);
+             if(copies.length!==1||copies[0].name!==r[1])throw Error('novo catálogo');return counts.join(',')
+            }))
+            }else if(pair===356){
+            let state=await page.evaluate(()=>{
+             let p=player;p.gold=0;toggleInventory();setInvTab('weapons');
+             let current=(q)=>document.querySelector(q),press=q=>{let el=current(q);if(!el||el.disabled)throw Error('botão '+q);el.click()};
+             for(let [type,key]of Object.entries(royalList326)){
+              press('[data-cat14="'+type+'"]');let first=Array.from(document.querySelectorAll('#stash14 [data-row319]')).find(b=>b.dataset.row319.startsWith('cat_')&&b.querySelector('[data-equip14]:enabled')&&b.querySelector('canvas').entry326);
+              if(!first&&type==='weapon'){let b=current('#look14');b.value=p.weapons.find(x=>x.catalogId&&hands15(x)===1).name;b.dispatchEvent(new Event('input'));first=current('#stash14 [data-row319]')}
+              if(!first)throw Error('lista '+type);
+              if(type==='weapon'&&hands15(first.querySelector('canvas').entry326)!==1){equipWeapon('sol318');continue}
+              let item=first.dataset.row319;first.querySelector('[data-equip14]').click();let field='equipped'+type[0].toUpperCase()+type.slice(1);if(p[field]?.id!==item)throw Error('equipar '+type);
+              if(type==='armor'){press('[data-row319="'+item+'"] [data-equip14]');if(p.equippedArmor)throw Error('remover');press('[data-row319="'+item+'"] [data-equip14]')}
+             }
+             press('[data-cat14=cloth]');
+             for(let i=0;i<6;i++){press('#suit320_'+i);let b=Array.from(document.querySelectorAll('[id^=wear320_]')).find(b=>b.innerText==='Equipar');if(!b)throw Error('roupa');b.click()}
+             let shield=p.equippedShield.id;equipWeapon('w11');if(p.equippedShield||canEquip(p.shields.find(o=>o.id===shield)))throw Error('bloquear');
+             equipWeapon('craft325_20_0_0');if(p.equippedShield?.id!==shield)throw Error('devolver');
+             let w=p.weapons.find(x=>x.catalogId&&hands15(x)===1);w.refine=11;secondary15(w.id);if(!left15()||p.equippedShield)throw Error('segunda mão');
+             let reserve=p.weapons.find(x=>x.catalogId&&x.id!==w.id);reserve.refine=9;
+             if(!saveGame()||p.gold!==0)throw Error('salvar');
+             return [p.equippedWeapon.id,p.left15,shield,p.equippedArmor.id,p.equippedAccessory.id,p.worn320.join(),reserve.id,p.weapons.length]
+            });await shot(3560);await page.reload();await page.waitForSelector('#folk296');await start('1635','kaelen',0);
+            console.log('PARTIDA',await page.evaluate(old=>{
+             let p=player;let now=[p.equippedWeapon.id,p.left15,p.stowed15,p.equippedArmor.id,p.equippedAccessory.id,p.worn320.join(),old[6],p.weapons.length];
+             if(old.join()!==now.join()||left15()?.refine!==11||p.weapons.find(w=>w.id===old[6]).refine!==9)throw Error('retomada '+JSON.stringify([old,now]));return now.join()
+            },state))
+            }else if(pair>=357&&pair<=360){
+               await page.evaluate(()=>{
+             const pad={id:'Controle padrão',buttons:Array.from({length:17},()=>({pressed:false,value:0})),axes:[0,0,0,0]};
+             Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>[pad]});
+             window.joy=(buttons=[],axes=[0,0,0,0])=>{pad.axes=axes;pad.buttons.forEach((b,i)=>{b.pressed=buttons.includes(i);b.value=Number(b.pressed)});pad23.poll(.023)};
+             window.tap=i=>{joy([i]);joy()};window.focused=()=>document.activeElement;
+             joy();joy();
+            });
+           
+           
+           
+             console.log('PARTIDA',await page.evaluate(i=>{
+              let p=player;p.gold=0;let n=stalls325()[i];player.x=n.x;player.y=n.y;update(.01);tap(0);if(!shopInside326())throw Error('porta');interior20.y=164;tap(0);
+              let d=document.getElementById('dest13');if(!d.open||!d.textContent.includes('Cartão Real'))throw Error('cartão');
+              let o=offerings325(n,0)[0],pot=p.potions;
+              let press=k=>{let b=d.querySelector('[data-go="'+k+'"]');if(!b||b.disabled)throw Error('botão '+k);b.click()};
+              if(!i){tap(0);tap(0)}else{press('pick0');press(i===3?'pack':'buy')}
+              if(p.gold!==0||i===0&&p.equippedWeapon.id!==o.item.id||i===1&&p.worn320[1]!==o.item.id||i===2&&p.worn320[0]!==o.item.id||i===3&&p.potions!==pot+99)throw Error('loja '+[i,p.gold,p.equippedWeapon.id,p.potions,p.worn320.join()]);
+              if(i===2){let j=offerings325(n,0).findIndex(q=>q.kind==='shield');press('pick'+j);press('buy');if(p.left15||!p.equippedShield)throw Error('escudo')}
+              return [n.name,o.item.name,p.gold]
+             },pair-357));if(pair===357)await shot(3570);await page.evaluate(()=>{tap(1);tap(1);if(isPaused())throw Error('sair')});await wait(1)
+            }else if(pair===361){
+             console.log('PARTIDA',await page.evaluate(()=>{
+              player.gold=0;let p=player;let first=(key)=>p[key].find(w=>w.catalogId);
+              for(let tab of ['gems','market','pets','mastery','legacy28','spells','weapons'])setInvTab(tab);
+              let shield=first('shields');acquireCatalog20(shield.catalogId);if(p.equippedShield?.id!==shield.id||left15())throw Error('escudo');
+              acquireCatalog20(first('armors').catalogId);acquireCatalog20(first('accessories').catalogId);
+              toggleGem(0);toggleGem(0);if(p.equippedGems.length)throw Error('gema');buySupply('potion');
+              let gold=p.gold;if(gold!==0)throw Error('ouro');return ['OK',p.potions,p.owned320.length]
+             }))
+            }else if(pair===362){
+             await page.evaluate(()=>{toggleInventory();setInvTab('weapons')});await shot(3620);await page.evaluate(()=>{chooseCategory20b('armor');chooseCategory20b('shield');chooseCategory20b('accessory');chooseCategory20b('weapon');toggleInventory()});await wait(1)
+            }
+           }else if(pair>=350&&pair<=354){
+            const openKing=async()=>{await page.evaluate(()=>{let f=document.querySelector('#birth'),field=f.elements[0];field.value='1635';field.dispatchEvent(new Event('input',{bubbles:true}));f.requestSubmit()});await page.waitForFunction(()=>running&&crowned14()&&unlockedBiomes===20)};
+            const direct=async()=>{await openKing();await page.waitForSelector('#dest13[open] [data-go=royalFight]');};
+            if(pair===352){
+             await start('Kingoffjoss','kaelen',0);
+             console.log('PARTIDA',await page.evaluate(()=>{
+              if(unlockedBiomes!==1||crowned14()||isPaused())throw Error('perfil comum');
+              player.x=155;player.y=268;update(.01);menuHall324();
+              let count=document.querySelectorAll('#dest13 [data-go^=pass]:enabled').length;if(count!==1||document.querySelector('[data-go=xxi]'))throw Error('portais comuns');
+              return ['campanha normal',count]
+             }))
+            }else if(pair===353){
+             await page.evaluate(()=>history.replaceState(null,'',location.pathname));await start('1635','kaelen',0);
+             console.log('PARTIDA',await page.evaluate(()=>{
+              if(!crowned14()||unlockedBiomes!==20||court326())throw Error('perfil');
+              player.x=155;player.y=268;update(.01);menuHall324();
+              if(!document.querySelector('#dest13[open] [data-go=xxi]'))throw Error('salão');
+              document.querySelector('[data-go=pass19]').click();if(inVillage||biomeIdx!==19)throw Error('passagem 20');return ['portal',biomeIdx+1,biomeStage]
+             }));await wait(1)
+            }else if(pair===351){
+             await direct();await page.evaluate(()=>{document.querySelector('[data-go=resume]').click();player.gold=8692;stageProgress[2]=6;unlockedBiomes=3;saveGame()});
+             await page.reload();await page.waitForSelector('#folk296');await direct();await page.click('#dest13 [data-go=royalHall]');
+             console.log('PARTIDA',await page.evaluate(()=>{
+              let items=document.querySelectorAll('#dest13[open] [data-go^=pass]:enabled,#dest13[open] [data-go=xxi]:enabled');
+              let old=JSON.parse(localStorage.getItem(SAVE_KEY));
+              if(items.length!==21||old.world.unlockedBiomes!==20||old.player.gold!==8692||old.world.stageProgress[2]!==6||player.wins326)throw Error('migração '+[items.length,old.world.unlockedBiomes,old.player.gold,old.world.stageProgress[2]]);
+              return ['acessos',items.length,player.gold,stageProgress[2]]
+             }))
+            }else{
+             await direct();
+             if(pair===350){
+                await page.evaluate(()=>{
+             const pad={id:'Controle padrão',buttons:Array.from({length:17},()=>({pressed:false,value:0})),axes:[0,0,0,0]};
+             Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>[pad]});
+             window.joy=(buttons=[],axes=[0,0,0,0])=>{pad.axes=axes;pad.buttons.forEach((b,i)=>{b.pressed=buttons.includes(i);b.value=Number(b.pressed)});pad23.poll(.023)};
+             window.tap=i=>{joy([i]);joy()};window.focused=()=>document.activeElement;
+             joy();joy();
+            });
+           
+           
+           
+              await page.evaluate(()=>{if(document.activeElement.dataset.go!=='royalFight')throw Error('foco '+document.activeElement.dataset.go);tap(0)})
+             }else await page.click('#dest13 [data-go=royalFight]');
+             await page.waitForFunction(()=>court326()&&kingdoms22.diagnose().lastZone==='playcourt326');await wait(2);
+             console.log('PARTIDA',await page.evaluate(()=>{
+              if(!crowned14()||!enemies.some(e=>e.lord326)||guards326()!==2||isPaused())throw Error('arena');
+              return [player.name,unlockedBiomes,enemies[0].name,guards326()]
+             }));
+             if(pair===354){
+              await page.evaluate(()=>saveGame());await page.reload();await page.waitForSelector('#folk296');await openKing();await page.waitForFunction(()=>court326()&&!isPaused());
+              if(await page.evaluate(()=>!!document.querySelector('#dest13[open]')))throw Error('reiniciou');console.log('PARTIDA retomou arena')
+             }
+            }
+           }else if(pair>=340&&pair<=344){
+            await start([341,342].includes(pair)?'1635':'Orin','kaelen',0);await wait(2);
+              await page.evaluate(()=>{
+             const pad={id:'Controle padrão',buttons:Array.from({length:17},()=>({pressed:false,value:0})),axes:[0,0,0,0]};
+             Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>[pad]});
+             window.joy=(buttons=[],axes=[0,0,0,0])=>{pad.axes=axes;pad.buttons.forEach((b,i)=>{b.pressed=buttons.includes(i);b.value=Number(b.pressed)});pad23.poll(.023)};
+             window.tap=i=>{joy([i]);joy()};window.focused=()=>document.activeElement;
+             joy();joy();
+            });
+           
+           
+           
+            await page.evaluate(i=>{
+             player.x=155;player.y=268;turn323=0;update(.02);unlockedBiomes=19;menuHall324();if(document.querySelector('[data-go=xxi]'))throw Error('abriu antes');
+             document.querySelector('#dest13 [data-go=close]').click();challenge326();if(!inVillage)throw Error('atalho');unlockedBiomes=20;
+             if(i===344)player.y=381
+            },pair);await wait(3);if(pair===344){await shot(3440);await page.evaluate(()=>{player.y=256;update(.01)})}
+            console.log('PARTIDA',await page.evaluate(()=>{
+             tap(0);if(!document.querySelector('#dest13[open] [data-go=xxi]'))throw Error('menu');tap(0);if(!document.querySelector('#dest13[open] [data-go=fight]'))throw Error('luta '+document.activeElement.dataset.go);tap(0);
+             if(!court326()||guards326()!==2)throw Error('trono');let e=enemies[0];window.kingTest=e;return [e.name,e.hp,guards326(),player.maxHp]
+            }));
+            await wait(2);
+            if(pair===340||pair===344){
+             await page.evaluate(()=>{let e=kingTest;player.x=e.x;player.y=e.y+234;e.delay326=7;player.invuln=60});
+             await wait(2);await shot(pair*10+1);
+             console.log('PARTIDA',await page.evaluate(()=>{
+              let e=kingTest;e.open326=1;for(let i=0;i<14;i++)damageEnemy(e,99999999);
+              if(e.hp!==e.maxHp/2||e.form326!==2||!(e.morph326>0))throw Error('metamorfose '+e.hp);
+              for(let i=0;i<107;i++)update(.02);if(guards326()!==3)throw Error('escolta '+guards326());
+              e.delay326=4;player.x=e.x;player.y=e.y+287;return [e.name,e.hp,guards326()]
+             }));await wait(2);await shot(pair*10+2)
+            }else if(pair===341){
+             console.log('PARTIDA',await page.evaluate(()=>{
+              let e=kingTest;player.invuln=999;e.delay326=4;e.cast326=null;e.rest326=0;e.feint326=0;
+              let hp=e.hp,x=e.x;damageEnemy(e,151);if(!e.slip326||hp!==e.hp)throw Error('esquiva');
+              for(let i=0;i<16;i++)update(.02);if(Math.abs(e.x-x)<50)throw Error('andou');
+              e.delay326=1;e.rest326=0;damageEnemy(e,500);if(!e.guard326)throw Error('aparar');
+              for(let i=0;i<38;i++)update(.02);if(!e.cast326?.label.includes('Contra'))throw Error('contra');
+              let cast=e.cast326.label;
+              for(let i=0;i<91;i++)update(.02);
+              e.open326=2;for(let i=0;i<22;i++)damageEnemy(e,99999999);
+              if(e.form326!==2||e.hp!==e.maxHp/2)throw Error('letal');
+              for(let i=0;i<108;i++)update(.02);saveGame();return [cast,e.name,e.hp]
+             }));
+             await page.reload();await page.waitForSelector('#folk296');await page.evaluate(()=>{let f=document.querySelector('#birth');f.elements[0].value='1635';f.requestSubmit()});await page.waitForFunction(()=>running&&court326()&&kingdoms22.diagnose().lastZone==='playcourt326');await wait(2);
+             console.log('PARTIDA',await page.evaluate(()=>{
+              let e=enemies.find(n=>n.lord326);if(!e||e.form326!==2||!court326())throw Error('carregar');
+              let gold=player.gold;e.open326=2;for(let i=0;i<22;i++)damageEnemy(e,99999999);update(.01);finale326(e);
+              if(player.wins326!==1||player.gold!==gold+5000||enemies.length||portals.length!==1||!portals[0].isVictoryPortal||unlockedBiomes!==20)throw Error('vitória '+[player.wins326,player.gold-gold,enemies.length,portals.length]);changeBiome('village');return [player.wins326,player.gold,unlockedBiomes]
+             }));await wait(2)
+            }else if(pair===342){
+             console.log('PARTIDA',await page.evaluate(()=>{
+              let e=kingTest;player.invuln=500;let moves=new Set;
+              for(let i=0;i<1950;i++){
+               if(i===915){e.open326=3;for(let n=0;n<15;n++)damageEnemy(e,99999999)}
+               update(.023);if(e.cast326)moves.add(e.form326+' '+e.cast326.id);if(!Number.isFinite(e.x+e.y+e.hp))throw Error('NaN')
+              }
+              if(moves.size<7||guards326()!==3)throw Error('ataques '+JSON.stringify([...moves]));return Array.from(moves).join(',')
+             }));await wait(2)
+            }else{
+             console.log('PARTIDA',await page.evaluate(()=>{
+              let hp=player.hp;for(let i=0;i<2200&&!inVillage;i++)update(.022);
+              if(!inVillage||court326()||player.wins326||player.hp<1||unlockedBiomes!==20)throw Error('derrota '+[player.hp,inVillage]);return ['derrota',hp,player.hp]
+             }));await wait(2)
+            }
+           }
+           }catch(e){failed++;console.log('FALHOU',r,e.stack.slice(0,470));console.log('FOTO9:'+(await page.screenshot({type:'jpeg',quality:53}).catch(()=>Buffer.alloc(0))).toString('base64'))}
+           finally{await page.close()}
+           }
+           await browser.close();if(failed)process.exitCode=1
+          })().catch(e=>{console.error(e);process.exit(1)})
+          JS
