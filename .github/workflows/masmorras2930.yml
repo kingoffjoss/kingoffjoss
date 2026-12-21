@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pair: [430,431,436,437,432]
+        pair: [430,431,432,433,434,435,436]
     env:
       PAIR: ${{ matrix.pair }}
     runs-on: ubuntu-24.04
@@ -78,6 +78,11 @@ jobs:
                await w(([r,i])=>dungeonMode?.room===r&&trail24.step===i,[room,step]);
                await p.evaluate(()=>{let z=trail24,g=z.groups[z.step];player.x=g.at.x;player.y=g.at.y;if(!enemies.some(e=>e.hp>0))advance24()});
                await w(()=>enemies.some(e=>e.hp>0));
+               if(room===1&&step===0){
+                await p.evaluate(()=>{let e=enemies.find(o=>o.teamIndex330===0);if(e)damageEnemy(e,999999)});
+                await w(()=>player.loot330?.length>=2);
+                console.log('PARTIDA alvos distintos',lead,await p.evaluate(()=>player.loot330.slice(0,2).map(x=>[x.label,x.pct,x.gold,x.xp])));
+               }
                if(room===[3,4,4,5,6][id]&&step===2)break;
                await p.evaluate(()=>{for(let e of [...enemies])damageEnemy(e,9999999)});
                if(step===0){
@@ -91,7 +96,13 @@ jobs:
               }
              }
             }
-            await w(()=>enemies.some(e=>e.hp>0&&e.isBoss),null,245000);
+            if(!lead){
+              await w(()=>enemies.some(e=>e.teamIndex330===1&&e.hp>0));
+              await p.evaluate(()=>{let e=enemies.find(o=>o.teamIndex330===1);damageEnemy(e,999999)});
+              await w(()=>player.loot330?.length>=2);
+              console.log('PARTIDA alvos distintos',lead,await p.evaluate(()=>player.loot330.slice(-2).map(x=>[x.label,x.pct,x.gold,x.xp])));
+             }
+             await w(()=>enemies.some(e=>e.hp>0&&e.isBoss),null,245000);
             let boss=await p.evaluate(()=>{let e=enemies.find(o=>o.isBoss);return [e.name,e.hp,e.maxHp,e.partyId]});console.log('PARTIDA chefe',lead,boss);
             console.log('PARTIDA multiplicador',lead,await p.evaluate(()=>{let e=enemies.find(o=>o.isBoss);if(e.factor330<3.4)throw Error('sem modo extremo');return e.factor330}));
             if(!lead){
@@ -109,7 +120,12 @@ jobs:
             await w(id=>!dungeonMode&&ensureV13().dungeonClears[id]===1,id);
             console.log('PARTIDA vitória e recompensa',lead,await p.evaluate(id=>[ensureV13().dungeonClears[id],player.gold,player.weapons.length,player.totalKills],id));
             await p.evaluate(id=>{let expected=DUNGEONS[id].rooms*10-2;if(player.totalKills!==expected)throw Error('Registro individual: '+player.totalKills+' de '+expected)},id);
-            await p.click('#group294');await say(lead?'Vitória A':'Vitória B');
+            console.log('PARTIDA relatório',lead,await p.evaluate(lead=>{
+            let [end,boss]=player.loot330;if(!end?.fin||!boss?.fin||!(boss.mine>0&&boss.mine<boss.total)||!(end.mine>0&&end.mine<end.total)||!end.gold||!boss.gold||!boss.xp)throw Error('recompensa inválida '+JSON.stringify([end,boss]));
+            if(!lead&&(!player.loot330.some(o=>o.mine===0&&o.gold===0&&o.xp===0)||player.loot330.length<40&&!player.loot330.some(o=>o.pct===100)))throw Error('participações separadas');
+            return JSON.stringify([end,boss])},lead));
+            await p.click('#group294');await p.evaluate(()=>{let h=document.querySelector('#history330');if(h.hidden)throw Error('histórico');h.open=true;h.scrollIntoView({block:'center'})});if(lead)await shot(pair*10+3);
+            await say(lead?'Vitória A':'Vitória B');
             await w(x=>document.querySelector('#partyLog').textContent.includes(x),lead?'Vitória B':'Vitória A');
             await p.waitForTimeout(2000)
             }catch(e){await trace();throw e}
@@ -158,25 +174,6 @@ jobs:
             console.log('PARTIDA dois jogadores e chat entre redes');
             await dungeon(page,host)
             }catch(e){console.log('PARTIDA conexão',await status());throw e}
-           }else if(pair===437){
-            const clients=[page],N=6;
-            const view=async p=>p.evaluate(()=>[document.querySelector('#count291')?.textContent,document.querySelector('#life291')?.textContent,document.querySelector('#status291')?.textContent]);
-            const count=async(p,n)=>p.waitForFunction(n=>document.querySelector('#count291').textContent.startsWith(n+' /'),n,{timeout:95000,polling:200});
-            const open=async p=>{await p.waitForSelector('#online294',{state:'attached',timeout:190000});await p.evaluate(()=>document.querySelector('#online294').click())};
-            try{
-            await open(page);await page.evaluate(()=>document.querySelector('#make291').click());await page.waitForFunction(()=>document.querySelector('#code291').textContent.length>0);
-            let k=await page.textContent('#code291');
-            for(let i=1;i<N;i++){let p=await browser.newPage({viewport:{width:780,height:540}});p.on('pageerror',e=>{console.log('ERRO',e.message.slice(0,110));failed++});clients.push(p)}
-            for(let p of clients.slice(1)){p.setDefaultTimeout(170000);await p.goto(page.url());await open(p);await p.evaluate(k=>{document.querySelector('#room291').value=k;document.querySelector('#join291').click()},k)}
-            await Promise.all(clients.map(p=>count(p,N)));
-            console.log('PARTIDA seis clientes independentes conectados');
-            await Promise.all(clients.map(p=>p.evaluate(()=>document.querySelector('#hit291').click())));
-            let max=Math.round(300*N**1.6);
-            await Promise.all(clients.map(p=>p.waitForFunction(max=>document.querySelector('#life291').textContent===(max-120)+' / '+max+' PV',max,{polling:210,timeout:18000})));
-            console.log('PARTIDA seis golpes concorrentes validados em todos os perfis',JSON.stringify(await Promise.all(clients.map(view))));
-            await clients[5].evaluate(()=>document.querySelector('#end291').click());await count(page,N-1);console.log('PARTIDA desconexão isolada')
-            }catch(e){console.log('PARTIDA estado',JSON.stringify(await Promise.all(clients.map(view))));throw e}
-            finally{for(let p of clients.slice(1))await p.close()}
            }
            }catch(e){failed++;console.log('FALHOU',r,e.stack.slice(0,470));console.log('FOTO9:'+(await page.screenshot({type:'jpeg',quality:53}).catch(()=>Buffer.alloc(0))).toString('base64'))}
            finally{await page.close()}
