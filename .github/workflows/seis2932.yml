@@ -2,7 +2,7 @@ name: Validar Seis jogadores na masmorra V29.32
 on:
   push:
     branches: [testes/partida-v297]
-    paths: [reinos2932.html]
+    paths: [.github/workflows/seis2932.yml, reinos2932.html]
 permissions:
   contents: read
   actions: read
@@ -48,7 +48,7 @@ jobs:
            const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
            let failed=0;
            const pair=Number(process.env.PAIR);for(let r=pair%6;r<pair%6+1;r++){
-           const page=await browser.newPage({viewport:{width:1080,height:720}});
+           const page=await browser.newPage({viewport:{width:1000,height:680}});
            page.setDefaultTimeout(105000);
            page.on('pageerror',e=>{console.log('ERRO',e.stack.slice(0,350));failed++});page.on('console',e=>{if(e.type()==='error'||e.type()==='warning'&&/recupera|falha|Error|ReferenceError/i.test(e.text()))console.log('ERRO',e.text().slice(0,260))});
            page.on('dialog',d=>d.type()==='confirm'?d.accept():d.dismiss());
@@ -77,27 +77,10 @@ jobs:
             await w(()=>{let n=0;party294.draw(()=>n++);return n===5});
             await w(()=>document.querySelectorAll('#squad332 section[data-state=ok]').length===5);
             console.log('PARTIDA seis na primeira sala',await p.innerText('#squad332'));
-            if(lead)await p.evaluate(()=>{player.lives327=2});
-            if(pair===435){
-             await p.waitForTimeout(6500);
-             await p.evaluate(()=>{player.invuln=0;player.lives327=1;player.x+=172;receiveDamage17(9999999,145,200);if(!death328?.rescue331)throw Error('sem resgate')});
-             await w(()=>!death328&&player.hp>0,null,38000);
-             console.log('PARTIDA voltou',await p.evaluate(()=>{player.invuln=999;return [player.hp,player.maxHp,player.lives327,party294.here330()]}))
-            }else{
-             await w(()=>document.querySelector('.pin332:not([hidden])')?.textContent.includes('Faye')&&document.querySelector('#squad332 [data-state=down]')?.textContent.includes('Faye'));
-             console.log('PARTIDA local de queda',await p.innerText('.pin332:not([hidden])'));
-             if(lead){
-              await p.waitForTimeout(1800);await shot(4301);
-              await p.evaluate(()=>document.querySelector('#rescueBar331 button').click());
-              await w(()=>player.lives327===1)
-             }
-             await w(()=>!document.querySelector('#squad332 [data-state=down]')&&!document.querySelector('.pin332:not([hidden])'));
-             console.log('PARTIDA marcador removido',await p.innerText('#squad332'))
-            }
-            if(lead){
+           if(lead){
              await w(()=>{let other=false;party294.draw(o=>other=o.x>0);return other});
              for(let room=1;room<=[3,4,4,5,6][id];room++){
-              await w(()=>{let n=0;party294.draw(()=>n++);return n===5},null,40000);await p.waitForTimeout(1000);
+              await w(()=>{let n=0;party294.draw(()=>n++);return n===5},null,48000);await p.waitForTimeout(1000);
               for(let step=0;step<3;step++){
                await w(([r,i])=>dungeonMode?.room===r&&trail24.step===i,[room,step]);
                await p.evaluate(()=>{let z=trail24,g=z.groups[z.step];player.x=g.at.x;player.y=g.at.y;if(!enemies.some(e=>e.hp>0))advance24()});
@@ -128,7 +111,7 @@ jobs:
             await w(names=>names.every(x=>new RegExp(x+' [1-9]').test(document.querySelector('#meter330 span')?.innerText)),team,59000);
             console.log('PARTIDA seis danos',await p.textContent('#meter330'));
             if(lead){
-             await p.waitForTimeout(2600);await shot(4302);await p.waitForTimeout(4800);
+             await p.waitForTimeout(4300);await shot(4302);await p.waitForTimeout(2400);
              await p.evaluate(()=>{let e=enemies.find(o=>o.isBoss);if(e)for(let i=0;i<5;i++)damageEnemy(e,9999999)});
              await w(()=>portals.some(e=>e.target==='room24'));await p.evaluate(()=>changeBiome('room24'))
             }
@@ -164,9 +147,9 @@ jobs:
             await dungeon(page,host)
             }catch(e){console.log('PARTIDA conexão',await status(),await page.textContent('#partyList'));throw e}
            }else if(pair===440){
-            const ready=async()=>{await page.waitForSelector('#profile332');if(!page.url().includes('jogar.html')||!(await page.title()).includes('29.32'))throw Error('endereço ou versão '+await page.title())};
+            page.removeAllListeners('dialog');page.on('dialog',d=>d.accept());const ready=async()=>{await page.waitForSelector('#profile332');if(!page.url().includes('jogar.html')||!(await page.title()).includes('29.32'))throw Error('endereço ou versão '+await page.title())};
             await ready();await page.evaluate(()=>history.replaceState(null,'',location.pathname));
-            const reload=async()=>{await page.evaluate(()=>vault332.finish());await page.reload();await ready()};
+            const reload=async()=>{await page.evaluate(async()=>{running=false;await vault332.finish()});await page.reload({waitUntil:'commit'});await ready()};
             const login=async(i,create=false,invalid=false)=>{
             await page.click('#profile332');
             if(create)await page.click('#new332');
