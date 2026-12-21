@@ -2,7 +2,7 @@ name: Validar Mundo aberto V29.23
 on:
   push:
     branches: [testes/partida-v297]
-    paths: [reinos2923.html, .github/workflows/jornada2923.yml]
+    paths: [reinos2923.html]
 permissions:
   contents: read
 jobs:
@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pair: [90,91,92,93,94,95,96,97,98,99,70,71]
+        pair: [91,100,90,92,93,94,95,96,97,98,99,70,71]
     env:
       PAIR: ${{ matrix.pair }}
     runs-on: ubuntu-24.04
@@ -83,7 +83,8 @@ jobs:
              if(loc323()!==-9||!walk323().seen[-9].taken||enemies.length!==2)throw Error('restaurar');
              player.y=1044;player.x=800;update(.016);if(loc323()!==0||wild323())throw Error('Vale');
              let p=atlas27.spots.find(p=>p.action==='stage');player.x=p.x;player.y=p.y;tickAtlas27(.02,p.x,p.y);interact27();
-             if(atlas27||!trail24||biomeIdx!==0)throw Error('portal');return 'Salvou, Vale do Trigo e portal de campanha'
+             if(atlas27||!trail24||biomeIdx!==0)throw Error('portal');if(portals[0].target!=='town323')throw Error('não volta');changeBiome(portals[0].target);
+            if(loc323()!==0||inVillage||trail24)throw Error('volta da campanha');return 'Salvou, Vale do Trigo, portal de campanha e retorno'
             }));await wait(3)
            }else if(pair===91){
             await start('Luan','kaelen',3);
@@ -147,6 +148,20 @@ jobs:
             await wait(4);await shot(pair*10);await page.keyboard.press('0');await wait(2);
             console.log('PARTIDA',await page.evaluate(()=>{let old=player.totalKills||0;for(let e of enemies)damageEnemy(e,1e6,true);update(.02);
              if(enemies.length||(player.totalKills||0)<=old)throw Error('combate');return [player.totalKills,player.gold,player.haul322?.length]}))
+           }else if(pair===100){
+            await start('Aline','kaelen',1,'Feminino');await page.keyboard.press('F6');await page.click('#atlas323 [data-go="v0"]');await page.click('[data-go=walk]');await wait(3);
+            await page.keyboard.down('w');
+            console.log('PARTIDA',await page.evaluate(()=>{
+             let log=[];player.invuln=60;
+             for(let j=0;j<540;j++){
+              let old=loc323();update(.022);
+              if(loc323()!==old)log.push(loc323());
+              if(loc323()===0)break
+             }
+             if(log.join()!=='-9,0')throw Error('andar '+JSON.stringify([log,player.x,player.y,kingdoms22.diagnose().camYaw,keys.w]));
+             return log
+            }));
+            await page.keyboard.up('w');await wait(2);await shot(1001)
            }
            }catch(e){failed++;console.log('FALHOU',r,e.stack.slice(0,470));console.log('FOTO9:'+(await page.screenshot({type:'jpeg',quality:53}).catch(()=>Buffer.alloc(0))).toString('base64'))}
            finally{await page.close()}
