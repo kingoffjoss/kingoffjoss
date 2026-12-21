@@ -1,0 +1,249 @@
+name: Validar personalização e comércio no jogo público V29.26
+on:
+  push:
+    branches: [testes/partida-v297]
+    paths: [.github/workflows/publico2926.yml]
+permissions:
+  contents: read
+jobs:
+  chromium:
+    strategy:
+      fail-fast: false
+      matrix:
+        pair: [301,302,305,306,308,310,320,321,324]
+    env:
+      PAIR: ${{ matrix.pair }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 746a17d561bf894045bed8a002675a7e88fd63fc
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /reinos295.html
+            /reinos2926.html
+      - name: Preparar navegador
+        run: |
+          npm install --no-save playwright@1.56.1
+          google-chrome --version
+      - name: Testar personalização e comércio
+        run: |
+          mkdir evidencias
+          for n in {1..18}; do
+            curl -sL "https://kingoffjoss.github.io/kingoffjoss/reinos2926.html?v=2926&check=$n" -o /tmp/game
+            if cmp -s reinos2926.html /tmp/game; then break; fi
+            sleep 5
+          done
+          cmp reinos2926.html /tmp/game
+          echo "PARTIDA arquivo publicado confirmado"
+          node <<'JS'
+          const {chromium}=require('playwright');
+          
+          (async()=>{
+           const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
+           let failed=0;
+           const pair=Number(process.env.PAIR);for(let r=pair%6;r<pair%6+1;r++){
+           const page=await browser.newPage({viewport:{width:1200,height:760}});
+           page.setDefaultTimeout(55000);
+           page.on('pageerror',e=>{console.log('ERRO',e.stack.slice(0,350));failed++});page.on('console',e=>{if(e.type()==='error'||e.type()==='warning'&&/recupera|falha|Error|ReferenceError/i.test(e.text()))console.log('ERRO',e.text().slice(0,260))});
+           page.on('dialog',d=>d.type()==='confirm'?d.accept():d.dismiss());
+           try{
+           await page.goto('https://kingoffjoss.github.io/kingoffjoss/reinos2926.html?v=2926');
+           await page.waitForSelector('#folk296');
+           const shot=async i=>console.log('FOTO'+i+':'+(await page.screenshot({type:'jpeg',quality:76})).toString('base64'));
+           const wait=async (n=2)=>{let t=await page.evaluate(()=>kingdoms22.diagnose().draws);await page.waitForFunction(([t,n])=>kingdoms22.diagnose().draws>=t+n||kingdoms22.diagnose().broken,[t,n]);if(await page.evaluate(()=>kingdoms22.diagnose().broken))throw Error('3D')};
+           const start=async (name,cls,race,sex='Masculino')=>{await page.evaluate(([name,cls,race,sex])=>{let f=document.querySelector('#birth');f.elements[0].value=name;document.querySelector('#sex13').value=sex;document.querySelector('#folk296').value=String(race);document.querySelector('#class299').value=cls;f.requestSubmit()},[name,cls,race,sex]);await page.waitForFunction(()=>running&&!isPaused()&&kingdoms22.diagnose().lastZone.startsWith('playhome0'));};
+           if(pair===70||pair===71){
+            const name=pair===71?'1635':'Ana',url=page.url();
+            await page.goto(url.replace('reinos2926','reinos2925'));await page.waitForSelector('#folk296');
+            await start(name,'kaelen',3);
+            let prev=await page.evaluate(()=>{player.gold=86432;saveGame();return [SAVE_KEY,localStorage.getItem(SAVE_KEY),player.worn320.join()]});
+            await page.reload();await page.waitForSelector('#folk296');prev[1]=await page.evaluate(key=>localStorage.getItem(key),prev[0]);if(!prev[1])throw Error('save anterior');
+            await page.goto(url);await page.waitForSelector('#folk296');
+            if(pair===71)await start(name,'kaelen',3);else{await page.click('#continue1811');await page.waitForFunction(()=>running&&player)}
+            console.log('PARTIDA',await page.evaluate(prev=>{
+             if(!SAVE_KEY.endsWith('v2926')||player.gold!==86432||player.worn320.join()!==prev[2])throw Error('progresso '+[SAVE_KEY,player.gold,player.worn320.join()]);
+             player.gold=473;saveGame();if(localStorage.getItem(prev[0])!==prev[1])throw Error('alterou v20');return 'Progresso independente '+SAVE_KEY
+            },prev))
+           }else if(pair>=301&&pair<=304){
+            await start('Orin','kaelen',pair-301);await wait(2);
+             await page.evaluate(()=>{
+             const pad={id:'Controle padrão',buttons:Array.from({length:17},()=>({pressed:false,value:0})),axes:[0,0,0,0]};
+             Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>[pad]});
+             window.joy=(buttons=[],axes=[0,0,0,0])=>{pad.axes=axes;pad.buttons.forEach((b,i)=>{b.pressed=buttons.includes(i);b.value=Number(b.pressed)});pad23.poll(.023)};
+             window.tap=i=>{joy([i]);joy()};window.focused=()=>document.activeElement;
+             joy();joy();
+            });
+           
+           
+            console.log('PARTIDA',await page.evaluate(j=>{
+             if(j)enter27(j*4,615,600);
+             player.gold=4200;let n=stalls325()[j];player.x=n.x;player.y=n.y;update(.015);
+             if(near13()!==n)throw Error('loja '+near13()?.name);
+             tap(0);if(!shopInside326()||document.querySelector('#dest13').open)throw Error('entrada');
+             if(purchase325(n,offerings325(n,0)[0]))throw Error('comprou sem ir ao balcão');
+             joy(j%2?[12]:[],j%2?[0,0,0,0]:[0,-1,0,0]);
+             return [n.name,interior20.y,kingdoms22.diagnose().lastZone]
+            },pair-301));await page.waitForFunction(()=>counterNear326(),null,{timeout:45000});
+            await page.evaluate(()=>joy());await shot(pair*10);if(await page.evaluate(()=>document.querySelector('#interior20 .realm20-tools button').getBoundingClientRect().bottom>document.querySelector('#interior20 section').getBoundingClientRect().bottom))throw Error('botões cortados');
+            console.log('PARTIDA',await page.evaluate(()=>{
+             let p=interior20.npc,o=offerings325(p,0)[0],prev=player.gold,pots=player.potions;
+             tap(0);if(!document.querySelector('#dest13[open] .goods325')||focused().dataset.go!=='pick0')throw Error('catálogo '+focused().dataset.go);
+             tap(0);if(focused().dataset.go!=='buy')throw Error('confirmar');tap(0);
+             if(player.gold!==prev-o.cost||(o.kind==='stock'?player.potions!==pots+1:!have325(o)))throw Error('compra');
+             return [o.item.name,player.gold]
+            }));await shot(pair*10+1);
+            console.log('PARTIDA',await page.evaluate(()=>{tap(1);if(!shopInside326()||document.querySelector('#dest13').open)throw Error('voltar ao balcão');tap(1);if(interior20.active||isPaused())throw Error('sair');return near13()?.name}));await wait(3)
+           }else if(pair>=310&&pair<=316){
+            let r=pair-310,sex=r%2?'Masculino':'Feminino';
+            await page.evaluate(([r,s])=>{document.getElementById('folk296').value=String(r);document.getElementById('sex13').value=s;document.getElementById('class299').value='kaelen';document.getElementById('birth326').click()},[r,sex]);
+            await page.waitForSelector('#vanity326[data-draw=ok]',{timeout:45000});
+            let cut=[5,4,2,0,3,1,6][r];await page.evaluate(k=>{
+             document.querySelector('[data-key=cut][data-val="'+k+'"]').click();
+             document.querySelector('[data-key=hair][data-val="a43834"]').click();
+             document.querySelector('[data-key=eye][data-val="5ad4ed"]').click()
+            },cut);await page.waitForTimeout(520);await shot(pair*10);
+            await page.evaluate(()=>{
+             document.querySelector('[data-op=wear]').click();
+             document.querySelector('[data-key=cloth][data-val="168b87"]').click();
+             document.querySelector('[data-key=cape][data-val="8546bd"]').click()
+            });await page.waitForTimeout(500);await shot(pair*10+1);
+            await page.click('#vanity326 [data-op=save]');await start('Lina','kaelen',r,sex);await wait(2);
+            console.log('PARTIDA',await page.evaluate(cut=>{
+             let p=player.style326;
+             if(p?.cut!==cut||p?.hair!=='a43834'||p?.eye!=='5ad4ed'||p?.cloth!=='168b87'||p?.cape!=='8546bd')throw Error('cores '+JSON.stringify(p));
+             if(!saveGame())throw Error('save');return [player.destiny.r,player.sex,p.cut,p.hair,p.eye,p.skin,p.cloth]
+            },cut));await shot(pair*10+2);
+            if(r===0){
+             await page.evaluate(()=>{togglePause();document.querySelector('#pause326').click()});
+             await page.waitForSelector('#vanity326[data-draw=ok]');
+             await page.click('[data-key=skin][data-val="99573d"]');await page.click('[data-op=save]');
+             await page.reload();await page.waitForSelector('#folk296');await page.click('#continue1811');await page.waitForFunction(()=>running&&player);await wait(2);
+             console.log('PARTIDA',await page.evaluate(()=>{if(player.style326.skin!=='99573d'||player.style326.cut!==5)throw Error('persistência');return 'visual restaurado'}))
+            }
+           }else if(pair===305){
+            await start('Amira','mage',4,'Feminino');await wait(2);
+            console.log('PARTIDA',await page.evaluate(()=>{
+             let total=0,stops=0;
+             for(let i=20;i>=0;i--){
+              if(i!==20)enter27(i,615,680);
+              let arr=locals326();if(arr.length!==50)throw Error('população '+i);
+              let original=arr.map(p=>[p.x,p.y]);
+              for(let j=0;j<100;j++)march326(.04);
+              for(let p of arr){
+               let [x,y]=original.shift();if(Math.hypot(x-p.x,y-p.y)<15)throw Error('parado '+[i,p.id]);
+               if(obstacles.some(o=>near299(o,p)<o.r+12))throw Error('colisão '+[i,p.x,p.y]);
+               total++
+              }
+              for(let p of stalls325().slice(0,4)){
+               player.x=p.x;player.y=p.y;update(.01);if(near13()!==p)throw Error('loja '+i);stops++
+              }
+             }
+             player.x=0;player.y=-126;turn323=1;return [total,stops]
+            }));await wait(4);await shot(3050);
+            console.log('PARTIDA',await page.evaluate(()=>{
+             let p=locals326().find(p=>p.x<-300&&!homes326().some(q=>Math.hypot(q.x-p.x-37,q.y-p.y)<84));player.x=p.x+37;player.y=p.y;update(.015);if(!near13()?.walker326)throw Error('pedestre '+near13()?.name);
+             activate13();document.querySelector('#dest13 [data-go=well]').click();if(route13!=='well')throw Error('rota');return [p.name,route13]
+            }))
+           }else if(pair===306){
+            await start('Davi','kaelen',2);await wait(2);
+            console.log('PARTIDA',await page.evaluate(()=>{
+             let people=locals326(),p=people[0],x=p.x,y=p.y;
+             for(let i=0;i<130;i++)update(.022);
+             if(Math.hypot(p.x-x,p.y-y)<15)throw Error('movimento');
+             let n=stalls325()[1];player.x=n.x;player.y=n.y;update(.01);
+             return [p.name,x,y,p.x,p.y]
+            }));await page.keyboard.press('e');await page.waitForSelector('.room326',{timeout:45000});
+            await page.keyboard.down('w');await page.waitForFunction(()=>counterNear326(),null,{timeout:45000});await page.keyboard.up('w');await page.keyboard.press('e');await page.waitForSelector('#dest13[open] .goods325',{timeout:45000});
+            await page.keyboard.press('Escape');await page.keyboard.press('Escape');await page.waitForFunction(()=>!interior20.active&&!isPaused(),null,{timeout:45000});await wait(2);
+           }else if(pair===307){
+            await start('1635','kaelen',0);await wait(3);
+             await page.evaluate(()=>{
+             const pad={id:'Controle padrão',buttons:Array.from({length:17},()=>({pressed:false,value:0})),axes:[0,0,0,0]};
+             Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>[pad]});
+             window.joy=(buttons=[],axes=[0,0,0,0])=>{pad.axes=axes;pad.buttons.forEach((b,i)=>{b.pressed=buttons.includes(i);b.value=Number(b.pressed)});pad23.poll(.023)};
+             window.tap=i=>{joy([i]);joy()};window.focused=()=>document.activeElement;
+             joy();joy();
+            });
+           
+           
+            await page.evaluate(()=>{
+             if(!crowned14())throw Error('rei');
+             let n=stalls325()[2];player.x=n.x;player.y=n.y;update(.01);tap(0);tap(3);
+            });
+            await page.waitForSelector('#vanity326[data-draw=ok]',{timeout:40000});
+            console.log('PARTIDA',await page.evaluate(()=>{
+             document.querySelector('[data-key=cut][data-val="3"]').click();
+             document.querySelector('[data-key=skin][data-val="703f30"]').click();
+             document.querySelector('[data-key=hair][data-val="e6b957"]').click();
+             document.querySelector('[data-op=save]').click();
+             if(player.style326?.cut!==3||!shopInside326())throw Error('visual na loja');
+             return [SAVE_KEY,player.style326.cut]
+            }));await page.waitForTimeout(640);await shot(3070);
+            await page.evaluate(()=>{tap(1);if(interior20.active)throw Error('sair do armeiro')});await wait(3);
+            await page.reload();await page.waitForSelector('#folk296');await start('1635','kaelen',0);await wait(2);
+            console.log('PARTIDA',await page.evaluate(()=>{if(!crowned14()||player.style326?.cut!==3||player.style326.skin!=='703f30')throw Error('salvar');return player.style326.skin}))
+           }else if(pair===308){
+            await start('Cris','kaelen',4);await wait(2);
+            await page.evaluate(()=>{let n=stalls325()[0];player.x=n.x;player.y=n.y;update(.01);activate13()});
+            await page.click('#interior20 .realm20-tools button');await page.waitForFunction(()=>counterNear326(),null,{timeout:40000});await page.click('#interior20 .realm20-tools button');
+            await page.click('#dest13 [data-go=pick0]');await page.click('#dest13 [data-go=buy]');
+            await page.click('#dest13 [data-go=close]');await page.click('#interior20 .out326');await wait(2);
+            await page.reload();await page.waitForSelector('#folk296');await page.click('#continue1811');await page.waitForFunction(()=>running&&player);await wait(2);
+            console.log('PARTIDA',await page.evaluate(()=>{let w=player.weapons.find(w=>w.id.startsWith('craft325'));if(!w||player.gold!==22||!near13()?.id.startsWith('store'))throw Error('salvar compra');return [player.gold,w.name]}))
+           }else if(pair===320){
+            await start('Mel','ranger',2,'Feminino');await wait(2);
+            console.log('PARTIDA',await page.evaluate(()=>{
+             let doors=0,all=0,bad=[],roles=new Set();
+             for(let i=20;i>=0;i--){
+              if(i!==20)enter27(i,615,621);
+              let h=homes326();
+              for(let p of h){
+               player.x=p.x;player.y=p.y;nearbyNpc=nearbyPortal=null;if(atlas27)tickAtlas27(.01,p.x,p.y);
+               if(near13()!==p||obstacles.some(o=>near299(p,o)<o.r+30))bad.push([i,p.number,p.name,p.x,p.y,near13()?.name,atlas27?.prompt?.label]);
+               if(p.o.role==='home')doors++;all++;roles.add(p.job)
+              }
+             }
+             if(bad.length||doors!==1115||roles.size!==8)throw Error('casas '+JSON.stringify([doors,all,bad.length,bad.slice(0,4)]));return [doors,all,roles.size]
+            }));await wait(2)
+           }else if(pair>=321&&pair<=324){
+            await start('Mel','kaelen',pair-321);await wait(3);
+             await page.evaluate(()=>{
+             const pad={id:'Controle padrão',buttons:Array.from({length:17},()=>({pressed:false,value:0})),axes:[0,0,0,0]};
+             Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>[pad]});
+             window.joy=(buttons=[],axes=[0,0,0,0])=>{pad.axes=axes;pad.buttons.forEach((b,i)=>{b.pressed=buttons.includes(i);b.value=Number(b.pressed)});pad23.poll(.023)};
+             window.tap=i=>{joy([i]);joy()};window.focused=()=>document.activeElement;
+             joy();joy();
+            });
+           
+           
+            console.log('PARTIDA',await page.evaluate(i=>{
+             if(i)enter27(i*4,615,670);worldClock24=i%2?1300:520;
+             let p=homes326().find(p=>p.o.role==='home'&&p.job===i+1);
+             player.x=p.x+p.ux*115;player.y=p.y+p.uy*115;turn323=Math.round(-p.yaw*2/Math.PI);
+             window.doorTest=p;return [p.name,p.job,p.x,p.y]
+            },pair-321));await wait(3);await shot(pair*10);
+            await page.evaluate(()=>{
+             let p=window.doorTest;player.x=p.x;player.y=p.y;update(.01);
+             if(near13()!==p)throw Error('porta '+near13()?.name);tap(0);
+             if(!interior20.active||interior20.npc!==p||!kingdoms22.diagnose().lastZone.startsWith('home326'))throw Error('entrar '+kingdoms22.diagnose().lastZone);
+             tap(0)
+            });await page.waitForFunction(()=>counterNear326(),null,{timeout:45000});await shot(pair*10+1);
+            console.log('PARTIDA',await page.evaluate(()=>{
+             tap(0);let btn=document.querySelector('#dest13[open] [data-go=parcel]');if(!btn)throw Error('conversar');
+             btn.click();let q=routeTarget13();
+             if(!q?.host326||interior20.active)throw Error('rota '+route13);
+             let g=player.gold,old=player.potions;player.x=q.x;player.y=q.y;update(.01);tap(0);interior20.x=210;interior20.y=160;tap(0);
+             document.querySelector('[data-go=parcel]').click();if(player.gold!==g+80||player.potions!==old+1)throw Error('prêmio');
+             tap(0);if(document.querySelector('#dest13 [data-go=parcel]'))throw Error('duplicado');tap(1);tap(1);
+             if(isPaused()||interior20.active)throw Error('volta');return [q.name,player.gold,player.potions]
+            }));await wait(2)
+           }
+           }catch(e){failed++;console.log('FALHOU',r,e.stack.slice(0,470));console.log('FOTO9:'+(await page.screenshot({type:'jpeg',quality:53}).catch(()=>Buffer.alloc(0))).toString('base64'))}
+           finally{await page.close()}
+           }
+           await browser.close();if(failed)process.exitCode=1
+          })().catch(e=>{console.error(e);process.exit(1)})
+          JS
