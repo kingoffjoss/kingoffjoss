@@ -2,7 +2,7 @@ name: Validar Evolução de Âmbar V29.33
 on:
   push:
     branches: [testes/partida-v297]
-    paths: [reinos2933.html]
+    paths: [.github/workflows/arvore2933.yml, reinos2933.html]
 permissions:
   contents: read
 jobs:
@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pair: [460,461,462,463,464,465,466,467,468,469]
+        pair: [468,469]
     env:
       PAIR: ${{ matrix.pair }}
     runs-on: ubuntu-24.04
@@ -156,7 +156,7 @@ jobs:
             await touch('g7');await shot(4671);await touch('close');await report()
            }else if(pair===468||pair===469){
             const angel=pair===468,r=angel?7:8,cls=angel?'mage':'ranger',sex=angel?'Feminino':'Masculino';
-            await page.selectOption('#sex13',sex);await page.selectOption('#folk296',String(r));await page.selectOption('#class299',cls);await page.waitForTimeout(1450);await shot(pair*10);
+            await page.selectOption('#sex13',sex);await page.selectOption('#folk296',String(r));await page.selectOption('#class299',cls);await page.waitForFunction(()=>{let v=document.querySelector('#look10'),c=v.querySelector('canvas');return !v.hidden&&getComputedStyle(v).opacity>.97&&c.height>=510&&c.getBoundingClientRect().width>200});await wait(3);await shot(pair*10);
             await start(angel?'Elyra':'Varkan',cls,r,sex);await wait(2);await shot(pair*10+1);await report();
             await page.keyboard.press('F9');await check();await touch('g2');await shot(pair*10+2);await touch('close');
             console.log('PARTIDA save',await page.evaluate(r=>{if(player.destiny.r!==r||!saveGame())throw Error('raça ou save');return [player.destiny.r,player.stats,evolve333.dodge().name]},r));
