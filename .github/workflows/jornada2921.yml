@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pair: [70,71,72,73,0,11,13,15,16,51,52,53,67,62]
+        pair: [70,71,72,73,74,51,52,53,62,67,41,15,16]
     env:
       PAIR: ${{ matrix.pair }}
     runs-on: ubuntu-24.04
@@ -79,7 +79,7 @@ jobs:
                tap(3);tap(0);if(!box.contains(focused()))fail('A');
                tap(3);move(narrow?15:13)
              }
-             if(visited.size!==16)fail('16');
+             if(visited.size!==16)fail('16');tap(0);tap(12);tap(12);if(focused().id!=='fit321')fail('3D');
              tap(1);if(isPaused())fail('sair');
              return counts.join(', ')
             },pair));
@@ -219,6 +219,7 @@ jobs:
             await page.goto(url.replace('reinos2921','reinos2920'));await page.waitForSelector('#folk296');
             await start(name,'kaelen',3);
             let prev=await page.evaluate(()=>{player.gold=86432;saveGame();return [SAVE_KEY,localStorage.getItem(SAVE_KEY),player.worn320.join()]});
+            await page.reload();await page.waitForSelector('#folk296');prev[1]=await page.evaluate(key=>localStorage.getItem(key),prev[0]);if(!prev[1])throw Error('save anterior');
             await page.goto(url);await page.waitForSelector('#folk296');
             if(pair===71)await start(name,'kaelen',3);else{await page.click('#continue1811');await page.waitForFunction(()=>running&&player)}
             console.log('PARTIDA',await page.evaluate(prev=>{
@@ -249,9 +250,32 @@ jobs:
                if(paused)tap(1)
              };return 'pausa '+unique.size
             },pair));
-            for(let [k,v]of Object.entries({'Diário':'#inv-modal','Guia da vila':'#map24','Catálogo':'#catalog25','Meu herói 3D':'#inspect22','Galeria':'#inspect22','Progresso':'#vault320','Opções':'#settings14','Guilda':'#kj','Controle':'#pad23'})){
+            for(let [k,v]of Object.entries({'Diário':'#inv-modal','Guia da vila':'#map24','Catálogo':'#catalog25','Meu herói 3D':'#inspect22','Galeria':'#inspect22','Progresso':'#vault320','Opções':'#settings14','Guilda':'#kj','Grupo':'#kj','Ajuda':'#help-box','Controle':'#pad23'})){
              console.log('PARTIDA',await page.evaluate(([k,v])=>{pick321(k,v);return k+' OK'},[k,v]));await page.waitForTimeout(162)
             }
+           }else if(pair===74){
+            await start("1635","kaelen",1);
+            await page.evaluate(()=>{
+             const pad={id:'Controle padrão',buttons:Array.from({length:17},()=>({pressed:false,value:0})),axes:[0,0,0,0]};
+             Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>[pad]});
+             window.joy=(buttons=[],axes=[0,0,0,0])=>{pad.axes=axes;pad.buttons.forEach((b,i)=>{b.pressed=buttons.includes(i);b.value=Number(b.pressed)});pad23.poll(.023)};
+             window.tap=i=>{joy([i]);joy()};window.focused=()=>document.activeElement;
+             joy();joy();
+            });
+           
+            console.log('PARTIDA',await page.evaluate(()=>{
+             tap(8);tap(11);if(!document.getElementById('inspect22'))throw Error('R3');tap(1);
+             tap(3);tap(13);tap(0);
+             if(!focused().closest('#royalBook320'))throw Error('grimório');
+             tap(0);tap(13);if(!focused().closest('#royalBook320')||focused().tagName==='SUMMARY')throw Error('poderes');
+             tap(3);tap(2);let known=0;
+             for(let i=0;i<145;i++){if(focused().dataset.mode13==='Aprendidas'){tap(0);known=1;break}tap(13)}
+             if(!known||focused().dataset.mode13!=='Aprendidas')throw Error('filtro '+focused().outerHTML.slice(0,130));
+             for(let i=0;i<15&&!focused().dataset.use13;i++)tap(13);
+             if(!focused().dataset.use13)throw Error('magia');
+             tap(15);let spell=focused().dataset.use13,num=+focused().dataset.key13;tap(0);
+             if(player.spells[player.equippedSpells[num]].id!==spell)throw Error('equipar magia');tap(1);return 'R3, grimório, poderes, filtro, magia equipada'
+            }))
            }else if(pair===0){
            await start('Mira','kaelen',1);
            await page.evaluate(()=>{
