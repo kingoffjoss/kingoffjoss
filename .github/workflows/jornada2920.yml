@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pair: [14,16,17,18,22,12,15]
+        pair: [0,8,9,10,11,14,15,16,18,19,20,21,23,24]
     env:
       PAIR: ${{ matrix.pair }}
     runs-on: ubuntu-24.04
@@ -373,6 +373,32 @@ jobs:
             }
             return [out.toDataURL('image/jpeg',.86).split(',')[1],counts.join(',')]
            },[j,pair]);console.log('PARTIDA modelos OK',data[1]);console.log('FOTO'+pair+'0:'+data[0])
+           }else if(pair===23){
+           await start('Maia','kaelen',0);
+           console.log('PARTIDA',await page.evaluate(()=>{
+            sail295(2);enemies=[];lord299(quest299);let e=quest299.boss,c=ec17(e),p=player;
+            e.x=p.x;e.y=p.y-157;e.teleCd=0;c.round317=4;tickEnemies17(.01);
+            if(!c.seal320||!c.seal320.outer)throw Error("cerco");
+            p.invuln=91;return [e.name,c.seal320]
+           }));await wait();await shot(230);
+           console.log('PARTIDA',await page.evaluate(()=>{
+            let e=quest299.boss,c=ec17(e),p=player,x=e.x,y=e.y,h=p.hp;
+            p.invuln=0;p.x=x;p.y=y+157;detonate320(e,c,2);if(p.hp>=h)throw Error("sem dano "+[p.hp,h]);let damage=h-p.hp;
+            p.hp=h;p.invuln=0;p.y=y+65;sealBoss320(e,c);detonate320(e,c,2);if(p.hp!==h)throw Error("centro");
+            c.phase=3;c.round317=5;sealBoss320(e,c);if(c.seal320.outer)throw Error('fúria');detonate320(e,c,2);if(p.hp>=h)throw Error('colapso');
+            p.hp=h;p.invuln=0;p.y=y+187;sealBoss320(e,c);detonate320(e,c,2);if(p.hp!==h||!c.exposed317)throw Error('esquiva');
+            p.invuln=80;sealBoss320(e,c);return ['anel, centro e esquiva OK',damage]
+           }));await wait();await shot(231)
+           }else if(pair===24){
+           await start('Mira','kaelen',0);
+           console.log('PARTIDA',await page.evaluate(()=>{
+            sail295(2);enemies=[];player.invuln=50;let p=player,a=spawn299(p.x,p.y-119,0),b=spawn299(p.x,p.y-76,0);
+            a.x=b.x=p.x;a.y=p.y-119;b.y=p.y-76;
+            let c=ec17(a);c.cool=.6;c.role='flanco';a.air316=false;a.form316=0;let x=a.x;
+            if(!sidestep320(a,c,.05,119,0,119,1)||x===a.x)throw Error("flanco");
+            c.role='arqueiro';if(!sidestep320(a,c,.05,119,0,119,1))throw Error("arqueiro");
+            p.bare316=false;equipWeapon('w2');secondary15('w20');document.activeElement.blur();return [a.x-x,player.equippedWeapon.name,left15()?.name]
+           }));await page.keyboard.press('0');await wait();await shot(240);await page.waitForFunction(()=>player.attackCd<=0);await page.keyboard.press('0');await wait();await shot(241)
            }
            }catch(e){failed++;console.log('FALHOU',r,e.stack.slice(0,470));console.log('FOTO9:'+(await page.screenshot({type:'jpeg',quality:53}).catch(()=>Buffer.alloc(0))).toString('base64'))}
            finally{await page.close()}
