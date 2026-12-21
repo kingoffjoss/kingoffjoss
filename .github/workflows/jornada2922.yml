@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pair: [80,81,82,83,84,85,86,87,88,89]
+        pair: [80,81,82,83,84,85,86,87,88,89,70,71]
     env:
       PAIR: ${{ matrix.pair }}
     runs-on: ubuntu-24.04
