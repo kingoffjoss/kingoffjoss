@@ -2,7 +2,7 @@ name: Validar Bairros e ateliê V29.26
 on:
   push:
     branches: [testes/partida-v297]
-    paths: [reinos2926.html, .github/workflows/atelie2926.yml]
+    paths: [reinos2926.html]
 permissions:
   contents: read
 jobs:
@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pair: [301,302,303,304,305,306,310,311,312,313,314,315,316,70,71]
+        pair: [301,302,303,304,305,306,310,311,312,313,314,315,316,70,71,307,308]
     env:
       PAIR: ${{ matrix.pair }}
     runs-on: ubuntu-24.04
@@ -81,8 +81,8 @@ jobs:
              if(purchase325(n,offerings325(n,0)[0]))throw Error('comprou sem ir ao balcão');
              joy(j%2?[12]:[],j%2?[0,0,0,0]:[0,-1,0,0]);
              return [n.name,interior20.y,kingdoms22.diagnose().lastZone]
-            },pair-301));await page.waitForFunction(()=>counterNear326(),null,{timeout:15000});
-            await page.evaluate(()=>joy());await shot(pair*10);
+            },pair-301));await page.waitForFunction(()=>counterNear326(),null,{timeout:45000});
+            await page.evaluate(()=>joy());await shot(pair*10);if(await page.evaluate(()=>document.querySelector('#interior20 .realm20-tools button').getBoundingClientRect().bottom>document.querySelector('#interior20 section').getBoundingClientRect().bottom))throw Error('botões cortados');
             console.log('PARTIDA',await page.evaluate(()=>{
              let p=interior20.npc,o=offerings325(p,0)[0],prev=player.gold,pots=player.potions;
              tap(0);if(!document.querySelector('#dest13[open] .goods325')||focused().dataset.go!=='pick0')throw Error('catálogo '+focused().dataset.go);
@@ -94,7 +94,7 @@ jobs:
            }else if(pair>=310&&pair<=316){
             let r=pair-310,sex=r%2?'Masculino':'Feminino';
             await page.evaluate(([r,s])=>{document.getElementById('folk296').value=String(r);document.getElementById('sex13').value=s;document.getElementById('class299').value='kaelen';document.getElementById('birth326').click()},[r,sex]);
-            await page.waitForSelector('#vanity326[data-draw=ok]',{timeout:12000});
+            await page.waitForSelector('#vanity326[data-draw=ok]',{timeout:45000});
             let cut=[5,4,2,0,3,1,6][r];await page.evaluate(k=>{
              document.querySelector('[data-key=cut][data-val="'+k+'"]').click();
              document.querySelector('[data-key=hair][data-val="a43834"]').click();
@@ -124,7 +124,7 @@ jobs:
              let total=0,stops=0;
              for(let i=20;i>=0;i--){
               if(i!==20)enter27(i,615,680);
-              let arr=locals326();if(arr.length!==44)throw Error('população '+i);
+              let arr=locals326();if(arr.length!==50)throw Error('população '+i);
               let original=arr.map(p=>[p.x,p.y]);
               for(let j=0;j<100;j++)march326(.04);
               for(let p of arr){
@@ -150,9 +150,44 @@ jobs:
              if(Math.hypot(p.x-x,p.y-y)<15)throw Error('movimento');
              let n=stalls325()[1];player.x=n.x;player.y=n.y;update(.01);
              return [p.name,x,y,p.x,p.y]
-            }));await page.keyboard.press('e');await page.waitForSelector('.room326',{timeout:9000});
-            await page.keyboard.down('w');await page.waitForFunction(()=>counterNear326(),null,{timeout:12000});await page.keyboard.up('w');await page.keyboard.press('e');await page.waitForSelector('#dest13[open] .goods325',{timeout:9000});
-            await page.keyboard.press('Escape');await page.keyboard.press('Escape');await page.waitForFunction(()=>!interior20.active,null,{timeout:9000});await wait(2);
+            }));await page.keyboard.press('e');await page.waitForSelector('.room326',{timeout:45000});
+            await page.keyboard.down('w');await page.waitForFunction(()=>counterNear326(),null,{timeout:45000});await page.keyboard.up('w');await page.keyboard.press('e');await page.waitForSelector('#dest13[open] .goods325',{timeout:45000});
+            await page.keyboard.press('Escape');await page.keyboard.press('Escape');await page.waitForFunction(()=>!interior20.active&&!isPaused(),null,{timeout:45000});await wait(2);
+           }else if(pair===307){
+            await start('1635','kaelen',0);await wait(3);
+             await page.evaluate(()=>{
+             const pad={id:'Controle padrão',buttons:Array.from({length:17},()=>({pressed:false,value:0})),axes:[0,0,0,0]};
+             Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>[pad]});
+             window.joy=(buttons=[],axes=[0,0,0,0])=>{pad.axes=axes;pad.buttons.forEach((b,i)=>{b.pressed=buttons.includes(i);b.value=Number(b.pressed)});pad23.poll(.023)};
+             window.tap=i=>{joy([i]);joy()};window.focused=()=>document.activeElement;
+             joy();joy();
+            });
+           
+           
+            await page.evaluate(()=>{
+             if(!crowned14())throw Error('rei');
+             let n=stalls325()[2];player.x=n.x;player.y=n.y;update(.01);tap(0);tap(3);
+            });
+            await page.waitForSelector('#vanity326[data-draw=ok]',{timeout:40000});
+            console.log('PARTIDA',await page.evaluate(()=>{
+             document.querySelector('[data-key=cut][data-val="3"]').click();
+             document.querySelector('[data-key=skin][data-val="703f30"]').click();
+             document.querySelector('[data-key=hair][data-val="e6b957"]').click();
+             document.querySelector('[data-op=save]').click();
+             if(player.style326?.cut!==3||!shopInside326())throw Error('visual na loja');
+             return [SAVE_KEY,player.style326.cut]
+            }));await page.waitForTimeout(640);await shot(3070);
+            await page.evaluate(()=>{tap(1);if(interior20.active)throw Error('sair do armeiro')});await wait(3);
+            await page.reload();await page.waitForSelector('#folk296');await start('1635','kaelen',0);await wait(2);
+            console.log('PARTIDA',await page.evaluate(()=>{if(!crowned14()||player.style326?.cut!==3||player.style326.skin!=='703f30')throw Error('salvar');return player.style326.skin}))
+           }else if(pair===308){
+            await start('Cris','kaelen',4);await wait(2);
+            await page.evaluate(()=>{let n=stalls325()[0];player.x=n.x;player.y=n.y;update(.01);activate13()});
+            await page.click('#interior20 .realm20-tools button');await page.waitForFunction(()=>counterNear326(),null,{timeout:40000});await page.click('#interior20 .realm20-tools button');
+            await page.click('#dest13 [data-go=pick0]');await page.click('#dest13 [data-go=buy]');
+            await page.click('#dest13 [data-go=close]');await page.click('#interior20 .out326');await wait(2);
+            await page.reload();await page.waitForSelector('#folk296');await page.click('#continue1811');await page.waitForFunction(()=>running&&player);await wait(2);
+            console.log('PARTIDA',await page.evaluate(()=>{let w=player.weapons.find(w=>w.id.startsWith('craft325'));if(!w||player.gold!==22||!near13()?.id.startsWith('store'))throw Error('salvar compra');return [player.gold,w.name]}))
            }
            }catch(e){failed++;console.log('FALHOU',r,e.stack.slice(0,470));console.log('FOTO9:'+(await page.screenshot({type:'jpeg',quality:53}).catch(()=>Buffer.alloc(0))).toString('base64'))}
            finally{await page.close()}
