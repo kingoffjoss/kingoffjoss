@@ -1,0 +1,110 @@
+name: Validar Armaria e grupo online V29.29
+on:
+  push:
+    branches: [testes/partida-v297]
+    paths: [reinos2929.html]
+permissions:
+  contents: read
+jobs:
+  chromium:
+    strategy:
+      fail-fast: false
+      matrix:
+        pair: [420,421,422,423]
+    env:
+      PAIR: ${{ matrix.pair }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /reinos295.html
+            /reinos2922.html
+            /reinos2925.html
+            /reinos2927.html
+            /reinos2928.html
+            /reinos2929.html
+      - name: Preparar navegador
+        run: |
+          npm install --no-save playwright@1.56.1
+          google-chrome --version
+      - name: Verificar Armaria e grupo online no Chrome
+        run: |
+          mkdir evidencias
+          python3 -m http.server 8080 --bind 127.0.0.1 &
+          node <<'JS'
+          const {chromium}=require('playwright');
+          
+          (async()=>{
+           const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
+           let failed=0;
+           const pair=Number(process.env.PAIR);for(let r=pair%6;r<pair%6+1;r++){
+           const page=await browser.newPage({viewport:{width:1080,height:720}});
+           page.setDefaultTimeout(55000);
+           page.on('pageerror',e=>{console.log('ERRO',e.stack.slice(0,350));failed++});page.on('console',e=>{if(e.type()==='error'||e.type()==='warning'&&/recupera|falha|Error|ReferenceError/i.test(e.text()))console.log('ERRO',e.text().slice(0,260))});
+           page.on('dialog',d=>d.type()==='confirm'?d.accept():d.dismiss());
+           try{
+           await page.goto('http://127.0.0.1:8080/reinos2929.html'+(pair>=350&&pair<=354||pair>=370?'?v=2929&portal=21':''));
+           await page.waitForSelector('#folk296');
+           const shot=async i=>console.log('FOTO'+i+':'+(await page.screenshot({type:'jpeg',quality:76})).toString('base64'));
+           const wait=async (n=2)=>{let t=await page.evaluate(()=>kingdoms22.diagnose().draws);await page.waitForFunction(([t,n])=>kingdoms22.diagnose().draws>=t+n||kingdoms22.diagnose().broken,[t,n]);if(await page.evaluate(()=>kingdoms22.diagnose().broken))throw Error('3D')};
+           const start=async (name,cls,race,sex='Masculino')=>{await page.evaluate(([name,cls,race,sex])=>{let f=document.querySelector('#birth');f.elements[0].value=name;document.querySelector('#sex13').value=sex;document.querySelector('#folk296').value=String(race);document.querySelector('#class299').value=cls;f.requestSubmit()},[name,cls,race,sex]);await page.waitForFunction(()=>running&&!isPaused()&&kingdoms22.diagnose().lastZone.startsWith('playhome0'));};
+           if(pair===420||pair===421){
+            const second=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
+            const guest=await second.newPage({viewport:{width:1080,height:720}});guest.setDefaultTimeout(60000);
+            guest.on('pageerror',e=>{console.log('ERRO convidado',e.stack.slice(0,240));failed++});guest.on('dialog',d=>d.dismiss());
+            const status=async p=>p.evaluate(()=>[document.querySelector('#status291')?.textContent,document.querySelector('#count291')?.textContent,typeof window.Peer,document.querySelector('#partyList')?.textContent]);
+            const log=async()=>console.log('PARTIDA',JSON.stringify([await status(page),await status(guest)]));
+            const ready=async p=>p.waitForFunction(()=>document.querySelector('#count291')?.textContent?.startsWith('2 /'),null,{timeout:43000});
+            const make=async()=>{
+             await page.click('#make291');
+             await page.waitForFunction(()=>!!document.querySelector('#code291').textContent||/indisponível|Falha|esgotado/.test(document.querySelector('#status291').textContent),null,{timeout:39000});
+             let code=await page.textContent('#code291');if(!code)throw Error('criação');console.log('PARTIDA sala criada · código',code.length,'caracteres');
+             await guest.fill('#room291',code);await guest.click('#join291');await Promise.all([ready(page),ready(guest)]);await log()
+            };
+            try{
+             await page.evaluate(()=>localStorage.setItem('isolated29','host'));
+             await guest.goto(page.url());await guest.waitForSelector('#folk296');if(await guest.evaluate(()=>localStorage.getItem('isolated29')))throw Error('perfil compartilhado');
+             let pairPages=[page,guest];
+             if(pair===420){await Promise.all(pairPages.map(p=>p.click('#online294')));await make();await Promise.all(pairPages.map(p=>p.click('#back291')))}
+             await Promise.all(pairPages.map(async(p,i)=>{
+              await p.fill('#birth input',i?'Brisa':'Argo');await p.selectOption('#folk296',i?'4':'1');await p.selectOption('#class299',i?'mage':'kaelen');
+              await p.click('#go326');await p.waitForFunction(()=>running&&inVillage&&!isPaused());await p.click('#group294')
+             }));
+             if(pair===421)await make();
+             await Promise.all(pairPages.map(p=>p.waitForFunction(()=>['Brisa','Argo'].every(n=>document.querySelector('#partyList')?.textContent.includes(n)),null,{timeout:30000})));
+             await guest.fill('#msg294','Na fonte');await guest.click('#send294 button');await page.waitForFunction(()=>document.querySelector('#partyLog').textContent.includes('Na fonte'));
+             for(let p of pairPages)await p.click('#hit291');
+             for(let p of pairPages)await p.waitForFunction(()=>document.querySelector('#life291')?.textContent.includes('560 / 600'));
+             await log();
+             await Promise.all(pairPages.map(p=>p.click('#back291')));
+             for(let i=0;i<2;i++){
+              let p=pairPages[i],other=pairPages[1-i];
+              let x=await p.evaluate(()=>player.x);
+              await p.keyboard.down('d');try{await p.waitForFunction(x=>Math.abs(player.x-x)>29,x,{timeout:25000})}finally{await p.keyboard.up('d')}
+              let pos=await p.evaluate(()=>[player.name,player.x,player.y]);
+              await other.waitForFunction(([name,x,y])=>{let ok=false;party294.draw(o=>{if(o.name===name&&Math.hypot(o.x-x,o.y-y)<24)ok=true});return ok},pos,{timeout:25000});
+              console.log('PARTIDA movimento sincronizado',pos[0],Math.round(pos[1]-x));
+             }
+             await shot(pair*10+1);
+             await Promise.all(pairPages.map(p=>p.click('#group294')));await guest.click('#end291');
+             await page.waitForFunction(()=>document.querySelector('#count291').textContent.startsWith('1 /'),null,{timeout:20000});await page.click('#end291');
+             console.log('PARTIDA criação, entrada, conversa, ataque, movimento e saída em dois Chromes privados')
+            }catch(e){await log();throw e}finally{await second.close()}
+           }else if(pair===422||pair===423){
+            await page.evaluate(()=>history.replaceState(null,'',location.pathname));await start(pair===422?'1635':'Ayra','ranger',2,'Feminino');await wait(2);
+            await page.evaluate(()=>{toggleInventory();setInvTab('weapons')});await page.waitForTimeout(500);await shot(pair*10);
+            await page.click('#stash14 [data-cat14=cloth]');await shot(pair*10+1);
+            await page.evaluate(()=>{toggleInventory();let h=homes326().find(q=>q.o.style324==='inn');player.x=h.x;player.y=h.y;update(.02);enterStore326(h);openVault328()});
+            await page.selectOption('#vault328 select','weapons');await shot(pair*10+2);
+            console.log('PARTIDA inventário e baú')
+           }
+           }catch(e){failed++;console.log('FALHOU',r,e.stack.slice(0,470));console.log('FOTO9:'+(await page.screenshot({type:'jpeg',quality:53}).catch(()=>Buffer.alloc(0))).toString('base64'))}
+           finally{await page.close()}
+           }
+           await browser.close();if(failed)process.exitCode=1
+          })().catch(e=>{console.error(e);process.exit(1)})
+          JS
