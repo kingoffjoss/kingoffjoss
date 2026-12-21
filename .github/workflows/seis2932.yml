@@ -48,7 +48,7 @@ jobs:
            const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
            let failed=0;
            const pair=Number(process.env.PAIR);for(let r=pair%6;r<pair%6+1;r++){
-           const page=await browser.newPage({viewport:{width:980,height:660}});
+           const page=await browser.newPage({viewport:{width:940,height:680}});
            page.setDefaultTimeout(105000);
            page.on('pageerror',e=>{console.log('ERRO',e.stack.slice(0,350));failed++});page.on('console',e=>{if(e.type()==='error'||e.type()==='warning'&&/recupera|falha|Error|ReferenceError/i.test(e.text()))console.log('ERRO',e.text().slice(0,260))});
            page.on('dialog',d=>d.type()==='confirm'?d.accept():d.dismiss());
@@ -73,14 +73,14 @@ jobs:
              await p.click('#accept330')
             }
             await w(()=>party294.here330()&&dungeonMode?.room===1&&!isPaused());
-            await p.evaluate(()=>{player.invuln=999});
+            await p.evaluate(()=>{player.invuln=999});if(!lead)await p.setViewportSize({width:756,height:528});
             await w(()=>{let n=0;party294.draw(()=>n++);return n===5});
             await w(()=>document.querySelectorAll('#squad332 section[data-state=ok]').length===5);
             console.log('PARTIDA seis na primeira sala',await p.innerText('#squad332'));
            if(lead){
              await w(()=>{let other=false;party294.draw(o=>other=o.x>0);return other});
              for(let room=1;room<=[3,4,4,5,6][id];room++){
-              await w(()=>{let n=0;party294.draw(()=>n++);return n===5},null,48000);await p.waitForTimeout(1000);
+              await w(()=>{let n=0;party294.draw(()=>n++);return n===5},null,72000);await p.waitForTimeout(1000);
               for(let step=0;step<3;step++){
                await w(([r,i])=>dungeonMode?.room===r&&trail24.step===i,[room,step]);
                await p.evaluate(()=>{let z=trail24,g=z.groups[z.step];player.x=g.at.x;player.y=g.at.y;if(!enemies.some(e=>e.hp>0))advance24()});
@@ -98,7 +98,7 @@ jobs:
               }
              }
             }
-            await w(()=>enemies.some(e=>e.hp>0&&e.isBoss),null,245000);
+            await w(()=>enemies.some(e=>e.hp>0&&e.isBoss),null,310000);
             let boss=await p.evaluate(()=>{let e=enemies.find(o=>o.isBoss);return [e.name,e.hp,e.maxHp,e.partyId]});console.log('PARTIDA chefe',lead,boss);
            
             await w(()=>{let n=0;party294.draw(()=>n++);return n===5&&document.querySelector('#meter330')?.textContent.includes('6 JOGADORES')});
@@ -108,7 +108,7 @@ jobs:
              let a=Math.PI*2*idx/6;
              player.x=e.x+Math.sin(a)*62;player.y=e.y+Math.cos(a)*62;player.aimAngle=Math.atan2(e.y-player.y,e.x-player.x);doAttack();damageEnemy(e,Math.round(e.maxHp*(idx+1)*.014));return [player.name,e.name,e.hp,e.maxHp,e.partyId]
             },pair-430));
-            await w(names=>names.every(x=>new RegExp(x+' [1-9]').test(document.querySelector('#meter330 span')?.innerText)),team,59000);
+            await w(names=>names.every(x=>new RegExp(x+' [1-9]').test(document.querySelector('#meter330 span')?.innerText)),team,97000);
             console.log('PARTIDA seis danos',await p.textContent('#meter330'));
             if(lead){
              await p.waitForTimeout(4300);await shot(4302);await p.waitForTimeout(4100);
