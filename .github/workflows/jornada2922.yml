@@ -1,0 +1,131 @@
+name: Validar Invasões e masmorras V29.22
+on:
+  push:
+    branches: [testes/partida-v297]
+    paths: [reinos2922.html, .github/workflows/jornada2922.yml]
+permissions:
+  contents: read
+jobs:
+  chromium:
+    strategy:
+      fail-fast: false
+      matrix:
+        pair: [80,81,82,83,84,85,86,70,71]
+    env:
+      PAIR: ${{ matrix.pair }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /reinos295.html
+            /reinos2921.html
+            /reinos2922.html
+      - name: Preparar navegador
+        run: |
+          npm install --no-save playwright@1.56.1
+          google-chrome --version
+      - name: Verificar Invasões e masmorras no Chrome
+        run: |
+          mkdir evidencias
+          python3 -m http.server 8080 --bind 127.0.0.1 &
+          node <<'JS'
+          const {chromium}=require('playwright');
+          
+          (async()=>{
+           const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
+           let failed=0;
+           const pair=Number(process.env.PAIR);for(let r=pair%6;r<pair%6+1;r++){
+           const page=await browser.newPage({viewport:{width:1080,height:720}});
+           page.setDefaultTimeout(55000);
+           page.on('pageerror',e=>{console.log('ERRO',e.stack.slice(0,350));failed++});page.on('console',e=>{if(e.type()==='error'||e.type()==='warning'&&/recupera|falha|Error|ReferenceError/i.test(e.text()))console.log('ERRO',e.text().slice(0,260))});
+           page.on('dialog',d=>d.type()==='confirm'?d.accept():d.dismiss());
+           try{
+           await page.goto('http://127.0.0.1:8080/reinos2922.html');
+           await page.waitForSelector('#folk296');
+           const shot=async i=>console.log('FOTO'+i+':'+(await page.screenshot({type:'jpeg',quality:76})).toString('base64'));
+           const wait=async (n=2)=>{let t=await page.evaluate(()=>kingdoms22.diagnose().draws);await page.waitForFunction(([t,n])=>kingdoms22.diagnose().draws>=t+n||kingdoms22.diagnose().broken,[t,n]);if(await page.evaluate(()=>kingdoms22.diagnose().broken))throw Error('3D')};
+           const start=async (name,cls,race,sex='Masculino')=>{await page.evaluate(([name,cls,race,sex])=>{let f=document.querySelector('#birth');f.elements[0].value=name;document.querySelector('#sex13').value=sex;document.querySelector('#folk296').value=String(race);document.querySelector('#class299').value=cls;f.requestSubmit()},[name,cls,race,sex]);await page.waitForFunction(()=>running&&!isPaused()&&kingdoms22.diagnose().lastZone.startsWith('playhome0'));};
+           if(pair===70||pair===71){
+            const name=pair===71?'1635':'Ana',url=page.url();
+            await page.goto(url.replace('reinos2922','reinos2921'));await page.waitForSelector('#folk296');
+            await start(name,'kaelen',3);
+            let prev=await page.evaluate(()=>{player.gold=86432;saveGame();return [SAVE_KEY,localStorage.getItem(SAVE_KEY),player.worn320.join()]});
+            await page.reload();await page.waitForSelector('#folk296');prev[1]=await page.evaluate(key=>localStorage.getItem(key),prev[0]);if(!prev[1])throw Error('save anterior');
+            await page.goto(url);await page.waitForSelector('#folk296');
+            if(pair===71)await start(name,'kaelen',3);else{await page.click('#continue1811');await page.waitForFunction(()=>running&&player)}
+            console.log('PARTIDA',await page.evaluate(prev=>{
+             if(!SAVE_KEY.endsWith('v2922')||player.gold!==86432||player.worn320.join()!==prev[2])throw Error('progresso '+[SAVE_KEY,player.gold,player.worn320.join()]);
+             player.gold=473;saveGame();if(localStorage.getItem(prev[0])!==prev[1])throw Error('alterou v20');return 'Progresso independente '+SAVE_KEY
+            },prev))
+           }else if(pair===80){
+            await start('1635','kaelen',0);
+            console.log('PARTIDA',await page.evaluate(()=>{
+             signal322(33);if(!watch322().raid)throw Error('sem alerta');togglePause();
+             [...document.querySelectorAll('#pause-overlay button')].find(b=>b.textContent.includes('Defesa das vilas')).click();
+             document.querySelector('[data-go=go]').click();if(!defending322())throw Error('sem defesa');
+             wave322(2);let q=watch322().raid;
+             if(enemies.length!==3)throw Error('onda 1');
+             for(let e of enemies){e.y=player.y-103;e.x=player.x+([0,-1,1][enemies.indexOf(e)])*98}
+             let e=enemies[0];e.x=552;e.y=550;siege322(e,ec17(e),2);if(q.hp!==92)throw Error('dano fonte '+q.hp);
+             return [towns27[q.i],q.wave,q.hp]
+            }));
+            await wait(3);await shot(801);
+            for(let i=1;i<=3;i++){
+             console.log('PARTIDA',await page.evaluate(i=>{
+              let q=watch322().raid;if(q.wave!==i)throw Error('onda '+q.wave);
+              let names=enemies.map(e=>e.name);
+              for(let e of enemies)damageEnemy(e,1e8,true);
+              enemies=enemies.filter(e=>e.hp>0);wave322(.1);if(i<3)wave322(5);
+              if(i===3&&(watch322().wins!==1||atlas27.wave||!player.haul322?.length))throw Error('sem prêmio');
+              return [i,names,watch322().wins,player.gold]
+             },i));
+             await wait(2);
+            }
+            await page.evaluate(()=>{board322();document.querySelector('[data-go=loot]').click();if(document.querySelectorAll('#odds322 span').length!==40)throw Error('chances')});await shot(802);
+           }else if(pair>=81&&pair<=85){
+            await start('Alda','kaelen',pair-80,'Feminino');
+            console.log('PARTIDA',await page.evaluate(i=>{
+             unlockedBiomes=20;startDungeon(i);let d=DUNGEONS[i],paths=new Set();
+             for(let n=1;n<=d.rooms;n++){
+              dungeonMode.room=n;spawnDungeonRoom();let z=trail24;
+              if(!z.field316||z.groups.length!==3||z.groups[0].job==null)throw Error('circuito '+n);
+              paths.add(z.route.join());Object.assign(player,z.groups[0].at);advance24();
+              if(enemies.length!==3||enemies.some(e=>!(e.skin322>=0)))throw Error('bando');
+              for(let e of enemies)damageEnemy(e,1e7,true);enemies=[];advance24();if(!z.seal)throw Error('objetivo');
+             }
+             spawnDungeonRoom();let z=trail24;z.step=z.groups.length-1;Object.assign(player,z.exit);advance24();
+             let e=enemies[0];if(!e.isBoss||e.skin322!==i+5)throw Error('chefe '+JSON.stringify(e));
+             player.y+=102;player.invuln=60;bossPattern17(e,ec17(e));
+             if(!bossTelegraphs.length)throw Error('especial');
+             return [d.name,e.name,paths.size,bossTelegraphs.length]
+            },pair-81));
+            await wait(4);await shot(810+pair);
+            console.log('PARTIDA',await page.evaluate(()=>{let e=enemies[0],n=player.weapons.length;damageEnemy(e,1e8,true);if(player.weapons.length!==n+1)throw Error('arma de chefe');return player.haul322[0]}));await wait(2)
+           }else if(pair===86){
+            await start('Celia','kaelen',6,'Feminino');
+            console.log('PARTIDA',await page.evaluate(()=>{
+             let stats=[];
+             for(let [k,e]of [{},{lead242:true},{isBoss:true}].entries()){
+              let count=table322.map(()=>0);
+              for(let n=0;n<20000;n++)odds322(e).forEach((r,j)=>{if(r)count[j]++});
+              if(count.some((c,j)=>Math.abs(c/200-table322[j][k+1])>2))throw Error('porcentagem');stats.push(count.map(c=>Math.round(c/200)))
+             }
+             for(let i=0;i<95;i++)spoil322({name:'Teste',xp:1,x:600,y:500,rank:'D',isBoss:true},30);
+             if(!player.gems.length||player.haul322.length!==8||!player.fresh322)throw Error('itens');
+             let towns=new Set();for(let i=0;i<20;i++){bell322();towns.add(watch322().raid.i);watch322().raid=null}
+             if(towns.size!==20)throw Error('repetiu vila');
+             bell322();respond322();wave322(3);watch322().raid.hp=0;wave322(.1);
+             if(watch322().fails!==1||atlas27.wave||enemies.length)throw Error('falha');
+             return [stats,towns.size,player.gems.length]
+            }));await wait(2)
+           }
+           }catch(e){failed++;console.log('FALHOU',r,e.stack.slice(0,470));console.log('FOTO9:'+(await page.screenshot({type:'jpeg',quality:53}).catch(()=>Buffer.alloc(0))).toString('base64'))}
+           finally{await page.close()}
+           }
+           await browser.close();if(failed)process.exitCode=1
+          })().catch(e=>{console.error(e);process.exit(1)})
+          JS
