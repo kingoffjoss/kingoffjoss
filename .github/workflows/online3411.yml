@@ -30,37 +30,22 @@ jobs:
           let email,mailId,token,created=false,stage='início',project='reinosdeambar-e0a51',config,chrome;
           const phase=s=>console.log('ETAPA',stage=s),ok=s=>console.log('CASO',s);
           const assert=(cond,msg)=>{if(!cond)throw Object.assign(new Error(),{safe:msg})};
-          let service='mail.tm';async function mailbox(path,method='GET',body){
-           const r=await fetch('https://api.'+service+'/'+path,{method,headers:{'Content-Type':'application/json',Accept:'application/ld+json',...(token?{Authorization:'Bearer '+token}:{})},body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(15000)});
-           assert(r.ok,'Mail.tm HTTP '+r.status);
-           return method==='DELETE'?null:r.json()
+          const api='https://tempfastmail.com/api/email-box';
+          async function mailbox(path,method='GET'){
+           const r=await fetch(api+path,{method,signal:AbortSignal.timeout(20000)});
+           assert(r.ok,'API de e-mail '+r.status);return r.json()
           }
           async function box(){
-           let domain;
-           for(const provider of ['mail.tm','mail.gw']){
-            service=provider;
-            try{
-             const d=await mailbox('domains?page=1');
-             const rows=d['hydra:member']||d.member||d;
-             console.log('DIAG domínios',service,rows.length,rows.map(x=>[x.isActive,x.isPrivate]).slice(0,3));
-             domain=rows.find(x=>x.isActive!==false&&!x.isPrivate)?.domain;
-             if(domain)break
-            }catch(e){console.log('DIAG serviço',provider,e.safe||e.name)}
-           }
-           assert(domain,'domínio temporário indisponível');
-           email='ambar'+rand().slice(0,18)+'@'+domain;
-           const account={address:email,password:mailPass};
-           mailId=(await mailbox('accounts','POST',account)).id;
-           token=(await mailbox('token','POST',account)).token;
-           assert(token&&mailId,'falha ao criar caixa temporária')
+           const m=await mailbox('','POST');assert(m.uuid&&m.email,'caixa de teste indisponível');
+           mailId=m.uuid;email=m.email;ok('caixa temporária em tempfastmail.com')
           }
           async function confirm(p){
-           for(let attempt=0;attempt<42;attempt++){
-            await sleep(3000);
-            const list=await mailbox('messages?page=1');
-            for(const {id} of (list['hydra:member']||list.member||list)){
-             const m=await mailbox('messages/'+id);
-             for(const raw of [m.text,...(m.html||[])]){
+           for(let attempt=0;attempt<36;attempt++){
+            await sleep(5000);
+            const list=await mailbox('/'+mailId+'/emails');
+            for(const {uuid} of list){
+             const m=await mailbox('/'+mailId+'/email/'+uuid);
+             for(const raw of Object.values(m)){
               const url=String(raw).replaceAll('&amp;','&').match(/https:\/\/reinosdeambar-e0a51\.firebaseapp\.com\/__\/auth\/action\?[^"'\s<>]+/);
               if(!url)continue;
               const params=new URL(url[0]).searchParams,code=params.get('oobCode');
@@ -158,6 +143,7 @@ jobs:
           }
           (async()=>{
            try{
+            phase('caixa temporária');await box();
             phase('projeto e domínio');
             config=await (await fetch(new URL('firebase-public.json',site))).json();
             assert(config.projectId===project,'projeto');
@@ -166,8 +152,7 @@ jobs:
             chrome=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-background-timer-throttling','--disable-renderer-backgrounding']});
             phase('Chrome, tela inicial');
             const p=await enter(chrome);
-            phase('caixa temporária para teste via https://mail.tm ou https://mail.gw');
-            await box();
+          
             phase('cadastro no jogo');global.didSubmit=true;
             await auth(p,'create');ok('cadastro real enviado');
             await auth(p,'before');ok('e-mail sem verificação bloqueado');
@@ -193,7 +178,7 @@ jobs:
              const t=await enter(chrome);await readHero(t,name,amount);await t.close()
             }
             ok(other?'sincronização entre navegadores distintos confirmada':'sincronização entre perfis Chrome confirmada')
-           }catch(e){console.log('FALHOU',stage,e.safe||e.name);process.exitCode=1}
+           }catch(e){console.log('FALHOU',stage,e.safe||e.cause?.code||e.name);process.exitCode=1}
            finally{await cleanup();await chrome?.close()}
           })()
           JS
