@@ -1,0 +1,156 @@
+name: Validar perfis e personagens V29.41
+on:
+  push:
+    branches: [testes/partida-v297]
+    paths: [.github/workflows/contas341.yml, reinos2941.html]
+permissions:
+  contents: read
+jobs:
+  chromium:
+    strategy:
+      fail-fast: false
+      matrix:
+        pair: [1,2]
+    env:
+      PAIR: ${{ matrix.pair }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 19
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /versao.json
+            /jogar.html
+            /reinos295.html
+            /reinos2922.html
+            /reinos2925.html
+            /reinos2927.html
+            /reinos2928.html
+            /reinos2929.html
+            /reinos2930.html
+            /reinos2931.html
+            /reinos2932.html
+            /reinos2933.html
+            /reinos2934.html
+            /reinos29351.html
+            /reinos2936.html
+            /reinos2937.html
+            /reinos2938.html
+            /reinos2941.html
+            /firebase/firestore.rules
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Preparar navegador
+        run: |
+          npm install --no-save playwright@1.56.1 firebase-tools@14.12.1
+          google-chrome --version
+      - name: Verificar privacidade e progresso no Chrome
+        run: |
+          mkdir evidencias
+          if [ "$PAIR" = 20 ]; then node_modules/.bin/peerjs --port 9082 --path /net --host 127.0.0.1 & fi
+          python3 -m http.server 8080 --bind 127.0.0.1 &
+          cat > teste.cjs <<'JS'
+          const {chromium}=require('playwright');
+          
+          (async()=>{
+           const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows']});
+           let failed=0;
+           const pair=Number(process.env.PAIR);for(let r=pair%6;r<pair%6+1;r++){
+           const original=browser.newPage.bind(browser);browser.newPage=async opts=>{const p=await original(opts);await p.addInitScript(()=>{let raf=requestAnimationFrame.bind(window);window.requestAnimationFrame=f=>{if(f.name==='loop'){window.tickTest339=f;return 1}return raf(f)}});return p};const page=await browser.newPage({viewport:{width:970,height:690}});
+           page.setDefaultTimeout(120000);
+           page.on('pageerror',e=>{console.log('ERRO',e.stack.slice(0,350));failed++});page.on('console',e=>{if(/^(CASO|DIAG)/.test(e.text()))console.log(e.text().slice(0,380));else if(e.type()==='error'||e.type()==='warning'&&/recupera|falha|Error|ReferenceError/i.test(e.text()))console.log('ERRO',e.text().slice(0,260))});
+           page.on('dialog',d=>d.type()==='confirm'?d.accept():d.dismiss());
+           try{
+           await page.goto('http://127.0.0.1:8080/reinos2941.html');await page.waitForSelector('#folk296',{state:'attached',timeout:35000});
+           const site=page.url(),project='demo-ambar-profiles';
+           const cloud=pair===2,source='http://127.0.0.1:9099',fake=' aventureiro'+Date.now()+'@example.test',key='Teste-perfil-guardiao',email=fake.trim();
+           async function prepare(p,refresh=true){
+            p.setDefaultTimeout(100000);
+            if(p!==page){p.on('pageerror',e=>{console.log('ERRO',e.stack.slice(0,260));failed++});p.on('dialog',d=>d.accept())}
+            await p.route('**/firebase-public.json',route=>route.fulfill({json:cloud?{apiKey:'demo-key-123',projectId:project,appId:'1:100:web:test',emulator:true}:{enabled:false}}));
+            if(refresh)await p.goto(site);await p.waitForSelector('#folk296',{state:'attached'});
+           }
+           async function wait(p,fn,arg){await p.waitForFunction(fn,arg,{timeout:25000,polling:140})}
+           async function auth(p,{create=false,online=false,from='none',address=email,bad=false,fail=false}={}){
+            await p.evaluate(()=>vault332.ready);await p.click('#profile332');
+            if(cloud)await p.click(online?'#online341':'#local341');
+            if(create)await p.click('#new332');
+            await p.fill('#email332',address);await p.fill('#pass332',bad?key+'-incorreta':key);
+            if(create)await p.fill('#check332',key);
+            if(from!=='none'){await p.selectOption('#source341',from);if(from==='local')await p.fill('#old341',key)}
+            await p.click('#submit332');
+            await wait(p,()=>!document.querySelector('#login332').open||(!document.querySelector('#submit332').disabled&&!!document.querySelector('#error332').textContent));
+            let status=await p.evaluate(()=>({ok:vault332.signed,message:document.getElementById('error332').textContent,cloud:vault332.online}));
+            if(fail||bad||create&&online){
+             if(status.ok)throw Error('entrada indevida');
+             if(create&&online&&!status.message.includes('Conta criada'))throw Error('cadastro '+status.message);
+             await p.click('#cancel332');return status.message
+            }
+            if(!status.ok||status.cloud!==online)throw Error('acesso '+JSON.stringify(status));
+            return await p.evaluate(()=>vault332.entries())
+           }
+           async function start(p,name,coins){
+            await p.evaluate(n=>{let f=document.querySelector('#birth'),input=f.elements[0];input.value=n;input.dispatchEvent(new Event('input',{bubbles:true}));if(n!=='1635'){document.querySelector('#folk296').value='1';document.querySelector('#class299').value='mage'}f.requestSubmit()},name);
+            await wait(p,()=>running&&!!player);
+            await p.evaluate(async coins=>{player.gold=coins;saveGame();await vault332.finish();if(localStorage.getItem(SAVE_KEY))throw Error('save privado exposto')},coins)
+           }
+           async function reload(p){
+            await p.reload();await p.waitForSelector('#folk296',{state:'attached'});if(await p.evaluate(()=>!!readSave()))throw Error('convidado herdou dados')
+           }
+           async function verify(address){
+            let codes=await (await fetch(source+'/emulator/v1/projects/'+project+'/oobCodes')).json(),letter=codes.oobCodes.find(c=>c.email===address&&c.requestType==='VERIFY_EMAIL');
+            if(!letter)throw Error('sem verificação');
+            const r=await fetch(source+'/identitytoolkit.googleapis.com/v1/accounts:update?key=demo-key-123',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({oobCode:letter.oobCode})});if(!r.ok)throw Error('confirmacao '+r.status)
+           }
+           let p=await browser.newPage({viewport:{width:1030,height:750}});await prepare(p);
+           if(!cloud){
+            await auth(p,{create:true});await start(p,'Aria',4137);await reload(p);
+            await auth(p,{bad:true});console.log('CASO senha local incorreta recusada');
+            let rows=await auth(p);if(rows[0]?.name!=='Aria')throw Error('primeiro personagem '+JSON.stringify(rows));
+            await start(p,'Belar',410);await reload(p);
+            rows=await auth(p);console.log('CASO personagens locais '+JSON.stringify(rows));if(rows.length!==2)throw Error('preservar normal');
+            await start(p,'1635',300);await reload(p);rows=await auth(p);
+            console.log('CASO personagens com Rei '+JSON.stringify(rows));if(rows.length!==3||!rows[2].king)throw Error('rei ausente');
+            console.log('FOTO31:'+(await p.screenshot({type:'jpeg',quality:76})).toString('base64'));
+            await p.locator('#roster341 button').filter({hasText:'Aria'}).click();await wait(p,()=>running&&player);
+            const data=await p.evaluate(()=>[player.name,player.gold]);if(data.join()!=='Aria,4137')throw Error('personagem trocado '+data);console.log('CASO troca e ouro preservados')
+           }else{
+            await auth(p,{create:true});await start(p,'Aurora',815);await reload(p);
+            await auth(p,{online:true,create:true});let reject=await auth(p,{online:true,fail:true});if(!reject.includes('Confirme'))throw Error('verificacao '+reject);
+            console.log('CASO e-mail sem confirmação recusado');await verify(email);
+            let rows=await auth(p,{online:true,from:'local'});if(rows[0]?.name!=='Aurora')throw Error('migracao');console.log('CASO migração de conta local');
+            let q=await browser.newPage();await prepare(q);await auth(q,{online:true,bad:true});
+            let conflict=await auth(q,{online:true,from:'local',fail:true});if(!conflict.includes('já possui progresso'))throw Error('migração duplicada');
+            rows=await auth(q,{online:true});if(rows[0]?.name!=='Aurora')throw Error('segundo navegador');
+            await q.locator('#roster341 button').filter({hasText:'Aurora'}).click();await wait(q,()=>running&&player);
+            await q.evaluate(async()=>{if(player.gold!==815)throw Error('ouro ausente');player.gold=947;saveGame();await vault332.finish()});
+            let blocked=await p.evaluate(async()=>{try{vault332.setItem('stale','1');await vault332.finish();return false}catch{return vault332.error}});if(!blocked)throw Error('conflito sem bloqueio');
+            console.log('CASO dois navegadores e proteção de versão concorrente');await p.close({runBeforeUnload:false});
+            await reload(q);await auth(q,{online:true});await q.locator('#roster341 button').filter({hasText:'Aurora'}).click();await wait(q,()=>running&&player);
+            await q.evaluate(()=>{if(player.gold!==947)throw Error('progresso perdido')});
+            const result=await q.evaluate(async()=>{
+             const base='https://www.gstatic.com/firebasejs/11.10.0/';
+             let A=await import(base+'firebase-auth.js'),F=await import(base+'firebase-firestore.js'),db=F.getFirestore(),uid=A.getAuth().currentUser.uid;
+             let other=F.doc(db,'amberPlayers','other-player');
+             let ok=0;for(let fn of [()=>F.getDocFromServer(other),()=>F.setDoc(other,{schema:1,revision:1,save:F.Bytes.fromUint8Array(new Uint8Array([7])),changedAt:F.serverTimestamp()}),()=>F.getDocs(F.collection(db,'amberPlayers')),()=>F.deleteDoc(F.doc(db,'amberPlayers',uid))])try{await fn()}catch(e){if(e.code==='permission-denied')ok++}
+             return ok
+            });
+            if(result!==4)throw Error('regras '+result);console.log('CASO leitura, escrita, listagem e exclusão não autorizadas bloqueadas');
+            await q.close()
+           }
+           if(!p.isClosed())await p.close()
+           }catch(e){failed++;console.log('FALHOU',r,e.stack.slice(0,470));console.log('FOTO9:'+(await page.screenshot({type:'jpeg',quality:53}).catch(()=>Buffer.alloc(0))).toString('base64'))}
+           finally{await page.close()}
+           }
+           await browser.close();if(failed)process.exitCode=1
+          })().catch(e=>{console.error(e);process.exit(1)})
+          JS
+          echo '{"firestore":{"rules":"firebase/firestore.rules"},"emulators":{"auth":{"port":9099},"firestore":{"port":8091},"ui":{"enabled":false}}}' > firebase.json
+          if [ "$PAIR" = 2 ]; then node_modules/.bin/firebase emulators:exec --only auth,firestore --project demo-ambar-profiles 'node teste.cjs'; else node teste.cjs; fi
