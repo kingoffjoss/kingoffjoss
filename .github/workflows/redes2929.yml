@@ -1,0 +1,94 @@
+name: Validar Masmorras em grupo base V29.29
+on:
+  push:
+    branches: [testes/partida-v297]
+    paths: [.github/workflows/redes2929.yml]
+permissions:
+  contents: read
+jobs:
+  chromium:
+    strategy:
+      fail-fast: false
+      matrix:
+        pair: [430,431]
+    env:
+      PAIR: ${{ matrix.pair }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /reinos295.html
+            /reinos2922.html
+            /reinos2925.html
+            /reinos2927.html
+            /reinos2928.html
+            /reinos2929.html
+
+      - name: Preparar navegador
+        run: |
+          npm install --no-save playwright@1.56.1 @actions/artifact@2.3.2
+          google-chrome --version
+      - name: Verificar Masmorras em grupo no Chrome
+        run: |
+          mkdir evidencias
+          python3 -m http.server 8080 --bind 127.0.0.1 &
+          node <<'JS'
+          const {chromium}=require('playwright');
+          
+          (async()=>{
+           const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
+           let failed=0;
+           const pair=Number(process.env.PAIR);for(let r=pair%6;r<pair%6+1;r++){
+           const page=await browser.newPage({viewport:{width:1080,height:720}});
+           page.setDefaultTimeout(55000);
+           page.on('pageerror',e=>{console.log('ERRO',e.stack.slice(0,350));failed++});page.on('console',e=>{if(e.type()==='error'||e.type()==='warning'&&/recupera|falha|Error|ReferenceError/i.test(e.text()))console.log('ERRO',e.text().slice(0,260))});
+           page.on('dialog',d=>d.type()==='confirm'?d.accept():d.dismiss());
+           try{
+           await page.goto('https://kingoffjoss.github.io/kingoffjoss/reinos2929.html'+(pair>=350&&pair<=354||pair>=370?'?v=2930&portal=21':''));
+           await page.waitForSelector('#folk296');
+           const shot=async i=>console.log('FOTO'+i+':'+(await page.screenshot({type:'jpeg',quality:76})).toString('base64'));
+           const wait=async (n=2)=>{let t=await page.evaluate(()=>kingdoms22.diagnose().draws);await page.waitForFunction(([t,n])=>kingdoms22.diagnose().draws>=t+n||kingdoms22.diagnose().broken,[t,n]);if(await page.evaluate(()=>kingdoms22.diagnose().broken))throw Error('3D')};
+           const start=async (name,cls,race,sex='Masculino')=>{await page.evaluate(([name,cls,race,sex])=>{let f=document.querySelector('#birth');f.elements[0].value=name;document.querySelector('#sex13').value=sex;document.querySelector('#folk296').value=String(race);document.querySelector('#class299').value=cls;f.requestSubmit()},[name,cls,race,sex]);await page.waitForFunction(()=>running&&!isPaused()&&kingdoms22.diagnose().lastZone.startsWith('playhome0'));};
+           if(pair===430||pair===431){
+            const host=pair===430,fs=require('fs'),art=new (require('@actions/artifact').DefaultArtifactClient)(),net=require('net');
+            const sleep=n=>new Promise(r=>setTimeout(r,n));
+            const out=async(name,data)=>{fs.writeFileSync(name,JSON.stringify(data));await art.uploadArtifact(name,[name],'.',{retentionDays:1})};
+            const get=async(name)=>{for(let t=0;t<80;t++){
+             try{let {artifact}=await art.getArtifact(name);await art.downloadArtifact(artifact.id,{path:'received'});return JSON.parse(fs.readFileSync('received/'+name))}catch(e){if(t===3)console.log('esperando',name,e.message.slice(0,90))}await sleep(2400)
+            }throw Error('sem sinal '+name)};
+            let ip=require('child_process').execFileSync('curl',['-4fsS','--max-time','12','--retry','3','https://checkip.amazonaws.com/']).toString().trim();
+            if(net.isIP(ip)!==4)throw Error('rede desconhecida');
+            let prefix=require('crypto').createHash('sha256').update(ip.split('.').slice(0,3).join('.')+'-'+process.env.GITHUB_RUN_ID).digest('hex');
+            await page.evaluate(()=>history.replaceState(null,'',location.pathname));
+            await start(host?'Argo':'Brisa',host?'kaelen':'mage',host?1:4);await wait(1);
+            await page.click('#group294');
+            const online=()=>page.waitForFunction(()=>document.querySelector('#count291')?.textContent.startsWith('2 /'),null,{timeout:56000});
+            const status=()=>page.evaluate(()=>document.querySelector('#status291')?.textContent);
+            try{
+            if(host){
+             await page.click('#make291');await page.waitForFunction(()=>document.querySelector('#code291').textContent.length>0);
+             let code=await page.textContent('#code291');console.log('PARTIDA anfitrião criou sala',code.length);
+             await out('invite',{prefix,code});await get('incoming')
+            }else{
+             const data=await get('invite');if(prefix===data.prefix)throw Error('mesma rede /24');
+             console.log('PARTIDA redes públicas /24 distintas confirmadas');await out('incoming',{ok:true});
+             await page.fill('#room291',data.code);await page.click('#join291')
+            }
+            await online();await page.waitForFunction(()=>['Argo','Brisa'].every(x=>document.querySelector('#partyList')?.textContent.includes(x)));
+            await page.fill('#msg294',host?'Tocha':'Cristal');await page.click('#send294 button');
+            await page.waitForFunction(x=>document.querySelector('#partyLog').textContent.includes(x),host?'Cristal':'Tocha');
+            console.log('PARTIDA dois jogadores e chat entre redes');
+            await page.click('#hit291');await page.waitForFunction(()=>document.querySelector('#life291').textContent.includes('560 / 600'));
+            console.log('PARTIDA encontro no painel');await sleep(4500)
+            }catch(e){console.log('PARTIDA conexão',await status());throw e}
+           }
+           }catch(e){failed++;console.log('FALHOU',r,e.stack.slice(0,470));console.log('FOTO9:'+(await page.screenshot({type:'jpeg',quality:53}).catch(()=>Buffer.alloc(0))).toString('base64'))}
+           finally{await page.close()}
+           }
+           await browser.close();if(failed)process.exitCode=1
+          })().catch(e=>{console.error(e);process.exit(1)})
+          JS
