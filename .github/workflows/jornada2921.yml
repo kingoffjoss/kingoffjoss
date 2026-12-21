@@ -2,7 +2,7 @@ name: Validar Controle e equipamento V29.21
 on:
   push:
     branches: [testes/partida-v297]
-    paths: [reinos2921.html, .github/workflows/jornada2921.yml]
+    paths: [reinos2921.html]
 permissions:
   contents: read
 jobs:
@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pair: [51,52,53]
+        pair: [60,61,62,63,64,65,66,67,41,47]
     env:
       PAIR: ${{ matrix.pair }}
     runs-on: ubuntu-24.04
@@ -68,13 +68,13 @@ jobs:
                if(tab()!==invTab)fail('aba');
                visited.add(invTab);move(narrow?13:15);
                if(!box.contains(focused()))fail('entrar');
-               let seen=new Set(),max=invTab==='weapons'?1:160,n=0;
+               let trace=[];let seen=new Set(),max=invTab==='weapons'?1:90,n=0;
                while(box.contains(focused())&&n++<max){
-                 seen.add(focused());move(13);
+                 if(n<7)trace.push(focused().tagName+' '+focused().textContent.trim().slice(0,12));seen.add(focused());move(13);
                }
                counts.push(invTab+'='+seen.size);
                if(['campaign','bestiary'].includes(invTab)&&seen.size<20)fail('quantidade '+seen.size);
-               if(!['weapons','market','mastery','guild','gems'].includes(invTab)&&seen.size<2)fail('poucos '+seen.size);
+               if(!['weapons','market','mastery','guild','gems'].includes(invTab)&&seen.size<2)fail('poucos '+seen.size+trace.join('/'));
                tap(3);tap(0);if(!box.contains(focused()))fail('A');
                tap(3);move(narrow?15:13)
              }
@@ -84,6 +84,135 @@ jobs:
             },pair));
             await page.evaluate(()=>{setInvTab('campaign');tap(8);tap(0);for(let i=0;i<5;i++)tap(13)});await shot(511);
             await page.evaluate(()=>{tap(3);tap(5);tap(5);tap(5);tap(0);for(let i=0;i<13;i++)tap(13)});await shot(512);
+           }else if(pair>=60&&pair<=67){
+            const n=pair-60,folk=n%7;
+            await start(n===7?'1635':'Aris',['kaelen','paladin','mage','kaelen','ranger','assassin','kaelen','kingoffjoss'][n],folk,n%2?'Masculino':'Feminino');
+            await page.evaluate(()=>{
+             const pad={id:'Controle padrão',buttons:Array.from({length:17},()=>({pressed:false,value:0})),axes:[0,0,0,0]};
+             Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>[pad]});
+             window.joy=(buttons=[],axes=[0,0,0,0])=>{pad.axes=axes;pad.buttons.forEach((b,i)=>{b.pressed=buttons.includes(i);b.value=Number(b.pressed)});pad23.poll(.023)};
+             window.tap=i=>{joy([i]);joy()};window.focused=()=>document.activeElement;
+             joy();joy();
+            });
+           
+            await page.evaluate(n=>{
+             worldClock24=749;player.auto316=false;draw316();
+             if(n===7){player.equippedArmor=ARMOR_CATALOG[2];player.equippedAccessory=ACCESSORY_CATALOG[2]}
+             if(player.destiny.r!==n%7)throw Error('raça '+player.destiny.r);
+             if(n!==7)for(let i=0;i<6;i++){
+              let id=60*(12*(n%7)+[0,6,8,2,4,1,5][n])+6*(n+1)+i;
+              player.owned320.push(id);player.worn320[i]=id
+             }
+             refreshGearStats();tap(8);tap(15);tap(12);tap(12);if(focused().id!=='fit321')throw Error('Ver em 3D '+focused().id);tap(0)
+            },n);
+            await page.waitForFunction(()=>document.querySelector('#inspect22')?.dataset.frame320==='14');
+            await shot(601);
+            console.log('PARTIDA',await page.evaluate(n=>{
+             let cv=document.createElement('canvas');cv.width=600;cv.height=300;
+             const paint=ang=>{kingdoms22.gallery22(cv,14,1.42,ang,0,0,false);return cv.toDataURL()};
+             let kit=player.worn320.slice(),checks=[];
+             for(let i=0;i<6;i++){
+              let angle=i===1?Math.PI:0,base=paint(angle);player.worn320[i]=null;
+              if(paint(angle)===base)throw Error('peça invisível '+i);
+              player.worn320[i]=kit[i];checks.push(slots320[i])
+             }
+             if(n===7){
+              for(let arm of ARMOR_CATALOG){player.equippedArmor=null;let base=paint(0);player.equippedArmor=arm;if(base===paint(0))throw Error(arm.name);checks.push(arm.id)}
+              for(let jewel of ACCESSORY_CATALOG){player.equippedAccessory=null;let base=paint(0);player.equippedAccessory=jewel;if(base===paint(0))throw Error(jewel.name);checks.push(jewel.id)}
+             }
+             tap(15);tap(0);
+             return [player.destiny.r,player.equippedWeapon.kind,checks.join(' ')]
+            },n));
+            await page.waitForTimeout(400);await shot(602);
+            await page.evaluate(()=>{tap(1);if(focused().id!=='fit321')throw Error('retorno '+focused().id);tap(1);sail295(2);player.x=800;player.y=666;enemies=[];worldClock24=805;player.invuln=0;player.attackCd=0;});
+            await wait(3);await page.evaluate(()=>{joy([7],[0,0,1,0])});await wait(5);
+            console.log('PARTIDA',await page.evaluate(()=>{if(!moveState26(player).seq11)throw Error('golpe');return ['combate',moveState26(player).seq11]}));await shot(603);
+            await page.evaluate(()=>{joy();saveGame()})
+           }else if(pair>=41&&pair<=50){
+            let royal=pair!==42;
+            if(pair===43)await page.setViewportSize({width:610,height:780});
+            await start(royal?'1635':'Ari','ranger',4,'Feminino');
+            await page.evaluate(()=>{
+             const pad={id:'Controle padrão',buttons:Array.from({length:17},()=>({pressed:false,value:0})),axes:[0,0,0,0]};
+             Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>[pad]});
+             window.joy=(buttons=[],axes=[0,0,0,0])=>{pad.axes=axes;pad.buttons.forEach((b,i)=>{b.pressed=buttons.includes(i);b.value=Number(b.pressed)});pad23.poll(.023)};
+             window.tap=i=>{joy([i]);joy()};window.focused=()=>document.activeElement;
+             joy();joy();
+            });
+            if(pair<=43){
+             console.log('PARTIDA',await page.evaluate(pair=>{
+              tap(8);if(focused().dataset.tab14!=='weapons')throw Error('início '+focused().id);
+              tap(pair===43?13:15);
+              if(focused().dataset.cat14!=='weapon')throw Error('Armas '+focused().id);
+              if(document.querySelectorAll('#equipped20b button').length!==6)throw Error('seis atalhos');
+              return [focused().textContent,document.querySelector('#equipped20b').innerText]
+             },pair));await shot(410);
+             console.log('PARTIDA',await page.evaluate(pair=>{
+              tap(15);
+              function tab(k){if(focused().dataset.cat14!==k||bagState14.tab!==k||focused().getAttribute('aria-pressed')!=='true')throw Error('categoria '+[k,bagState14.tab,focused().id,focused().outerHTML.slice(0,100)])}
+              tab('cloth');tap(0);tab('cloth');
+              for(let i of ['armor','shield','accessory']){tap(15);tab(i)}
+              for(let i of ['shield','armor','cloth']){tap(14);tab(i)}
+              tap(4);tab('weapon');tap(5);tab('cloth');
+              tap(13);if(focused().id!=='suit320_0')throw Error('elmo '+focused().id);
+              return 'Armas ↔ Trajes ↔ Armaduras ↔ Escudos ↔ Acessórios'
+             },pair));await shot(411);
+             console.log('PARTIDA',await page.evaluate(pair=>{
+              let bits=[];player.gold=5000;
+              for(let i=0;i<6;i++){
+               if(i)tap(15);
+               let tag=()=>focused().id==='suit320_'+i&&tailoring320.slot===i;
+               if(!tag())throw Error('tipo '+[i,focused().id,tailoring320.slot]);
+               let before=player.worn320[i],w=wardrobe320[before];
+               if((pair===42?'F':'SSS+')!==w.rank)throw Error('rank '+w.rank);
+               tap(2);if(focused().id!=='wear320_'+before)throw Error('linha '+[focused().id,before]);
+               tap(0);if(player.worn320[i]!=null||!document.getElementById('shortcut20b_'+i).textContent.includes('Vazio'))throw Error('remover '+i);
+               tap(0);if(player.worn320[i]!==before)throw Error('repor '+[i,before,player.worn320[i],focused().id]);
+               tap(12);if(!tag())throw Error('subir '+[i,focused().id]);
+               bits.push(w.slot+' '+w.rank)
+              }
+              return bits.join(', ')
+             },pair));await shot(412);
+             console.log('PARTIDA',await page.evaluate(()=>{
+              tap(12);if(focused().dataset.cat14!=='cloth')throw Error('voltar à faixa');
+              tap(12);if(focused().id!=='shortcut20b_5')throw Error('atalho '+focused().id);
+              for(let n=0;n<4;n++)tap(14);tap(0);
+              if(focused().id!=='suit320_1')throw Error('capa '+focused().id);
+              tap(13);if(focused().id!=='rank320')throw Error('filtro');tap(15);
+              if(tailoring320.tier!==0)throw Error('rank F');tap(14);
+              if(tailoring320.tier!==-1)throw Error('todos');
+              tap(12);tap(12);tap(14);if(bagState14.tab!=='weapon')throw Error('voltar');
+              tap(3);tap(1);if(isPaused())throw Error('fechar');return 'atalho da capa, filtro e retorno OK'
+             }))
+            }else if(pair<=47){
+             let idx=[13,14,15,16][pair-44];
+             await page.evaluate(i=>{sail295(2);player.invuln=180;player.x=800;player.y=653;enemies=[];player.auto316=false;player.left15=null;equipWeapon('trono320_'+i);draw316();worldClock24=845},idx);
+             await wait(1);
+             console.log('PARTIDA',await page.evaluate(()=>{
+              let diag=()=>kingdoms22.diagnose(),base=diag().camYaw,values=[];
+              let test=(x,y)=>{
+               joy([],[0,0,x,y]);let a=player.aimAngle,err=angleDiff17(a,Math.atan2(y,x)-base);
+               if(err>.015||angleDiff17(diag().camYaw,base)>.015)throw Error('rotação '+[x,y,a,err,diag().camYaw,base]);
+               player.attackCd=0;projectiles=[];doAttack();
+               if(!projectiles.length||angleDiff17(Math.atan2(projectiles[0].vy,projectiles[0].vx),a)>.001)throw Error('disparo '+[x,y]);
+               values.push(a.toFixed(2))
+              };
+              for(let pair of [[0,-1],[1,-1],[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1]])test(...pair);
+              joy();let e=spawn299(817,538);e.hp=e.maxHp=100000;e.spd=0;
+              tap(11);if(duel26().target!==e)throw Error('fixar');
+              test(-1,0);if(duel26().target)throw Error('liberar');
+              joy();player.swingTimer=0;joy([],[0,1,0,0]);if(angleDiff17(player.aimAngle,Math.PI*.5-base)>.04)throw Error('esquerdo');
+              joy([6],[0,0,1,0]);if(Math.abs(diag().camYaw-base)<.02)throw Error('câmera');
+              joy();joy([],[0,0,0,1]);return player.equippedWeapon.kind+' mira '+values.join(' ')
+             }));
+             await wait(5);
+             console.log('PARTIDA',await page.evaluate(()=>{
+              let d=kingdoms22.diagnose(),diff=angleDiff17(d.yaw,d.camYaw+Math.PI);
+              if(diff>.15)throw Error('costas '+[diff,d.yaw,d.camYaw,player.aimAngle]);
+              return ['giro do modelo',diff]
+             }));await shot(441);
+             await page.evaluate(()=>joy([],[0,0,1,0]));await wait(4);await shot(442)
+            }
            }
            }catch(e){failed++;console.log('FALHOU',r,e.stack.slice(0,470));console.log('FOTO9:'+(await page.screenshot({type:'jpeg',quality:53}).catch(()=>Buffer.alloc(0))).toString('base64'))}
            finally{await page.close()}
