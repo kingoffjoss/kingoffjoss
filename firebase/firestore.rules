@@ -1,0 +1,22 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /amberPlayers/{uid} {
+      function isOwner() {
+        return request.auth != null && request.auth.uid == uid
+          && request.auth.token.email_verified == true;
+      }
+      function valid(next) {
+        let data = request.resource.data;
+        return data.keys().hasOnly(['save', 'revision', 'changedAt', 'schema'])
+          && data.schema == 1 && data.revision is int && data.revision == next
+          && data.changedAt == request.time
+          && data.save is bytes && data.save.size() > 0 && data.save.size() <= 900000;
+      }
+      allow get: if isOwner();
+      allow create: if isOwner() && valid(1);
+      allow update: if isOwner() && valid(resource.data.revision + 1);
+      allow list, delete: if false;
+    }
+  }
+}
