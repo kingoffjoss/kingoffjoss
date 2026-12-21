@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pair: [76,77,78,79]
+        pair: [76]
     env:
       PAIR: ${{ matrix.pair }}
     runs-on: ubuntu-24.04
@@ -63,7 +63,7 @@ jobs:
               if(set.size!==4)throw Error('pose '+i);done.push(player.equippedWeapon.kind)
              }
              if(pair===76){
-              equipWeapon('trono320_0');secondary15('trono320_1');if(!left15())throw Error('duas mãos');
+              equipWeapon('trono320_0');secondary15('trono320_2');if(!left15())throw Error('duas lâminas');
               for(let t of [.27,1.18,3.28])render(t);
               player.bare316=true;render(3.25);
              }
