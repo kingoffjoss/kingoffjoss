@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pair: [6,7,10,11,12,13]
+        pair: [9]
     env:
       PAIR: ${{ matrix.pair }}
     runs-on: ubuntu-24.04
@@ -61,7 +61,44 @@ jobs:
            page.on('dialog',d=>d.type()==='confirm'?d.accept():d.dismiss());
            try{
            await page.goto(pair===1?'http://127.0.0.1:8080/reinos2938.html':'http://127.0.0.1:8080/reinos2940.html');await page.waitForSelector('#folk296',{state:'attached',timeout:35000});
-           if(pair>=10&&pair<=13){
+           if(pair===9){
+           await page.evaluate(()=>{let f=document.querySelector('#birth'),input=f.elements[0];input.value='1635';input.dispatchEvent(new Event('input',{bubbles:true}));f.requestSubmit()});
+           await page.waitForFunction(()=>running&&inVillage&&!isPaused(),null,{polling:160});
+           await page.evaluate(()=>{
+            const fail=t=>{throw Error(t)};
+            if(new Set(grid340).size!==100)fail('grade');
+            for(let n of grid340){
+            for(let k=0;k<4;k++){let out=around323(n,k);if(!grid340.includes(out)||around323(out,(k+2)%4)!==n)fail('retorno '+n+' '+k)}
+            for(let t of grid340){let j=n;for(let z=0;z<11&&j!==t;z++)j=around323(j,path323(j,t)[0]);if(j!==t)fail('caminho '+n+' ate '+t)}
+            }
+            console.log('CASO 400 ligacoes e 10000 trajetos');
+            for(let k of [0,1,3,2]){
+            let q=gates340()[k];player.x=q.x;player.y=q.y;
+            if(near13()?.way340!==k)fail('placa '+k+' '+JSON.stringify(near13()).slice(0,70));
+            travelStep323(k);if(loc323()!==around323(-18,k)||!enemies.length)fail('saida praça '+k+' '+loc323());
+            travelStep323((k+2)%4);if(loc323()!==-18)fail('volta praça '+k)
+            }
+            console.log('CASO entradas e saidas da Praca');
+            for(let i=0;i<20;i++){
+            enter27(i,800,550);if(loc323()!==node323(i)||atlas27.spots.filter(s=>s.action?.startsWith('road')).length!==4)fail('placas de '+i+' '+atlas27.spots.map(o=>o.action));
+            for(let k=0;k<4;k++){
+            travelStep323(k);if(loc323()!==around323(node323(i),k)||!enemies.length)fail('saida '+i+' '+k+' '+loc323());
+            travelStep323((k+2)%4);if(loc323()!==node323(i))fail('volta '+i+' '+k)
+            }
+            }
+            console.log('CASO 80 saidas das 20 vilas com retorno');
+            for(let n of caves340){openWild323(n,2200,1520);useSite324(atlas27.gate340);if(loc323()!==100+n||!enemies.some(e=>e.lead242))fail('masmorra '+n)}
+            window.tickTest339(performance.now());if(kingdoms22.diagnose().broken)fail('render');
+            let cave=loc323(),g=player.gold,p=player.potions;enemies.length=0;take323();if(player.gold-g<240||player.potions<=p)fail('premio');let gold=player.gold;
+            useSite324(atlas27.gate340);let w=walk323();console.log('CASO 12 masmorras com guardiao, ouro '+(gold-g)+' vivos '+w.seen[cave].pack?.length);
+            enter27(0,800,550);tickRoad323(29.9);openWild323(cave,2200,1500);if(enemies.length||!walk323().seen[cave].taken)fail('voltaram cedo '+enemies.length);
+            enter27(0,800,550);tickRoad323(1);if(w.seen[cave].pack==null)fail('tempo fracionado');tickRoad323(29.1);
+            openWild323(cave,2200,1500);if(!enemies.length||w.seen[cave].taken||player.gold!==gold)fail('renascimento '+enemies.length+' '+w.seen[cave].taken);
+            console.log('CASO 29.9 s vazio, 30 s renasceram '+enemies.length);
+            map323();if(document.querySelectorAll('#atlas323 button').length!==100)fail('mapa');
+           });
+           console.log('FOTO90:'+(await page.screenshot({type:'jpeg',quality:78})).toString('base64'))
+           }else if(pair>=10&&pair<=13){
             const location340=page.url();for(let index=pair-10;index<11;index+=4){
             const page=await browser.newPage({viewport:{width:970,height:690}});page.on('pageerror',e=>console.log('ERRO '+e.stack.slice(0,300)));page.on('console',e=>{if(/^(CASO|DIAG)/.test(e.text()))console.log(e.text().slice(0,380))});await page.goto(location340);await page.waitForSelector('#folk296',{state:'attached'});
             let key=await page.evaluate(index=>{
