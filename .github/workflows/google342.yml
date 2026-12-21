@@ -1,0 +1,147 @@
+name: Validar Google e histórico V29.42
+on:
+  push:
+    branches: [testes/partida-v297]
+    paths: [.github/workflows/google342.yml, reinos2942.html]
+permissions:
+  contents: read
+jobs:
+  chromium:
+    strategy:
+      fail-fast: false
+      matrix:
+        pair: [2,3]
+    env:
+      PAIR: ${{ matrix.pair }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 19
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /versao.json
+            /jogar.html
+            /reinos295.html
+            /reinos2922.html
+            /reinos2925.html
+            /reinos2927.html
+            /reinos2928.html
+            /reinos2929.html
+            /reinos2930.html
+            /reinos2931.html
+            /reinos2932.html
+            /reinos2933.html
+            /reinos2934.html
+            /reinos29351.html
+            /reinos2936.html
+            /reinos2937.html
+            /reinos2938.html
+            /reinos2942.html
+            /firebase/firestore.rules
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Preparar navegador
+        run: |
+          npm install --no-save playwright@1.56.1 firebase-tools@14.12.1
+          google-chrome --version
+      - name: Verificar privacidade e progresso no Chrome
+        run: |
+          mkdir evidencias
+          if [ "$PAIR" = 20 ]; then node_modules/.bin/peerjs --port 9082 --path /net --host 127.0.0.1 & fi
+          python3 -m http.server 8080 --bind 127.0.0.1 &
+          echo '{"apiKey":"demo-key-123","projectId":"demo-ambar-profiles","appId":"1:100:web:test","emulator":true}' > firebase-public.json
+          cat > teste.cjs <<'JS'
+          const {chromium}=require('playwright');
+          
+          (async()=>{
+           const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows']});
+           let failed=0;
+           const pair=Number(process.env.PAIR);for(let r=pair%6;r<pair%6+1;r++){
+           const original=browser.newPage.bind(browser);browser.newPage=async opts=>{const p=await original(opts);await p.addInitScript(()=>{let raf=requestAnimationFrame.bind(window);window.requestAnimationFrame=f=>{if(f.name==='loop'){window.tickTest339=f;return 1}return raf(f)}});return p};const page=await browser.newPage({viewport:{width:970,height:690}});
+           page.setDefaultTimeout(120000);
+           page.on('pageerror',e=>{console.log('ERRO',e.stack.slice(0,350));failed++});page.on('console',e=>{if(/^(CASO|DIAG)/.test(e.text()))console.log(e.text().slice(0,380));else if(e.type()==='error'||e.type()==='warning'&&/recupera|falha|Error|ReferenceError/i.test(e.text()))console.log('ERRO',e.text().slice(0,260))});
+           page.on('dialog',d=>d.type()==='confirm'?d.accept():d.dismiss());
+           try{
+           const p=page;
+           p.setDefaultTimeout(30000);
+           async function click(id){await p.evaluate(id=>document.getElementById(id).click(),id)}
+           const email='teste342@example.test',pass='Somente-Emulador-342';
+           async function wait(fn,arg){await p.waitForFunction(fn,arg,{polling:180,timeout:35000})}
+           async function open(){
+            await p.goto('http://127.0.0.1:8080/reinos2942.html');
+            await p.waitForSelector('#profile332',{state:'attached'});await p.evaluate(()=>vault332.ready)
+           }
+           async function google(){
+            await click('profile332');await wait(()=>!document.querySelector('#google342').disabled);
+            const pop=p.waitForEvent('popup',{timeout:16000});
+            await p.click('#google342');
+            const win=await pop;win.setDefaultTimeout(13000);
+            await win.waitForLoadState('domcontentloaded');await win.waitForTimeout(550);
+            console.log('DIAG Popup',await win.locator('body').innerText().then(t=>t.slice(0,260)));
+            const known=win.getByText(email,{exact:false});
+            if(await known.count())await known.first().click();
+            else{
+             const add=win.getByText(/add new account|add account|create a new account/i);
+             if(await add.count())await add.first().click();
+             console.log('DIAG form',await win.evaluate(()=>[...document.querySelectorAll('input,button')].map(x=>x.name+'-'+x.type+'-'+x.id+'-'+x.textContent).join(',').slice(0,430)));
+             await win.locator('input[name=email],input[type=email],input#email').first().fill(email);
+             const name=win.locator('input[name=displayName],input[name=name]');
+             if(await name.count())await name.first().fill('Ana');
+             await win.locator('input[name=email],input[type=email],input#email').first().press('Enter')
+            }
+            await wait(()=>vault332.signed||(!document.querySelector('#google342').disabled&&!!document.querySelector('#error332').textContent));
+            if(!await p.evaluate(()=>vault332.online))throw Error(await p.locator('#error332').textContent());
+            console.log('CASO popup Google no emulador',await p.evaluate(()=>vault332.kingInfo()))
+           }
+           async function hero(name,coins){
+            await p.evaluate(n=>{let f=document.querySelector('#birth'),input=f.elements[0];input.value=n;input.dispatchEvent(new Event('input',{bubbles:true}));if(n!=='1635'){document.querySelector('#folk296').value='1';document.querySelector('#class299').value='mage'}f.requestSubmit()},name);
+            await wait(()=>running&&!!player);
+            await p.evaluate(async coins=>{player.gold=coins;saveGame();await vault332.finish()},coins)
+           }
+           async function confirmKing(source,amt){
+            await wait(()=>document.querySelector('#kingLink342')?.hidden===false);
+            if(!await p.evaluate(()=>document.querySelector('#royal342').open))await click('kingLink342');
+            if(source==='local')await p.fill('#royal342 input',pass);
+            await click('from342'+source);await wait(()=>!document.querySelector('#preview342').hidden||!!document.querySelector('#result342').textContent);
+            const stats=await p.locator('#stats342').textContent();
+            if(!stats.includes(amt))throw Error(stats+' '+await p.locator('#result342').textContent());
+            await click('bind342');await wait(()=>!document.querySelector('#bind342').disabled);
+            const info=await p.evaluate(()=>vault332.kingInfo());if(!info.active.includes(amt))throw Error('vínculo '+await p.locator('#result342').textContent());
+            console.log('CASO vinculado '+source,info);await click('close342')
+           }
+           await open();
+           if(pair===2){
+            await hero('1635',715);await open();await google();
+            await confirmKing('guest','715');
+            if(!await p.evaluate(()=>JSON.parse(localStorage.getItem('kingoffjoss_hero_v2938')).player.gold===715))throw Error('perdeu local');
+            await hero('Liria',412);
+            await open();await google();
+            await p.evaluate(()=>document.querySelector('#royal342').close());
+            if(!await p.evaluate(()=>vault332.entries().length===2))throw Error('faltou personagem');
+            await p.evaluate(()=>[...document.querySelectorAll('#roster341 button')].find(b=>b.querySelector('b')?.textContent==='Kingoffjoss').click());
+            await wait(()=>running&&player);if(!await p.evaluate(()=>player.gold===715))throw Error('progresso incorreto');
+            console.log('CASO cópia original e progressos após reabrir')
+           }else{
+            await click('profile332');await click('local341');await click('new332');
+            await p.evaluate(({email,pass})=>{document.querySelector('#email332').value=email;document.querySelector('#pass332').value=document.querySelector('#check332').value=pass;document.querySelector('#identity332').requestSubmit()},{email,pass});
+            await wait(()=>vault332.signed);await hero('1635',820);
+            await open();await google();await wait(()=>document.querySelector('#royal342').open);await click('close342');
+            await hero('1635',949);await open();await google();
+            await confirmKing('local','820');await confirmKing(0,'949');
+            console.log('CASO troca e recuperação sem apagar histórico')
+           }
+           }catch(e){failed++;console.log('FALHOU',r,e.stack.slice(0,470));console.log('FOTO9:'+(await page.screenshot({type:'jpeg',quality:53}).catch(()=>Buffer.alloc(0))).toString('base64'))}
+           finally{await page.close()}
+           }
+           await browser.close();if(failed)process.exitCode=1
+          })().catch(e=>{console.error(e);process.exit(1)})
+          JS
+          echo '{"firestore":{"rules":"firebase/firestore.rules"},"emulators":{"auth":{"port":9099},"firestore":{"port":8091},"ui":{"enabled":false}}}' > firebase.json
+          if [ "$PAIR" -ge 2 ]; then node_modules/.bin/firebase emulators:exec --only auth,firestore --project demo-ambar-profiles 'node teste.cjs'; else node teste.cjs; fi
