@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pair: [28,25,27,26,23,15,16]
+        pair: [29,30,31,32,33,27,28,15,23]
     env:
       PAIR: ${{ matrix.pair }}
     runs-on: ubuntu-24.04
@@ -450,7 +450,7 @@ jobs:
            
            console.log('PARTIDA',await page.evaluate(pair=>{
             let p=player;
-            p.invuln=80;equipWeapon('w21');secondary15('w22');
+            if(pair===27){p.level=2;advance320(p);p.weapons.push(normalizeWeapon(WEAPON_CATALOG[1]))}p.invuln=80;equipWeapon('w21');secondary15('w22');
             if(!left15()||left15().id!=='w22')throw Error('par '+left15()?.id);
             if(pair===27){sail295(2);enemies=[];let e=spawn299(p.x,p.y-67,0);e.hp=e.maxHp=1e6;duel26().target=e}
             stick318([6]);return [p.equippedWeapon.name,left15().name]
@@ -460,6 +460,42 @@ jobs:
             stick318();let p=player,q=pc17();if(!inVillage&&!q.combo317?.step)throw Error('combo de manoplas');if(kingdoms22.diagnose().broken)throw Error("render");
             return [p.equippedWeapon.kind,q.combo317?.step,p.hp]
            }));await page.evaluate(()=>{equipWeapon('w2');secondary15('w22')});await wait();await shot(262)
+           }else if(pair===29||pair===30||pair===31||pair===32||pair===33){
+           let king=[29,30,32].includes(pair);
+           await start(king?'1635':'Lira','kaelen',0,'Feminino');
+           await shot(290);
+           console.log('PARTIDA',await page.evaluate(king=>{
+            let p=player,w=p.weapons,v=w.filter(o=>o.throne320),g=w.filter(o=>o.granted320),s=suit320(p);
+            if(wardrobe320.length!==5040||new Set(wardrobe320.map(o=>o.name)).size!==5040||s.filter(Boolean).length!==6)throw Error('trajes');
+            if(king&&(v.length!==24||g.length!==500||g.some(x=>!canEquip(x))||new Set(v.map(o=>o.kind)).size!==16||v.some(o=>o.rank!=='SSS+'||o.refine!==15||!canEquip(o))||p.owned320.length<504))throw Error('armas '+[v.length,g.length,p.owned320.length]);
+            if(!king&&(w.length!==1||w[0].rank!=='F'||p.owned320.length!==6||p.equippedArmor))throw Error('iniciante');
+            return [v.length,g.length,p.owned320.length,p.maxHp,p.maxMp]
+           },king));
+           if(pair===29){
+            await page.evaluate(()=>{setInvTab('weapons');toggleInventory();document.getElementById('throne320').click()});await shot(291);
+            console.log('PARTIDA',await page.evaluate(()=>{
+            let by=id=>document.getElementById(id),n=()=>document.querySelectorAll('#stash14 main article').length;
+            if(n()!==24||document.querySelector('#stash14').textContent.includes('undefined'))throw Error('lista '+n());
+            by('sss320').click();by('next320').click();if(!bagState14.page320)throw Error('páginas');by('throne320').click();
+            let btn=(i,op)=>document.querySelector('[data-row319="trono320_'+i+'"] [data-'+op+']');
+            btn(18,'equip14').click();btn(19,'left15').click();
+            if(left15()?.id!=='trono320_19')throw Error('esquerda');
+            toggleInventory();saveGame();return [player.equippedWeapon.name,left15().name]
+            }));await wait();await shot(292);await page.reload();await page.waitForSelector('#folk296');await start('1635','kaelen',0);
+            console.log('PARTIDA',await page.evaluate(()=>{if(!left15()||left15().id!=='trono320_19'||player.weapons.filter(w=>w.granted320).length!==500)throw Error('salvo');return 'armas salvas'}))
+           }else if(pair===31){
+            await page.evaluate(()=>{setInvTab('weapons');toggleInventory();document.querySelector('[data-cat14="cloth"]').click()});await shot(311);
+            console.log('PARTIDA',await page.evaluate(()=>{
+            const click=id=>document.getElementById(id).click(),p=player,h=p.maxHp,g=p.gold;
+            click('wear320_0');if(p.maxHp!==h-4)throw Error('retirar '+p.maxHp);
+            click('wear320_60');if(p.gold!==g-wardrobe320[60].cost||p.worn320[0]!==60)throw Error('comprar');
+            click('suit320_2');click('more320');click('back320');toggleInventory();return [p.maxHp,p.owned320.length,p.gold]
+            }));await wait();await shot(312);await page.reload();await page.waitForSelector('#folk296');await page.click('#continue1811');await page.waitForFunction(()=>running&&player);
+            console.log('PARTIDA',await page.evaluate(()=>{if(player.worn320[0]!==60||player.weapons.length!==1)throw Error('restaurar');return 'iniciante salvo'}))
+           }else if(pair===30||pair===32){
+            for(let i=pair===30?0:10;i<(pair===30?10:20);i++){
+            console.log('PARTIDA',await page.evaluate(i=>{player.left15=null;equipWeapon('trono320_'+i);player.auto316=false;draw316();return [player.equippedWeapon.name,number316(player.equippedWeapon)]},i));await wait(1);if([1,2,7,13,14,16,18].includes(i))await shot(400+i)}
+           }else{await page.evaluate(()=>{setInvTab('spells');toggleInventory()});await shot(331)}
            }
            }catch(e){failed++;console.log('FALHOU',r,e.stack.slice(0,470));console.log('FOTO9:'+(await page.screenshot({type:'jpeg',quality:53}).catch(()=>Buffer.alloc(0))).toString('base64'))}
            finally{await page.close()}
