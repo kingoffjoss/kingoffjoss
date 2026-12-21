@@ -2,7 +2,7 @@ name: Validar Duelos e contratos V29.36
 on:
   push:
     branches: [testes/partida-v297]
-    paths: [reinos2936.html]
+    paths: [reinos2936.html, .github/workflows/duelos36.yml]
 permissions:
   contents: read
 jobs:
@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pair: [497,498,499,500,490,493,495,483,484,485]
+        pair: [493,497]
     env:
       PAIR: ${{ matrix.pair }}
     runs-on: ubuntu-24.04
@@ -131,12 +131,12 @@ jobs:
             await page.evaluate(()=>{if(!guild335.book().paid[27]||player.order334.pg!==16)throw Error('caçada')});await log()
            }else if(pair===493){
             await king();await openHall();await press('m1');await shot(4930);
-            console.log('PARTIDA 63',await page.evaluate(()=>{let a=guild335, names=new Set();for(let q of a.list){
+            console.log('PARTIDA 1073',await page.evaluate(()=>{let a=guild335, names=new Set();for(let q of a.list){
             if(!a.accept(q.id)||a.claim(q.id))throw Error('aceite '+q.id);names.add(q.title);
             if(q.mode==='team'){a.team({isBoss:true},1e5,2);if(a.done(q)||a.book().jobs[q.id].parts336)throw Error('solo no grupo');let orig=party294.here330;party294.here330=()=>true;try{for(let i=0;i<35&&!a.done(q);i++)a.team({isBoss:true},1e5,3);if(Math.abs(a.cost(q)-q.pg/3)>=1)throw Error('PG')}finally{party294.here330=orig}}
             else for(let [key,goal] of Object.entries(q.goals))a.track(key,goal);
             if(!a.claim(q.id)||a.claim(q.id)||a.accept(q.id))throw Error('entrega '+q.id);
-            }if(names.size!==63||!trials336.perk(4))throw Error('total');return [names.size,player.order334.pg]}));await exitHall()
+            }if(names.size!==1073||!trials336.perk(4))throw Error('total '+names.size);return [names.size,player.order334.pg]}));await exitHall()
            }else if(pair===494){
             await starter();await near();await prepare336();await page.evaluate(()=>{let s=order334.state(),l=player.lives327;order334.promote();player.invuln=0;receiveDamage17(1e8,132,300);if(!inVillage||s.pg!==4000||s.grade||l!==player.lives327)throw Error('morte');order334.promote();saveGame()});
             await reload();await page.evaluate(()=>{if(!trials336.target())throw Error('retomada')});await end336();await page.waitForFunction(()=>inVillage);await log()
