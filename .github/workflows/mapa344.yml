@@ -1,0 +1,60 @@
+name: Validar aventuras e navegação mapa344
+on:
+  push:
+    branches: [testes/partida-v297]
+    paths: [.github/workflows/mapa344.yml]
+permissions:
+  contents: read
+jobs:
+  chromium:
+    strategy:
+      fail-fast: false
+      matrix:
+        pair: [1]
+    env:
+      PAIR: ${{ matrix.pair }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 19
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Preparar navegador
+        run: |
+          npm install --no-save playwright@1.56.1
+          google-chrome --version
+      - name: Verificar navegação da torre no Chrome
+        run: |
+          mkdir evidencias
+          cat > teste.cjs <<'JS'
+          const {chromium}=require('playwright');
+          
+          (async()=>{
+           const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows']});
+           let failed=0;
+           const pair=Number(process.env.PAIR);for(let r=pair%6;r<pair%6+1;r++){
+           const original=browser.newPage.bind(browser);browser.newPage=async opts=>{const p=await original(opts);await p.addInitScript(()=>{let raf=requestAnimationFrame.bind(window);window.requestAnimationFrame=f=>{if(f.name==='loop'){window.tickTest339=f;return 1}return raf(f)}});return p};const page=await browser.newPage({viewport:{width:1280,height:800}});
+           page.setDefaultTimeout(120000);
+           page.on('pageerror',e=>{console.log('ERRO',e.stack.slice(0,350));failed++});page.on('console',e=>{if(/^(CASO|DIAG)/.test(e.text()))console.log(e.text().slice(0,380));else if(e.type()==='error'||e.type()==='warning'&&/recupera|falha|Error|ReferenceError/i.test(e.text()))console.log('ERRO',e.text().slice(0,260))});
+           page.on('dialog',d=>d.type()==='confirm'?d.accept():d.dismiss());
+           try{
+           await page.goto('https://kingoffjoss.github.io/kingoffjoss/jogar.html');await page.waitForSelector('#folk296',{state:'attached',timeout:55000});
+           await page.evaluate(name=>{let f=document.querySelector('#birth'),input=f.elements[0];input.value=name;input.dispatchEvent(new Event('input',{bubbles:true}));if(name!=='1635'){document.querySelector('#folk296').value='1';document.querySelector('#class299').value='mage'}f.requestSubmit()},'Lira');
+           await page.waitForFunction(()=>running&&!!player,null,{polling:150,timeout:35000});
+           const src=await page.evaluate(()=>{
+           let a=Array.from(document.scripts,s=>s.textContent).sort((a,b)=>b.length-a.length)[0].split('\n');
+           let res=a.map((t,i)=>[i,t]).filter(([i,t])=>(i>=15960&&i<=16410)||/function (setup24|spawnDungeonRoom|advanceDungeon|startDungeon|altar13|shrines13|lootEnemy24|drawInterior20|interactInterior20|enterRoom|toggleInventory|renderInventory|showInventory|setInventory|visit13|teleport13|openInventory|field316|special316|startGroup|openVault328|guildMenu|boss|towerFocus343)|dungeonMode\.room|function \w*(Menu|Panel|Modal|Shop|Dialog|Journal|Catalog|Config)\w*\(|\.showModal\(|addEventListener\(['"]keydown|\.onkeydown=|const DUNGEONS|\.classList.toggle\('hidden'/.test(t)).map(([i,t])=>i+' '+t.slice(0,i>=15960&&i<=16410?2800:950));
+           return [res,[...document.querySelectorAll('dialog, [id*="modal"],[id*="overlay"],[id*="menu"]')].map(e=>e.id),[...document.querySelectorAll("button")].filter(b=>b.offsetWidth>0).map(b=>[b.id,b.textContent.slice(0,32),b.getAttribute("onclick")]),DUNGEONS,Object.keys(window).filter(x=>typeof window[x]==='function'&&/menu|render|quest|inventory|diary|pad|guide|config|modal|npc|ability|map|choose|settings|tower|altar|book|market|shop|travel|craft|pet|dungeon|vault|guild|action|pause|help|chat/i.test(x))]});
+           for(let l of src[0])console.log('SRC '+l);
+           for(let body of src.slice(1))console.log('DATA '+JSON.stringify(body));
+           await page.evaluate(()=>{tickTest339(performance.now())});await page.waitForTimeout(650);
+           console.log('FOTO1:'+(await page.screenshot({type:'jpeg',quality:83})).toString('base64'));
+           await page.keyboard.press('i');await page.waitForTimeout(350);console.log('FOTO2:'+(await page.screenshot({type:'jpeg',quality:75})).toString('base64'));
+           console.log('DATA '+JSON.stringify(await page.evaluate(()=>[...document.querySelectorAll('button')].filter(b=>b.offsetWidth>0&&b.closest('[id*="inv"]')).slice(0,90).map(b=>[b.id,b.textContent.slice(0,25),b.className]))));
+           }catch(e){failed++;console.log('FALHOU',r,e.stack.slice(0,470));console.log('FOTO9:'+(await page.screenshot({type:'jpeg',quality:53}).catch(()=>Buffer.alloc(0))).toString('base64'))}
+           finally{await page.close()}
+           }
+           await browser.close();if(failed)process.exitCode=1
+          })().catch(e=>{console.error(e);process.exit(1)})
+          JS
+          node teste.cjs
