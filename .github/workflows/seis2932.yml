@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pair: [440]
+        pair: [430,431,432,433,434,435,440]
     env:
       PAIR: ${{ matrix.pair }}
     runs-on: ubuntu-24.04
@@ -79,7 +79,7 @@ jobs:
             console.log('PARTIDA seis na primeira sala',await p.innerText('#squad332'));
             if(lead)await p.evaluate(()=>{player.lives327=2});
             if(pair===435){
-             await p.waitForTimeout(4200);
+             await p.waitForTimeout(6500);
              await p.evaluate(()=>{player.invuln=0;player.lives327=1;player.x+=172;receiveDamage17(9999999,145,200);if(!death328?.rescue331)throw Error('sem resgate')});
              await w(()=>!death328&&player.hp>0,null,38000);
              console.log('PARTIDA voltou',await p.evaluate(()=>{player.invuln=999;return [player.hp,player.maxHp,player.lives327,party294.here330()]}))
@@ -87,7 +87,7 @@ jobs:
              await w(()=>document.querySelector('.pin332:not([hidden])')?.textContent.includes('Faye')&&document.querySelector('#squad332 [data-state=down]')?.textContent.includes('Faye'));
              console.log('PARTIDA local de queda',await p.innerText('.pin332:not([hidden])'));
              if(lead){
-              await p.waitForTimeout(2750);await shot(4301);
+              await p.waitForTimeout(1800);await shot(4301);
               await p.evaluate(()=>document.querySelector('#rescueBar331 button').click());
               await w(()=>player.lives327===1)
              }
@@ -97,14 +97,15 @@ jobs:
             if(lead){
              await w(()=>{let other=false;party294.draw(o=>other=o.x>0);return other});
              for(let room=1;room<=[3,4,4,5,6][id];room++){
+              await w(()=>{let n=0;party294.draw(()=>n++);return n===5},null,40000);await p.waitForTimeout(1000);
               for(let step=0;step<3;step++){
                await w(([r,i])=>dungeonMode?.room===r&&trail24.step===i,[room,step]);
                await p.evaluate(()=>{let z=trail24,g=z.groups[z.step];player.x=g.at.x;player.y=g.at.y;if(!enemies.some(e=>e.hp>0))advance24()});
-               await w(()=>enemies.some(e=>e.hp>0));
+               await w(()=>enemies.some(e=>e.hp>0));await p.waitForTimeout(450);
                if(room===[3,4,4,5,6][id]&&step===2)break;
                await p.evaluate(()=>{for(let e of [...enemies])damageEnemy(e,9999999)});
                if(step===0){
-                await w(()=>!!trail24.seal);
+                await w(()=>!!trail24.seal);await p.waitForTimeout(400);
                 await p.evaluate(()=>{let z=trail24,q=z.seal;player.x=q.x;player.y=q.y;for(let i=0;i<100&&z.seal;i++){pulse316(z,.04);for(let e of enemies)if(e.hp>0)damageEnemy(e,999999)}});
                }
               }
@@ -117,7 +118,7 @@ jobs:
             await w(()=>enemies.some(e=>e.hp>0&&e.isBoss),null,245000);
             let boss=await p.evaluate(()=>{let e=enemies.find(o=>o.isBoss);return [e.name,e.hp,e.maxHp,e.partyId]});console.log('PARTIDA chefe',lead,boss);
            
-            await w(()=>{let n=0;party294.draw(()=>n++);return n===5&&document.querySelector('#meter330')?.innerText.includes('6 JOGADORES')});
+            await w(()=>{let n=0;party294.draw(()=>n++);return n===5&&document.querySelector('#meter330')?.textContent.includes('6 JOGADORES')});
             await p.waitForTimeout(1300);
             console.log('PARTIDA golpe',await p.evaluate(idx=>{
              let e=enemies.find(o=>o.isBoss);
