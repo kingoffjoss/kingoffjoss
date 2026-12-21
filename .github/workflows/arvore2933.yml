@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pair: [460,461,462,463,464,465]
+        pair: [460,461,462,463,464,465,466,467]
     env:
       PAIR: ${{ matrix.pair }}
     runs-on: ubuntu-24.04
@@ -114,7 +114,7 @@ jobs:
             if(!v.ready(v.catalog.m10,0)||!v.ready(v.catalog.m0,9))throw Error('fusão '+JSON.stringify(s.x));
             return [s.x,p.mp,e.hp]
             }));
-            await page.keyboard.press('F9');await check();await touch('g5');await page.selectOption('#pick333','m0');await touch('n9');await touch('equip');await shot(4630);await touch('close');
+            await page.keyboard.press('F9');await check();await touch('g5');await page.selectOption('#pick333','m0');await touch('n9');await touch('invest');await touch('equip');await shot(4630);await touch('close');
             console.log('PARTIDA save',await page.evaluate(()=>{saveGame();let d=JSON.parse(readSave()).player.evo333;if(!d.eq.includes('m0:9'))throw Error('save');return d.eq}));await report()
            }else if(pair===464){
             await start('Ayla','ranger',6);await wait(1);
@@ -123,6 +123,37 @@ jobs:
            }else if(pair===465){
             let url=page.url();await page.goto(url.replace('reinos2933.html','reinos2932.html'));await page.waitForSelector('#folk296');await start('Cora','ranger',2,'Feminino');await page.evaluate(()=>{player.lives327=4;player.gold=368;saveGame()});await page.goto(url);await page.waitForSelector('#continue1811');await page.click('#continue1811');await page.waitForFunction(()=>running);await wait(1);
             console.log('PARTIDA migração',await page.evaluate(()=>{if(player.lives327!==4||player.gold!==368||player.name!=='Cora')throw Error('perda');return [player.name,player.lives327,player.gold,evolve333.data().eq]}));await report()
+           }else if(pair===466){
+            await start('Vidra','mage',1);await wait(1);
+            await page.keyboard.press('F9');await check();await touch('g7');
+            await page.evaluate(()=>{if(!document.querySelector('#evo333 [data-do=task]').disabled)throw Error('nível')});
+            await touch('close');await page.evaluate(()=>{player.level=5});await page.keyboard.press('F9');await check();await touch('g7');await touch('task');await shot(4660);await touch('close');
+            console.log('PARTIDA prova',await page.evaluate(()=>{
+            let a=evolve333,s=a.data();if(s.quest!=='s9'||a.ready(a.catalog.s9,9))throw Error('acesso inicial');
+            startArenaMatch();player.invuln=999;
+            let e=enemies[0];e.hp=e.maxHp=900000;
+            for(let j=0;j<150;j++){a.tick(.25);damageEnemy(e,5,false,'Fogo')}
+            for(let j=0;j<50;j++)a.won({isBoss:j<3});
+            a.complete333();a.complete333();if(s.done.s9)throw Error('entrega precoce');return s.quests.s9
+            }));
+            await page.keyboard.press('F9');await check();await touch('g7');await touch('task');await shot(4661);
+            console.log('PARTIDA prêmio',await page.evaluate(()=>{let a=evolve333,s=a.data();if(!s.done.s9||s.sub!=='s9'||!s.eq.includes('s9:9')||a.rank(a.catalog.s9,9)!==1)throw Error('prêmio');return [a.balance(),s.eq]}));
+            await touch('invest');await touch('close');
+            console.log('PARTIDA progresso',await page.evaluate(()=>{
+            let a=evolve333,s=a.data();let old=a.balance();if(a.rank(a.catalog.s9,9)!==2)throw Error('grau');
+            saveGame();player.evo333=JSON.parse(readSave()).player.evo333;let st=a.data();
+            if(a.balance()!==old||a.rank(a.catalog.s9,9)!==2||st.sub!=='s9'||!st.eq.includes('s9:9'))throw Error('restauro '+JSON.stringify(st).slice(0,400));
+            let e=enemies[0];e.x=player.x;e.y=player.y-55;let hp=e.hp;a.cast();if(!(e.hp<hp))throw Error('raro');return [old,st.sub,st.ranks,hp-e.hp]
+            }));
+            await page.keyboard.press('F9');await check();await touch('reset');await touch('reset');
+            console.log('PARTIDA restituição',await page.evaluate(()=>{let a=evolve333;if(a.rank(a.catalog.s9,9)!==1||!a.data().done.s9||a.data().eq.length)throw Error('reset');return a.balance()}));
+           }else if(pair===467){
+            await start('Helia','ranger',5,'Feminino');await wait(1);
+            await page.keyboard.press('F9');await check();
+            let before=await page.evaluate(()=>evolve333.balance());
+            await touch('invest');await touch('invest');await shot(4670);
+            console.log('PARTIDA graus',await page.evaluate(before=>{let a=evolve333,s=a.data();if(before!==6||a.balance()!==1||a.rank(a.catalog.r5,0)!==3)throw Error('preço');let b=document.querySelector('#evo333 [data-do=invest]');if(!b.disabled)throw Error('saldo negativo');return [before,a.balance(),s.ranks]},before));
+            await touch('g7');await shot(4671);await touch('close');await report()
            }
            }catch(e){failed++;console.log('FALHOU',r,e.stack.slice(0,470));console.log('FOTO9:'+(await page.screenshot({type:'jpeg',quality:53}).catch(()=>Buffer.alloc(0))).toString('base64'))}
            finally{await page.close()}
