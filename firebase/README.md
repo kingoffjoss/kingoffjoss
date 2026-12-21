@@ -1,17 +1,18 @@
 # Contas online de Reinos de Âmbar
 
-O responsável pelo jogo faz a configuração abaixo uma vez. Cada jogador cadastra o próprio e-mail dentro do jogo.
+O app Web **Reinos de Âmbar** já está registrado. O jogo carrega os módulos Web do Firebase diretamente no navegador. Para jogar, use o [link permanente](https://kingoffjoss.github.io/kingoffjoss/jogar.html).
 
-## Ativar o Firebase
+## Configuração no console pelo administrador
 
-1. Abra o [projeto Reinosdeambar no console](https://console.firebase.google.com/project/reinosdeambar-e0a51/overview) com uma conta administradora.
-2. Na visão geral, escolha **Adicionar app** e o ícone **Web** `</>`. Registre o app. O jogo continua no GitHub Pages. Guarde o bloco público `firebaseConfig` mostrado na configuração do SDK. [Instruções do Firebase](https://firebase.google.com/docs/web/setup).
-3. Em [Authentication → Método de login](https://console.firebase.google.com/project/reinosdeambar-e0a51/authentication/providers), habilite **E-mail/senha**. Em **Configurações → Domínios autorizados**, inclua `kingoffjoss.github.io`. [Documentação sobre login por senha](https://firebase.google.com/docs/auth/web/password-auth).
-4. Em [Cloud Firestore](https://console.firebase.google.com/project/reinosdeambar-e0a51/firestore) → **Criar banco de dados**, use o banco padrão `(default)`, edição Standard e modo de produção. Escolha a região de armazenamento de acordo com os jogadores.
-5. Abra **Firestore → Regras**. Para o projeto novo, cole todo o conteúdo de [firestore.rules](./firestore.rules) e clique em **Publicar**. Preserve regras de outros aplicativos caso o banco já seja usado. [Documentação de regras](https://firebase.google.com/docs/firestore/security/get-started).
-6. Para concluir a ligação com o jogo, envie ao desenvolvedor apenas os três campos públicos do app Web, `projectId`, `apiKey` e `appId`. Esses campos ficam em [Configurações do projeto → Geral](https://console.firebase.google.com/project/reinosdeambar-e0a51/settings/general) → **Seus aplicativos → Web → Configuração**. Mantenha senhas, tokens, arquivos de conta de serviço e chaves privadas fora do repositório e da conversa. [Sobre a chave pública do SDK](https://firebase.google.com/docs/projects/api-keys).
+1. Abra [Authentication](https://console.firebase.google.com/u/1/project/reinosdeambar-e0a51/authentication/providers) no projeto `reinosdeambar-e0a51`. Clique em **Começar** se solicitado. Em **Método de login**, escolha **E-mail/senha**, ative a primeira opção e salve. [Documentação do Firebase](https://firebase.google.com/docs/auth/web/password-auth).
+2. Em **Authentication → Configurações → Domínios autorizados**, acrescente `kingoffjoss.github.io` se estiver ausente.
+3. Abra [Cloud Firestore](https://console.firebase.google.com/u/1/project/reinosdeambar-e0a51/firestore). Crie o banco **(default)** na edição **Standard**, em **modo de produção**. Escolha a região com atenção. [Criar o banco](https://firebase.google.com/docs/firestore/quickstart).
+4. Copie o conteúdo completo de [firestore.rules](./firestore.rules) pelo botão de copiar do GitHub. No banco novo, abra **Regras**, substitua o texto inicial e clique em **Publicar**. Se o banco já tiver dados de outros apps, preserve as regras deles. [Publicar regras](https://firebase.google.com/docs/firestore/security/get-started).
+5. Recarregue o jogo, abra **Entrar ou criar conta** e escolha **Online**. Use uma conta de teste com e-mail ao qual tenha acesso. Confirme a mensagem, crie um personagem e aguarde o aviso **Progresso online salvo**. Verifique se ele aparece ao entrar em outro navegador.
 
-A publicação usa esses três campos em `firebase-public.json` na raiz do projeto e do GitHub Pages. Até essa etapa, o jogo mantém a opção de conta local.
+O arquivo público `firebase-public.json` fornece `projectId`, `appId` e `apiKey` do SDK Web. Nunca publique senhas, tokens de acesso ou chaves de conta de serviço. [Configuração pública do Firebase](https://firebase.google.com/docs/projects/api-keys).
+
+O jogo verifica a disponibilidade do serviço de contas e se uma consulta sem login a um documento de teste é recusada. Essa consulta não confirma se as regras de acesso entre contas estão corretas. O teste completo de isolamento usa os emuladores do Firebase com as regras deste repositório.
 
 ## Vincular um personagem existente
 
