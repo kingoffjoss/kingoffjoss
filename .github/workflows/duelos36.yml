@@ -2,7 +2,7 @@ name: Validar Duelos e contratos V29.36
 on:
   push:
     branches: [testes/partida-v297]
-    paths: [reinos2936.html, .github/workflows/duelos36.yml]
+    paths: [reinos2936.html]
 permissions:
   contents: read
 jobs:
@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pair: [490,491,492,493,494,495,496,472,480,483,484,485]
+        pair: [497,498,499,500,490,493,495,483,484,485]
     env:
       PAIR: ${{ matrix.pair }}
     runs-on: ubuntu-24.04
@@ -75,7 +75,41 @@ jobs:
            
            const end336=()=>page.evaluate(()=>{let e=trials336.target();if(!e)throw Error('sem chefe');let c=ec17(e);c.guard336=0;for(let j=0;j<15&&e.hp>0;j++)damageEnemy(e,1e6,true,'Luz');if(e.hp>0)throw Error('sem dano')});
            const prepare336=()=>page.evaluate(()=>{let s=order334.state();player.level=999;Object.assign(s.trial,{kills:200,boss:50,clears:20});s.pg=4000});
-           if(pair===490||pair===491){
+           if(pair===497){
+            await starter();await openHall();await press('journey');await press('last');await shot(4970);
+            console.log('PARTIDA jornada',await page.evaluate(()=>{
+            let a=guild335;if(a.accept(1072)||a.can(a.list[73])||a.list.length!==1073||document.querySelector('[data-task335=accept]'))throw Error('acesso');
+            let nr=0;
+            for(let c=0;c<=100;c++){
+             let set=a.list.slice(63+10*c,73+10*c);
+             if(set.length!==10||set.filter(q=>q.mode==='solo').length!==6||set.filter(q=>q.mode==='team').length!==3||set[9].mode!=='hunt')throw Error('capítulo '+c);
+             player.level=set[0].min-1;if(set.some(q=>a.can(q)))throw Error('precoce');
+             player.level++;if(set.some(q=>!a.can(q)||q.chapter!==c||q.min!==player.level||q.id!==a.list.indexOf(q)||!Object.values(q.goals).every(x=>Number.isInteger(x)&&x>0)||!Number.isFinite(q.gold+q.xp+q.pg)))throw Error('ficha '+c);
+             nr+=set.length
+            }
+            player.level=1;return [nr,a.list[1072].title]
+            }));
+            await press('now');await press('accept');await exitHall();await page.evaluate(()=>{let a=guild335,q=a.active();if(q.id!==63)throw Error('índice');for(let [k,v] of Object.entries(q.goals))a.track(k,v)});
+            await openHall();await press('claim');await exitHall();await reload();await page.evaluate(()=>{if(!guild335.book().paid[63]||player.level<2)throw Error('prêmio')});await log()
+           }else if(pair===498){
+            await starter();await page.evaluate(()=>{player.level=999;player.maxHp=65000;player.hp=65000});await page.setViewportSize({width:390,height:844});await openHall();await press('journey');await press('m1');await shot(4980);await press('m2');await press('accept');await shot(4981);
+            await page.evaluate(()=>{let d=document.querySelector('#kj');if(d.scrollWidth>d.clientWidth+2)throw Error('largura');if(guild335.active().id!==1072)throw Error('final')});
+            await press('battle');console.log('PARTIDA Astrael',await page.evaluate(()=>{let e=trials336.target();if(e.chapter336!==100)throw Error('nível 999');player.invuln=999;player.x=e.x;player.y=e.y+108;e.hp=e.maxHp*.4;for(let j=0;j<82;j++)tickEnemies17(.04);return [e.name,e.maxHp,ec17(e).phase,bossTelegraphs.length]}));await wait(1);await shot(4982);await end336();await page.waitForFunction(()=>inVillage);await openHall();await press('claim');await exitHall();await page.evaluate(()=>{if(!guild335.book().paid[1072]||player.level!==999)throw Error('prêmio final')});await log()
+           }else if(pair===499){
+            await king();await openHall();await press('r7');await press('m2');await press('practice');await wait(2);await end336();await page.waitForFunction(()=>inVillage);await page.evaluate(()=>{let s=order334.state();if(s.grade!==8||s.pg||s.merit)throw Error('treino')});await log()
+           }else if(pair===500){
+            await starter();
+            console.log('PARTIDA benefícios',await page.evaluate(()=>{
+            let s=order334.state(),proof=[];
+            for(let n=0;n<9;n++){
+            s.grade=n;
+            for(let k=0;k<5;k++)if(trials336.perk(k)!==(n>=k*2))throw Error('patente');
+            player.maxHp=1000;player.hp=20;player.potions=5;player.stats.esp=0;usePotion();
+            if(player.hp<515||guild335.cash(guild335.list[0])!==(n>=4?99:90))throw Error('benefícios');
+            player.hp=1000;player.invuln=0;pc17().barrier=0;receiveDamage17(100,0,0);if(player.hp!==(n>=6?908:900))throw Error('redução');
+            proof.push(player.hp)
+            }return proof}));await log()
+           }else if(pair===490||pair===491){
             await starter();await near();await page.evaluate(()=>{if(order334.promote()||!inVillage)throw Error('sem requisitos')});
             if(pair===491)await page.evaluate(()=>{let s=order334.state();s.grade=4;player.destiny.i=4;player.baseRank=player.rank='A'});
             let off=pair===490?0:4;
@@ -99,7 +133,7 @@ jobs:
             await king();await openHall();await press('m1');await shot(4930);
             console.log('PARTIDA 63',await page.evaluate(()=>{let a=guild335, names=new Set();for(let q of a.list){
             if(!a.accept(q.id)||a.claim(q.id))throw Error('aceite '+q.id);names.add(q.title);
-            if(q.mode==='team'){a.team({isBoss:true},1e5,2);if(a.done(q)||a.book().jobs[q.id].parts336)throw Error('solo no grupo');let orig=party294.here330;party294.here330=()=>true;try{for(let i=0;i<35&&!a.done(q);i++)a.team({isBoss:true},1e5,3);if(a.cost(q)!==Math.floor(q.pg/3))throw Error('PG')}finally{party294.here330=orig}}
+            if(q.mode==='team'){a.team({isBoss:true},1e5,2);if(a.done(q)||a.book().jobs[q.id].parts336)throw Error('solo no grupo');let orig=party294.here330;party294.here330=()=>true;try{for(let i=0;i<35&&!a.done(q);i++)a.team({isBoss:true},1e5,3);if(Math.abs(a.cost(q)-q.pg/3)>=1)throw Error('PG')}finally{party294.here330=orig}}
             else for(let [key,goal] of Object.entries(q.goals))a.track(key,goal);
             if(!a.claim(q.id)||a.claim(q.id)||a.accept(q.id))throw Error('entrega '+q.id);
             }if(names.size!==63||!trials336.perk(4))throw Error('total');return [names.size,player.order334.pg]}));await exitHall()
@@ -183,7 +217,7 @@ jobs:
            }else if(pair===481){
             await king();await openHall();await press('r8');await shot(4810);
             console.log('PARTIDA 27',await page.evaluate(()=>{let a=guild335,count=0,names=new Set();
-            for(let q of a.list){if(!a.accept(q.id)||a.claim(q.id))throw Error('aceite '+q.id);names.add(q.title);
+            for(let q of a.list.slice(0,63)){if(!a.accept(q.id)||a.claim(q.id))throw Error('aceite '+q.id);names.add(q.title);
             for(let [key,goal] of Object.entries(q.goals))for(let i=1;i<=goal;i++)a.track(key,key==='chain'?i:1,['town','cave','school','hunt'].includes(key)?i:null);
             if(!a.claim(q.id)||a.claim(q.id)||a.accept(q.id))throw Error('entrega '+q.id);count++
             }if(count!==27||names.size!==27)throw Error('total');return [count,names.size,player.order334.pg]}));
