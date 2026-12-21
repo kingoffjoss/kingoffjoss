@@ -273,11 +273,16 @@ jobs:
             if(N===3){let attempts=await clients[1].evaluate(()=>window.tries339);if(!(attempts>1))throw Error('sem reconexão');console.log('CASO entrada automática após interrupção simulada',attempts)}
             console.log('CASO equipe completa',N,'Kingoffjoss +',N-1,'convidados',st.map(a=>a.team.length));
            if(N===20){
-            let limit=await clients[1].evaluate(id=>new Promise(resolve=>{
-             let extra=new Peer();let timer=setTimeout(()=>{extra.destroy();resolve('timeout')},25000);
-             extra.on('open',()=>{let c=extra.connect('ambar29-'+id,{reliable:true});c.on('data',v=>{clearTimeout(timer);extra.destroy();resolve(v)})})
-            }),id);
-            if(limit!=='full')throw Error('limite '+JSON.stringify(limit));console.log('CASO 21º jogador recusado corretamente')
+            let limit;
+            for(let attempt=1;attempt<=3;attempt++){
+             await delay(900);limit=await clients[attempt].evaluate(id=>new Promise(resolve=>{
+              let extra=new Peer(),stage='sinal';let timer=setTimeout(()=>done('timeout '+stage),11000);
+              function done(v){clearTimeout(timer);extra.destroy();resolve(v)}
+              extra.on('error',e=>done('falha '+e.type));
+              extra.on('open',()=>{stage='canal';let c=extra.connect('ambar29-'+id,{reliable:true});c.on('open',()=>stage='aberto');c.on('data',v=>done(v));c.on('error',e=>done('falha '+e.type))})
+             }),id);console.log('CASO lotação tentativa',attempt,JSON.stringify(limit).slice(0,130));if(limit==='full'||typeof limit!=='string')break
+            }
+            if(limit!=='full'){failed++;console.log('FALHOU limite')}else console.log('CASO 21º jogador recusado corretamente')
             }
             if(N===2){
              await all(p=>p.evaluate(()=>document.getElementById('back291').click()));
