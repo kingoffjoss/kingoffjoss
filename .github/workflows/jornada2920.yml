@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pair: [37,38,39,34,35,36,15,29,31,23,27,28]
+        pair: [34,35,39,40,37,38,36,29,31,15,23,27]
     env:
       PAIR: ${{ matrix.pair }}
     runs-on: ubuntu-24.04
@@ -519,7 +519,7 @@ jobs:
             console.log('PARTIDA',await page.evaluate(()=>{
             let list=[];for(let i=0;i<4;i++){let e=spawn299(660+76*i,554,0);special316(e,6+i);ec17(e).cool=99;e.spd=0;list.push(e.name)}
             duel26().target=enemies[2];return list
-            }));await wait();await shot(351);await wait(3);await shot(352)
+            }));await wait();await shot(351);await wait(6);await shot(352)
            }else{
             console.log('PARTIDA',await page.evaluate(()=>{
             let a=spawn299(560,520),b=spawn299(555,510),boss=spawn299(563,520,0,true),o={x:560,y:520,r:46,type:0};special316(a,6);special316(b,9);let list=[a,b,boss],snap=()=>list.map(e=>e.hp),before=snap();
@@ -572,7 +572,20 @@ jobs:
             if(duel26().target!==e)throw Error('fixar');projectiles=[];doAttack();let m=projectiles[0];
             if(!m||angleDiff17(Math.atan2(m.vy,m.vx),Math.atan2(e.y-player.y,e.x-player.x))>.001)throw Error('direção');
             return ['controle com mira e disparo',before,after]
-            }));await wait(1);await shot(391)
+            }));await wait(7);await shot(391)
+           }else if(pair===40){
+           await start('Iara','kingoffjoss',2);
+           console.log('PARTIDA',await page.evaluate(()=>{
+            let out=[];
+            for(let i=0;i<CLASS_IDS.length;i++){
+            let id=CLASS_IDS[i];startGame(id,true);starter320(player);
+            if(crowned14()||player.weapons.length!==1||player.owned320.length!==6||!canEquip(player.equippedWeapon)||player.equippedWeapon.rank!=='F'||player.weapons.some(w=>w.throne320))throw Error('começo '+id);
+            player.level=2;advance320(player);
+            if(!player.weapons.some(w=>w.id==='relic_'+id)||!player.weapons.some(w=>w.id==='w21'))throw Error('nível 2');
+            out.push(id)
+            }
+            return out.join(' ')
+           }));await wait(2);await shot(401)
            }
            }catch(e){failed++;console.log('FALHOU',r,e.stack.slice(0,470));console.log('FOTO9:'+(await page.screenshot({type:'jpeg',quality:53}).catch(()=>Buffer.alloc(0))).toString('base64'))}
            finally{await page.close()}
