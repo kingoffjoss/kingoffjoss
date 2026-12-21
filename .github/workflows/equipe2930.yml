@@ -1,0 +1,81 @@
+name: Validar Masmorras em grupo V29.30
+on:
+  push:
+    branches: [testes/partida-v297]
+    paths: [.github/workflows/equipe2930.yml]
+permissions:
+  contents: read
+jobs:
+  chromium:
+    strategy:
+      fail-fast: false
+      matrix:
+        pair: [437]
+    env:
+      PAIR: ${{ matrix.pair }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /reinos295.html
+            /reinos2922.html
+            /reinos2925.html
+            /reinos2927.html
+            /reinos2928.html
+            /reinos2929.html
+            /reinos2930.html
+      - name: Preparar navegador
+        run: |
+          npm install --no-save playwright@1.56.1
+          google-chrome --version
+      - name: Verificar Masmorras em grupo no Chrome
+        run: |
+          mkdir evidencias
+          python3 -m http.server 8080 --bind 127.0.0.1 &
+          node <<'JS'
+          const {chromium}=require('playwright');
+          
+          (async()=>{
+           const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
+           let failed=0;
+           const pair=Number(process.env.PAIR);for(let r=pair%6;r<pair%6+1;r++){
+           const page=await browser.newPage({viewport:{width:1080,height:720}});
+           page.setDefaultTimeout(55000);
+           page.on('pageerror',e=>{console.log('ERRO',e.stack.slice(0,350));failed++});page.on('console',e=>{if(e.type()==='error'||e.type()==='warning'&&/recupera|falha|Error|ReferenceError/i.test(e.text()))console.log('ERRO',e.text().slice(0,260))});
+           page.on('dialog',d=>d.type()==='confirm'?d.accept():d.dismiss());
+           try{
+           await page.goto('http://127.0.0.1:8080/reinos2930.html'+(pair>=350&&pair<=354||pair>=370?'?v=2930&portal=21':''));
+           await page.waitForSelector('#folk296');
+           const shot=async i=>console.log('FOTO'+i+':'+(await page.screenshot({type:'jpeg',quality:76})).toString('base64'));
+           const wait=async (n=2)=>{let t=await page.evaluate(()=>kingdoms22.diagnose().draws);await page.waitForFunction(([t,n])=>kingdoms22.diagnose().draws>=t+n||kingdoms22.diagnose().broken,[t,n]);if(await page.evaluate(()=>kingdoms22.diagnose().broken))throw Error('3D')};
+           const start=async (name,cls,race,sex='Masculino')=>{await page.evaluate(([name,cls,race,sex])=>{let f=document.querySelector('#birth');f.elements[0].value=name;document.querySelector('#sex13').value=sex;document.querySelector('#folk296').value=String(race);document.querySelector('#class299').value=cls;f.requestSubmit()},[name,cls,race,sex]);await page.waitForFunction(()=>running&&!isPaused()&&kingdoms22.diagnose().lastZone.startsWith('playhome0'));};
+           if(pair===437){
+            const clients=[page],N=6;
+            const view=async p=>p.evaluate(()=>[document.querySelector('#count291')?.textContent,document.querySelector('#life291')?.textContent,document.querySelector('#status291')?.textContent]);
+            const count=async(p,n)=>p.waitForFunction(n=>document.querySelector('#count291').textContent.startsWith(n+' /'),n,{timeout:95000,polling:200});
+            const open=async p=>{await p.waitForSelector('#folk296');await p.evaluate(()=>document.querySelector('#online294').click())};
+            try{
+            await open(page);await page.click('#make291');await page.waitForFunction(()=>document.querySelector('#code291').textContent.length>0);
+            let k=await page.textContent('#code291');
+            for(let i=1;i<N;i++){let p=await browser.newPage({viewport:{width:780,height:540}});p.on('pageerror',e=>{console.log('ERRO',e.message.slice(0,110));failed++});clients.push(p)}
+            await Promise.all(clients.slice(1).map(async p=>{await p.goto(page.url());await open(p);await p.evaluate(k=>{document.querySelector('#room291').value=k;document.querySelector('#join291').click()},k)}));
+            await Promise.all(clients.map(p=>count(p,N)));
+            console.log('PARTIDA seis clientes independentes conectados');
+            await Promise.all(clients.map(p=>p.evaluate(()=>document.querySelector('#hit291').click())));
+            let max=Math.round(300*N**1.6);
+            await Promise.all(clients.map(p=>p.waitForFunction(max=>document.querySelector('#life291').textContent===(max-120)+' / '+max+' PV',max,{polling:210,timeout:18000})));
+            console.log('PARTIDA seis golpes concorrentes validados em todos os perfis',JSON.stringify(await Promise.all(clients.map(view))));
+            await clients[5].evaluate(()=>document.querySelector('#end291').click());await count(page,N-1);console.log('PARTIDA desconexão isolada')
+            }catch(e){console.log('PARTIDA estado',JSON.stringify(await Promise.all(clients.map(view))));throw e}
+            finally{for(let p of clients.slice(1))await p.close()}
+           }
+           }catch(e){failed++;console.log('FALHOU',r,e.stack.slice(0,470));console.log('FOTO9:'+(await page.screenshot({type:'jpeg',quality:53}).catch(()=>Buffer.alloc(0))).toString('base64'))}
+           finally{await page.close()}
+           }
+           await browser.close();if(failed)process.exitCode=1
+          })().catch(e=>{console.error(e);process.exit(1)})
+          JS
