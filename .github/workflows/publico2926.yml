@@ -1,4 +1,4 @@
-name: Validar baús e missões das famílias no jogo público V29.26
+name: Validar o Portal 21 e Vaelkor no jogo público V29.26
 on:
   push:
     branches: [testes/partida-v297]
@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pair: [330,331,332,321,301,310]
+        pair: [340,341,342,343,344,331,301]
     env:
       PAIR: ${{ matrix.pair }}
     runs-on: ubuntu-24.04
@@ -18,7 +18,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 41d061596564ebbf8e307fdaea9b1e448744fc64
+          ref: 25010dd1da7fca866492d972f069796fb297c017
           persist-credentials: false
           sparse-checkout-cone-mode: false
           sparse-checkout: |
@@ -28,11 +28,11 @@ jobs:
         run: |
           npm install --no-save playwright@1.56.1
           google-chrome --version
-      - name: Testar baús e missões das famílias
+      - name: Testar o Portal 21 e Vaelkor
         run: |
           mkdir evidencias
           for n in {1..18}; do
-            curl -sL "https://kingoffjoss.github.io/kingoffjoss/reinos2926.html?v=2926b&check=$n" -o /tmp/game
+            curl -sL "https://kingoffjoss.github.io/kingoffjoss/reinos2926.html?v=2926c&check=$n" -o /tmp/game
             if cmp -s reinos2926.html /tmp/game; then break; fi
             sleep 5
           done
@@ -50,7 +50,7 @@ jobs:
            page.on('pageerror',e=>{console.log('ERRO',e.stack.slice(0,350));failed++});page.on('console',e=>{if(e.type()==='error'||e.type()==='warning'&&/recupera|falha|Error|ReferenceError/i.test(e.text()))console.log('ERRO',e.text().slice(0,260))});
            page.on('dialog',d=>d.type()==='confirm'?d.accept():d.dismiss());
            try{
-           await page.goto('https://kingoffjoss.github.io/kingoffjoss/reinos2926.html?v=2926b');
+           await page.goto('https://kingoffjoss.github.io/kingoffjoss/reinos2926.html?v=2926c');
            await page.waitForSelector('#folk296');
            const shot=async i=>console.log('FOTO'+i+':'+(await page.screenshot({type:'jpeg',quality:76})).toString('base64'));
            const wait=async (n=2)=>{let t=await page.evaluate(()=>kingdoms22.diagnose().draws);await page.waitForFunction(([t,n])=>kingdoms22.diagnose().draws>=t+n||kingdoms22.diagnose().broken,[t,n]);if(await page.evaluate(()=>kingdoms22.diagnose().broken))throw Error('3D')};
@@ -289,6 +289,71 @@ jobs:
              }
              return [Object.keys(player.work326).length,player.gold,player.level,player.gems.length]
             },pair));await wait(2)
+           }else if(pair>=340&&pair<=344){
+            await start([341,342].includes(pair)?'1635':'Orin','kaelen',0);await wait(2);
+              await page.evaluate(()=>{
+             const pad={id:'Controle padrão',buttons:Array.from({length:17},()=>({pressed:false,value:0})),axes:[0,0,0,0]};
+             Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>[pad]});
+             window.joy=(buttons=[],axes=[0,0,0,0])=>{pad.axes=axes;pad.buttons.forEach((b,i)=>{b.pressed=buttons.includes(i);b.value=Number(b.pressed)});pad23.poll(.023)};
+             window.tap=i=>{joy([i]);joy()};window.focused=()=>document.activeElement;
+             joy();joy();
+            });
+           
+           
+           
+            await page.evaluate(i=>{
+             player.x=155;player.y=268;turn323=0;update(.02);unlockedBiomes=19;menuHall324();if(document.querySelector('[data-go=xxi]'))throw Error('abriu antes');
+             document.querySelector('#dest13 [data-go=close]').click();challenge326();if(!inVillage)throw Error('atalho');unlockedBiomes=20;
+             if(i===344)player.y=381
+            },pair);await wait(3);if(pair===344){await shot(3440);await page.evaluate(()=>{player.y=256;update(.01)})}
+            console.log('PARTIDA',await page.evaluate(()=>{
+             tap(0);if(!document.querySelector('#dest13[open] [data-go=xxi]'))throw Error('menu');tap(0);if(!document.querySelector('#dest13[open] [data-go=fight]'))throw Error('luta '+document.activeElement.dataset.go);tap(0);
+             if(!court326()||guards326()!==2)throw Error('trono');let e=enemies[0];window.kingTest=e;return [e.name,e.hp,guards326(),player.maxHp]
+            }));
+            await wait(2);
+            if(pair===340||pair===344){
+             await page.evaluate(()=>{let e=kingTest;player.x=e.x;player.y=e.y+234;e.delay326=7;player.invuln=60});
+             await wait(2);await shot(pair*10+1);
+             console.log('PARTIDA',await page.evaluate(()=>{
+              let e=kingTest;e.open326=1;for(let i=0;i<14;i++)damageEnemy(e,99999999);
+              if(e.hp!==e.maxHp/2||e.form326!==2||!(e.morph326>0))throw Error('metamorfose '+e.hp);
+              for(let i=0;i<107;i++)update(.02);if(guards326()!==3)throw Error('escolta '+guards326());
+              e.delay326=4;player.x=e.x;player.y=e.y+287;return [e.name,e.hp,guards326()]
+             }));await wait(2);await shot(pair*10+2)
+            }else if(pair===341){
+             console.log('PARTIDA',await page.evaluate(()=>{
+              let e=kingTest;player.invuln=999;e.delay326=4;e.cast326=null;e.rest326=0;e.feint326=0;
+              let hp=e.hp,x=e.x;damageEnemy(e,151);if(!e.slip326||hp!==e.hp)throw Error('esquiva');
+              for(let i=0;i<16;i++)update(.02);if(Math.abs(e.x-x)<50)throw Error('andou');
+              e.delay326=1;e.rest326=0;damageEnemy(e,500);if(!e.guard326)throw Error('aparar');
+              for(let i=0;i<38;i++)update(.02);if(!e.cast326?.label.includes('Contra'))throw Error('contra');
+              let cast=e.cast326.label;
+              for(let i=0;i<91;i++)update(.02);
+              e.open326=2;for(let i=0;i<22;i++)damageEnemy(e,99999999);
+              if(e.form326!==2||e.hp!==e.maxHp/2)throw Error('letal');
+              for(let i=0;i<108;i++)update(.02);saveGame();return [cast,e.name,e.hp]
+             }));
+             await page.reload();await page.waitForSelector('#folk296');await page.evaluate(()=>{let f=document.querySelector('#birth');f.elements[0].value='1635';f.requestSubmit()});await page.waitForFunction(()=>running&&court326()&&kingdoms22.diagnose().lastZone==='playcourt326');await wait(2);
+             console.log('PARTIDA',await page.evaluate(()=>{
+              let e=enemies.find(n=>n.lord326);if(!e||e.form326!==2||!court326())throw Error('carregar');
+              let gold=player.gold;e.open326=2;for(let i=0;i<22;i++)damageEnemy(e,99999999);update(.01);finale326(e);
+              if(player.wins326!==1||player.gold!==gold+5000||enemies.length||portals.length!==1||!portals[0].isVictoryPortal||unlockedBiomes!==20)throw Error('vitória '+[player.wins326,player.gold-gold,enemies.length,portals.length]);changeBiome('village');return [player.wins326,player.gold,unlockedBiomes]
+             }));await wait(2)
+            }else if(pair===342){
+             console.log('PARTIDA',await page.evaluate(()=>{
+              let e=kingTest;player.invuln=500;let moves=new Set;
+              for(let i=0;i<1950;i++){
+               if(i===915){e.open326=3;for(let n=0;n<15;n++)damageEnemy(e,99999999)}
+               update(.023);if(e.cast326)moves.add(e.form326+' '+e.cast326.id);if(!Number.isFinite(e.x+e.y+e.hp))throw Error('NaN')
+              }
+              if(moves.size<7||guards326()!==3)throw Error('ataques '+JSON.stringify([...moves]));return Array.from(moves).join(',')
+             }));await wait(2)
+            }else{
+             console.log('PARTIDA',await page.evaluate(()=>{
+              let hp=player.hp;for(let i=0;i<2200&&!inVillage;i++)update(.022);
+              if(!inVillage||court326()||player.wins326||player.hp<1||unlockedBiomes!==20)throw Error('derrota '+[player.hp,inVillage]);return ['derrota',hp,player.hp]
+             }));await wait(2)
+            }
            }
            }catch(e){failed++;console.log('FALHOU',r,e.stack.slice(0,470));console.log('FOTO9:'+(await page.screenshot({type:'jpeg',quality:53}).catch(()=>Buffer.alloc(0))).toString('base64'))}
            finally{await page.close()}
