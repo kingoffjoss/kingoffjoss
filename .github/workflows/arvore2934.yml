@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pair: [470,471,472,473,474,475,476,477]
+        pair: [470,471,472,473,474,475,476,477,478]
     env:
       PAIR: ${{ matrix.pair }}
     runs-on: ubuntu-24.04
@@ -78,7 +78,7 @@ jobs:
             for(let i=first;i<8;i++){s.pg=10000;if(order334.promote())throw Error('faltou prova');
             for(let j=0;j<110;j++)order334.earn({isBoss:j<12});for(let j=0;j<9;j++)evolve333.complete333();
             if(!order334.promote()||s.grade!==i+1)throw Error('promoção '+JSON.stringify(s))}
-            if(s.grade!==8||p.baseRank!=='SSS+'||p.spells.length<11||order334.promote())throw Error('máximo');return [first,s.grade,s.merit,p.baseRank,p.spells.length]}));await page.click('#guild291');await shot(4710)
+            if(s.grade!==8||p.baseRank!=='SSS+'||p.spells.length<11||order334.promote())throw Error('máximo');return [first,s.grade,s.merit,p.baseRank,p.spells.length]}));await page.click('#guild291');await shot(4710);await page.click('#showcard334',{timeout:8000});await page.waitForSelector('#badge334[data-grade="SSS+"]',{timeout:6000});await shot(4711)
            }else if(pair===472){
             let url=page.url();await page.goto(url.replace('reinos2934.html','reinos2933.html'));await page.waitForSelector('#folk296');await start('Cora','ranger',2,'Feminino');let old=await page.evaluate(()=>{player.gold=890;saveGame();return [player.baseRank,player.maxMp,player.spells.length].join()});await page.goto(url);await page.waitForSelector('#continue1811');await page.click('#continue1811');await page.waitForFunction(()=>running);await wait(1);
             await log();await page.evaluate(old=>{if(!player.order334?.veteran||player.gold!==890||[player.baseRank,player.maxMp,player.spells.length].join()!==old)throw Error('migração '+old)},old)
@@ -106,7 +106,14 @@ jobs:
             await page.keyboard.press('F9');await page.waitForSelector('#evo333[open]');await shot(4760);await log()
            }else if(pair===477){
             await page.evaluate(()=>{let f=document.querySelector('#birth'),field=f.elements[0];field.value='1635';field.dispatchEvent(new Event('input',{bubbles:true}));f.requestSubmit()});await page.waitForFunction(()=>running&&crowned14()&&unlockedBiomes===20);if(await page.locator('[data-go=resume]').isVisible())await page.click('[data-go=resume]');await page.waitForFunction(()=>!isPaused());await wait(1);
-            await page.click('#guild291');await shot(4770);await page.evaluate(()=>{if(order334.state().grade!==8||player.spells.length<11||order334.waiting())throw Error('rei')});await log()
+            await page.click('#guild291');await page.click('#showcard334',{timeout:8000});await shot(4770);await page.evaluate(()=>{if(order334.state().grade!==8||player.spells.length<11||order334.waiting())throw Error('rei')});await log()
+           }else if(pair===478){
+            await start('Serafina','mage',7,'Feminino');await wait(1);await join();
+            await page.click('#guild291');await page.click('#showcard334',{timeout:9000});
+            const card=async()=>page.evaluate(()=>{let c=document.getElementById('badge334');if(!c?.dataset.issued||c.dataset.grade!==player.baseRank||c.toDataURL().length<35000)throw Error('cartão inválido');return c.dataset.issued});
+            let id=await card();await shot(4780);
+            const [download]=await Promise.all([page.waitForEvent('download',{timeout:12000}),page.click('#png334')]);if(await download.failure()||!download.suggestedFilename().includes(id))throw Error('png');
+            await page.click('#return334');await page.click('#back291');await reload();await page.keyboard.press('i');await page.click('#tab-guild',{timeout:9000});await page.click('#badgeInv334',{timeout:9000});if(id!==await card())throw Error('id alterado');await shot(4781);console.log('PARTIDA cartão · emissão, arquivo PNG, inventário e save verificados')
            }
            }catch(e){failed++;console.log('FALHOU',r,e.stack.slice(0,470));console.log('FOTO9:'+(await page.screenshot({type:'jpeg',quality:53}).catch(()=>Buffer.alloc(0))).toString('base64'))}
            finally{await page.close()}
