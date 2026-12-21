@@ -2,7 +2,7 @@ name: Validar Modelos e combate V29.20
 on:
   push:
     branches: [testes/partida-v297]
-    paths: [reinos2920.html, .github/workflows/jornada2920.yml]
+    paths: [reinos2920.html]
 permissions:
   contents: read
 jobs:
@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pair: [27,12,13,17,18,8,10,11,0,2]
+        pair: [28,25,27,26,23,15,16]
     env:
       PAIR: ${{ matrix.pair }}
     runs-on: ubuntu-24.04
@@ -401,7 +401,7 @@ jobs:
             c.role='arqueiro';if(!sidestep320(a,c,.05,119,0,119,1))throw Error("arqueiro");
             p.bare316=false;equipWeapon('w2');secondary15('w20');document.activeElement.blur();return [a.x-x,player.equippedWeapon.name,left15()?.name]
            }));await page.keyboard.press('0');await wait();await shot(240);await page.waitForFunction(()=>player.attackCd<=0);await page.keyboard.press('0');await wait();await shot(241)
-           }else if(pair===25){
+           }else if(pair===25||pair===28){
            await start('Ayra','kaelen',0,'Feminino');
            let data=await page.evaluate(()=>{
             let out=document.createElement('canvas'),cv=document.createElement('canvas');out.width=1200;out.height=765;cv.width=400;cv.height=255;
@@ -412,10 +412,33 @@ jobs:
             }
             return out.toDataURL('image/jpeg',.91).split(',')[1]
            });console.log('FOTO250:'+data);
+           if(pair===28){
+           await page.evaluate(()=>{
+            let pad={id:'Teste padrão',buttons:Array.from({length:17},()=>({pressed:false,value:0})),axes:[0,0,0,0]};
+            Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>[pad]});
+            window.stick318=(buttons=[],axes=[0,0,0,0])=>{pad.axes=axes;pad.buttons.forEach((b,i)=>{b.pressed=buttons.includes(i);b.value=Number(b.pressed)});pad23.poll(.016)};
+            stick318();stick318()
+           });
+           
+           console.log('PARTIDA',await page.evaluate(()=>{
+            inspect22();if(!isPaused())throw Error('pausa da galeria');
+            const press=i=>{stick318([i]);stick318()};let el=()=>document.activeElement;
+            for(let k=0;k<22&&el().textContent!=='Manoplas';k++)press(7);
+            if(el().textContent!=='Manoplas')throw Error('manoplas '+el().tagName);
+            press(0);
+            for(let k=0;k<12&&el().id!=='punch320';k++)press(7);
+            if(el().id!=='punch320')throw Error('botão');
+            press(0);press(0);if(el().textContent!=='Combo')throw Error('combo');
+            return ['manoplas e pausa',el().id]
+           }));
+           await page.waitForSelector('#inspect22[data-frame320="12"]');await shot(281);
+           await page.evaluate(()=>{stick318([1]);stick318();if(isPaused())throw Error('B')});await wait(1);
+           }else{
            await page.evaluate(()=>inspect22());await page.getByRole('button',{name:'Manoplas',exact:true}).click();
            await page.click('#punch320');await page.click('#punch320');await page.click('#zoom320');await shot(251);
            await page.getByRole('button',{name:'Anões',exact:true}).click();await shot(252);
            await page.keyboard.press('b');console.log('PARTIDA galeria com três combinações, combo, guarda e anões')
+           }
            }else if(pair===26||pair===27){
            await start(pair===26?'1635':'Gael','kaelen',pair===26?0:6);
            await page.evaluate(()=>{
