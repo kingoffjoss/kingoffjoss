@@ -5,6 +5,7 @@ on:
     paths: [.github/workflows/redes2929.yml]
 permissions:
   contents: read
+  actions: read
 jobs:
   chromium:
     strategy:
@@ -30,13 +31,13 @@ jobs:
 
       - name: Preparar navegador
         run: |
-          npm install --no-save playwright@1.56.1 @actions/artifact@2.3.2
+          npm install --no-save playwright@1.56.1
           google-chrome --version
       - name: Verificar Masmorras em grupo no Chrome
         run: |
           mkdir evidencias
           python3 -m http.server 8080 --bind 127.0.0.1 &
-          node <<'JS'
+          cat > check.cjs <<'JS'
           const {chromium}=require('playwright');
           
           (async()=>{
@@ -54,19 +55,17 @@ jobs:
            const wait=async (n=2)=>{let t=await page.evaluate(()=>kingdoms22.diagnose().draws);await page.waitForFunction(([t,n])=>kingdoms22.diagnose().draws>=t+n||kingdoms22.diagnose().broken,[t,n]);if(await page.evaluate(()=>kingdoms22.diagnose().broken))throw Error('3D')};
            const start=async (name,cls,race,sex='Masculino')=>{await page.evaluate(([name,cls,race,sex])=>{let f=document.querySelector('#birth');f.elements[0].value=name;document.querySelector('#sex13').value=sex;document.querySelector('#folk296').value=String(race);document.querySelector('#class299').value=cls;f.requestSubmit()},[name,cls,race,sex]);await page.waitForFunction(()=>running&&!isPaused()&&kingdoms22.diagnose().lastZone.startsWith('playhome0'));};
            if(pair===430||pair===431){
-            const host=pair===430,fs=require('fs'),art=new (require('@actions/artifact').DefaultArtifactClient)(),net=require('net');
+            const host=pair===430,fs=require('fs'),net=require('net');
             const sleep=n=>new Promise(r=>setTimeout(r,n));
-            const out=async(name,data)=>{fs.writeFileSync(name,JSON.stringify(data));await art.uploadArtifact(name,[name],'.',{retentionDays:1})};
-            const get=async(name)=>{for(let t=0;t<80;t++){
-             try{let {artifact}=await art.getArtifact(name);await art.downloadArtifact(artifact.id,{path:'received'});return JSON.parse(fs.readFileSync('received/'+name))}catch(e){if(t===3)console.log('esperando',name,e.message.slice(0,90))}await sleep(2400)
-            }throw Error('sem sinal '+name)};
-            let ip=require('child_process').execFileSync('curl',['-4fsS','--max-time','12','--retry','3','https://checkip.amazonaws.com/']).toString().trim();
+            const out=async(name,data)=>{fs.writeFileSync('out-'+pair,JSON.stringify(data))};
+           const get=async name=>{for(let t=0;t<120;t++){if(fs.existsSync('received/in-'+pair))return JSON.parse(fs.readFileSync('received/in-'+pair));await sleep(1800)}throw Error('não recebeu '+name)};
+           let ip=require('child_process').execFileSync('curl',['-4fsS','--max-time','12','--retry','3','https://checkip.amazonaws.com/']).toString().trim();
             if(net.isIP(ip)!==4)throw Error('rede desconhecida');
             let prefix=require('crypto').createHash('sha256').update(ip.split('.').slice(0,3).join('.')+'-'+process.env.GITHUB_RUN_ID).digest('hex');
             await page.evaluate(()=>history.replaceState(null,'',location.pathname));
             await start(host?'Argo':'Brisa',host?'kaelen':'mage',host?1:4);await wait(1);
             await page.click('#group294');
-            const online=()=>page.waitForFunction(()=>document.querySelector('#count291')?.textContent.startsWith('2 /'),null,{timeout:56000});
+            const online=()=>page.waitForFunction(()=>document.querySelector('#count291')?.textContent.startsWith('2 /'),null,{timeout:140000});
             const status=()=>page.evaluate(()=>document.querySelector('#status291')?.textContent);
             try{
             if(host){
@@ -92,3 +91,40 @@ jobs:
            await browser.close();if(failed)process.exitCode=1
           })().catch(e=>{console.error(e);process.exit(1)})
           JS
+          if [[ "$PAIR" != 430 && "$PAIR" != 431 ]]; then node check.cjs; exit; fi
+          (set +e; node check.cjs >result.log 2>&1; echo $? >done.txt) </dev/null >/dev/null 2>&1 &
+          if [[ "$PAIR" == 430 ]]; then
+            for i in {1..180}; do if [[ -s out-430 ]]; then break; fi; if [[ -e done.txt ]]; then cat result.log; exit 1; fi; sleep 1; done
+          fi
+      - uses: actions/upload-artifact@v4
+        if: matrix.pair == 430
+        with:
+          name: convite
+          path: out-430
+          retention-days: 1
+          if-no-files-found: error
+      - name: Receber convite
+        if: matrix.pair == 431
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for n in {1..75}; do
+            id=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --jq '.artifacts[] | select(.name=="convite") | .id')
+            if [[ -n "$id" ]]; then break; fi
+            sleep 3
+          done
+          mkdir -p received
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > invite.zip
+          unzip -p invite.zip out-430 >tmp-in
+          mv tmp-in received/in-431
+      - name: Sinal de chegada
+        if: matrix.pair == 430
+        run: |
+          mkdir -p received
+          echo '{}' >received/in-430
+      - name: Conferir a partida
+        if: matrix.pair == 430 || matrix.pair == 431
+        run: |
+          for i in {1..380}; do if [[ -s done.txt ]]; then break; fi; sleep 1; done
+          cat result.log
+          test "$(cat done.txt)" = 0
