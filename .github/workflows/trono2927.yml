@@ -2,7 +2,7 @@ name: Validar Trono Partido V29.27
 on:
   push:
     branches: [testes/partida-v297]
-    paths: [reinos2927.html, .github/workflows/trono2927.yml]
+    paths: [reinos2927.html]
 permissions:
   contents: read
 jobs:
@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pair: [370,371,372,373,374,340,341,342,343,350,352,356]
+        pair: [380,381,382,383,384,370,371,372,373,374,341,343,350,352,356]
     env:
       PAIR: ${{ matrix.pair }}
     runs-on: ubuntu-24.04
@@ -51,7 +51,79 @@ jobs:
            const shot=async i=>console.log('FOTO'+i+':'+(await page.screenshot({type:'jpeg',quality:76})).toString('base64'));
            const wait=async (n=2)=>{let t=await page.evaluate(()=>kingdoms22.diagnose().draws);await page.waitForFunction(([t,n])=>kingdoms22.diagnose().draws>=t+n||kingdoms22.diagnose().broken,[t,n]);if(await page.evaluate(()=>kingdoms22.diagnose().broken))throw Error('3D')};
            const start=async (name,cls,race,sex='Masculino')=>{await page.evaluate(([name,cls,race,sex])=>{let f=document.querySelector('#birth');f.elements[0].value=name;document.querySelector('#sex13').value=sex;document.querySelector('#folk296').value=String(race);document.querySelector('#class299').value=cls;f.requestSubmit()},[name,cls,race,sex]);await page.waitForFunction(()=>running&&!isPaused()&&kingdoms22.diagnose().lastZone.startsWith('playhome0'));};
-           if(pair>=370){
+           if(pair>=380){
+            const reload=async()=>{await page.reload();await page.waitForSelector('#folk296');await page.click('#continue1811');await page.waitForFunction(()=>running&&!isPaused());await wait(1)};
+            if(pair===383){
+              const openKing=async()=>{await page.evaluate(()=>{let f=document.querySelector('#birth'),field=f.elements[0];field.value='1635';field.dispatchEvent(new Event('input',{bubbles:true}));f.requestSubmit()});await page.waitForFunction(()=>running&&crowned14()&&unlockedBiomes===20)};
+            const direct=async()=>{await openKing();await page.waitForSelector('#dest13[open] [data-go=royalFight]');};
+             await direct();await page.click('[data-go=royalFight]');await page.waitForFunction(()=>court326());await wait(2);
+             console.log('PARTIDA',await page.evaluate(()=>{
+              let p=player;p.survivalUsed=true;p.invuln=0;
+              receiveDamage17(1e7,p.x+33,p.y);
+              if(!p.claim327||p.weapons.length||!p.bare316||!inVillage||!saveGame())throw Error('morte real');
+              return [p.name,p.lives327,p.gold,p.weapons.length,p.owned320.length]
+             }));
+             await page.reload();await page.waitForSelector('#folk296');await direct();
+             console.log('PARTIDA',await page.evaluate(()=>{
+              if(!player.claim327||player.weapons.length||player.owned320.length)throw Error('reapareceu');
+              document.querySelector('[data-go=relics327]').click();
+              if(!document.querySelector('#preview327')||!player.weapons.some(w=>w.portal327))throw Error('resgate');
+              return [player.weapons.length,player.owned320.length]
+             }))
+            }else{
+             await start('Lira','kaelen',0);await wait(1);
+             if(pair===380){
+              console.log('PARTIDA',await page.evaluate(()=>{
+               let p=player;if(p.lives327!==1||p.safe327)throw Error('início');
+               changeBiome('0');let e=enemies[0];p.lives327=2;p.gold+=289;giveGem326(1);p.armors.push({...ARMOR_CATALOG[0]});p.equippedArmor=p.armors[0];saveGame();
+               p.invuln=0;let x=p.x,y=p.y;receiveDamage17(1e7,x+10,y);
+               if(inVillage||player.x!==x||player.y!==y||p.lives327!==1||p.invuln<=0||p.hp<=0||!p.bare316||p.equippedShield||p.equippedArmor||p.worn320.some(z=>z!=null)||p.gold||p.gems.length||p.armors.length||p.weapons.length||p.owned320.length||p.potions||p.mats.ore)throw Error('troca '+[p.lives327,p.hp,p.weapons.length,p.gold,p.potions]);
+               return [p.lives327,p.equippedWeapon.name,p.hp,saveGame()]
+              }));await wait(2);await reload();console.log('PARTIDA',await page.evaluate(()=>{
+               let p=player;if(inVillage||p.weapons.length||!p.bare316||p.shields.length||p.gold||p.owned320.length)throw Error('duplicação');
+               p.invuln=0;receiveDamage17(1e7,p.x+100,p.y);if(!inVillage||p.lives327!==1||p.hp<=0)throw Error('última');
+               toggleInventory();setInvTab('weapons');setInvTab('stats');return [p.name,p.hp,p.weapons.length,p.lives327]
+              }));await shot(3800)
+             }else if(pair===382){
+              console.log('PARTIDA',await page.evaluate(()=>{
+               let old=Math.random,p=player;
+               try{
+                Math.random=()=>.081;if(roll327(.08))throw Error('sorte');
+                Math.random=()=>.079;for(let i=0;i<10;i++)roll327(.08);if(p.lives327!==7)throw Error('limite');
+                p.lives327=1;Math.random=old;
+                let id=Object.keys(DUNGEONS)[0];unlockedBiomes=20;startDungeon(id);
+                if(!dungeonMode)throw Error('masmorra');enemies=[];trail24.step=trail24.groups.length;trail24.seal=null;trail24.active=false;
+                Math.random=()=>.041;update(.01);update(.01);if(p.lives327!==2)throw Error('sala '+p.lives327);
+                Math.random=old;changeBiome('village');changeBiome('0');biomeStage=10;
+                enemies=[];trail24.step=trail24.groups.length;trail24.seal=null;trail24.active=false;Math.random=()=>.191;update(.01);update(.01);
+                if(p.lives327!==3)throw Error('portal '+p.lives327);
+                return [p.lives327,portals.map(t=>t.label)]
+               }finally{Math.random=old}
+              }))
+             }else{
+              console.log('PARTIDA',await page.evaluate(i=>{
+               if(i===384)enter27(4,621,670);
+               let h=homes326().find(k=>i===381?k.o.style324==='inn':k.o.role==='home');
+               if(!h)throw Error('hospedagem');player.x=h.x;player.y=h.y;update(.01);enterStore326(h);
+               if(!interior20.active||document.getElementById('bank327').hidden)throw Error('entrar');
+               player.gold=440;giveGem326(1);player.potions=8;player.lives327=i===384?2:1;return [h.name,h.place]
+              },pair));await page.click('#bank327');await shot(pair*10);
+              console.log('PARTIDA',await page.evaluate(()=>{
+               let p=player;if(!p.safe327?.door)throw Error('salvar');
+               closeInterior20();changeBiome('village');changeBiome('0');p.invuln=99;p.gold+=240;giveGem326(2);p.potions-=3;
+               p.weapons.push(normalizeWeapon({...p.equippedWeapon,id:'lostBlade',name:'Espada perdida'}));equipWeapon('lostBlade');
+               p.owned320.push(66);p.worn320[0]=66;
+               return [p.equippedWeapon.name,p.safe327.name,saveGame()]
+              }));await reload();
+              console.log('PARTIDA',await page.evaluate(i=>{
+               let p=player;p.invuln=0;receiveDamage17(1e7,p.x+13,p.y);
+               if(i===384){if(inVillage||atlas27)throw Error('vida extra');p.invuln=0;receiveDamage17(1e7,p.x+13,p.y)}
+               if(p.lives327!==1||p.equippedWeapon.id==='lostBlade'||p.weapons.length!==1||p.gold!==440||p.gems.length!==1||p.worn320[0]!==0||p.potions!==5||!homes326().some(h=>h.id===p.safe327.door&&near299(p,h)<7))throw Error('abrigo '+[p.x,p.y,p.safe327.name,p.weapons.length,p.gold,p.gems.length,p.potions,p.worn320[0]]);
+               return [p.safe327.name,p.gold,p.potions,p.equippedWeapon.name,p.lastLoss327]
+              },pair));await wait(2)
+             }
+            }
+           }else if(pair>=370){
              const openKing=async()=>{await page.evaluate(()=>{let f=document.querySelector('#birth'),field=f.elements[0];field.value='1635';field.dispatchEvent(new Event('input',{bubbles:true}));f.requestSubmit()});await page.waitForFunction(()=>running&&crowned14()&&unlockedBiomes===20)};
             const direct=async()=>{await openKing();await page.waitForSelector('#dest13[open] [data-go=royalFight]');};
             const click=async key=>page.click('#dest13[open] [data-go='+key+']');
