@@ -2,7 +2,7 @@ name: Validar Vilas, lojas e corrida V29.25
 on:
   push:
     branches: [testes/partida-v297]
-    paths: [reinos2925.html, .github/workflows/vilas2925.yml]
+    paths: [reinos2925.html]
 permissions:
   contents: read
 jobs:
@@ -222,11 +222,11 @@ jobs:
             });
            
            
-            await page.evaluate(()=>tap(0));await wait(2);await shot(2021);
+            await page.evaluate(()=>tap(0));await page.waitForSelector('#dest13[open] .goods325');await shot(2021);
             console.log('PARTIDA',await page.evaluate(()=>{
              let p=stalls325()[0],o=offerings325(p,0)[0],gold=player.gold;
              if(!document.querySelector('#dest13[open] [data-go=pick0]'))throw Error('botão A '+near13()?.name);
-             if(focused().dataset.go!=='pick0')throw Error('foco '+focused().dataset.go);
+             tap(15);if(focused().dataset.go!=='pick1')throw Error('direita '+focused().dataset.go);tap(14);if(focused().dataset.go!=='pick0')throw Error('foco '+focused().dataset.go);
              tap(0);if(focused().dataset.go!=='buy')throw Error('confirmar '+focused().dataset.go);tap(0);
              if(!have325(o)||player.gold!==gold-o.cost||purchase325(p,o))throw Error('transação');
              let g=player.gold;if(purchase325(p,offerings325(p,1)[0])||player.gold!==g)throw Error('saldo');
@@ -234,7 +234,7 @@ jobs:
              equipWeapon(o.item.id);saveGame();return [o.item.name,g]
             }));await page.reload();await page.waitForSelector('#folk296');await page.click('#continue1811');await page.waitForFunction(()=>running&&player);await wait(2);
             console.log('PARTIDA',await page.evaluate(()=>{
-             if(!player.equippedWeapon.id.startsWith('craft325')||player.gold!==35||player.y>=0)throw Error('save '+[player.gold,player.y,player.equippedWeapon.id]);
+             if(!player.equippedWeapon.id.startsWith('craft325')||player.gold!==150-offerings325(stalls325()[0],0)[0].cost||player.y>=0)throw Error('save '+[player.gold,player.y,player.equippedWeapon.id]);
              enter27(9,547,-139);player.gold=5000;
              let ids=[];for(let [j,k] of [[1,0],[1,1],[1,2],[2,0],[2,1],[2,2],[3,0],[3,4]]){
               let p=stalls325()[j];player.x=p.x;player.y=p.y;update(.01);activate13();let o=offerings325(p,0)[k],g=player.gold;
@@ -244,14 +244,14 @@ jobs:
              return ids
             }));await wait(3);await shot(2022)
            }else if(pair===203){
-            await start('Cora','kaelen',0);await wait(3);
+            await start('Cora','kaelen',0);await page.evaluate(()=>{turn323=0});await wait(4);
             console.log('PARTIDA',await page.evaluate(()=>{
              function run(){
               resetInput();player.x=-1150;player.y=1575;turn323=0;keys.w=true;
               let steps=[];for(let k=0;k<170;k++){let y=player.y;update(.02);if(k===45||k===158)steps.push(y-player.y)}
               keys.w=false;keys.d=true;update(.02);steps.push(pace325?.v);resetInput();return steps
              }
-             let a=run();document.querySelector('#autoBtn325').click();let b=run();if(a[1]<a[0]*1.5||a[2]!==1||b[1]>b[0]*1.1||auto325)throw Error('ritmo '+JSON.stringify([a,b,player.x,player.y]));
+             let a=run();document.querySelector('#autoBtn325').click();let b=run();if(a[0]<1||b[0]<1||a[1]<a[0]*1.5||a[2]!==1||b[1]>b[0]*1.1||auto325)throw Error('ritmo '+JSON.stringify([a,b,player.x,player.y,kingdoms22.diagnose().camYaw]));
              enter27(5,-1150,-700);for(let k=0;k<15;k++)update(.02);
              if(player.x>-1000||player.y>-600)throw Error('limites');saveGame();return [a,b,player.x,player.y]
             }));await wait(3);await shot(2030);
@@ -264,7 +264,7 @@ jobs:
              console.log('PARTIDA',await page.evaluate(i=>{
               if(i===20)changeBiome('village');else enter27(i,700,465);
               let a=obstacles.town325,p=a.land;
-              player.x=p.x;player.y=p.y+(p.y<550?165:-165);turn323=p.y<550?0:2;
+              player.x=p.x;player.y=p.y+(p.y<550?292:-292);turn323=p.y<550?0:2;
               return [i,p.name,player.x,player.y,obstacles.length]
              },i));await wait(3);await shot(pair*10+n)
             }
