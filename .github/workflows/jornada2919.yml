@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pair: [0,1,2,8,9,10,11,12,13,14,15]
+        pair: [0,2,10,11,12,13,14,15,16,8,9]
     env:
       PAIR: ${{ matrix.pair }}
     runs-on: ubuntu-24.04
@@ -328,11 +328,31 @@ jobs:
            console.log('PARTIDA',await page.evaluate(()=>{
             if(document.querySelector('#birth input').value!=='1635')throw Error('teclado');
             let out=[];for(let i=0;i<5&&document.activeElement!==document.querySelector("#birth button");i++){press319(13);out.push(document.activeElement.id||document.activeElement.tagName)}
-            if(document.activeElement!==document.querySelector('#birth button'))throw Error('botão '+out);
+            if(document.activeElement!==document.querySelector('#birth button')||!['sex13','start-rank-select','folk296','class299'].every(v=>out.includes(v)))throw Error('botão '+out);
             press319(0);if(!running||!crowned14())throw Error('iniciar');
             press319(9);if(!isPaused())throw Error('pausa');press319(1);press319(8);if(!isPaused())throw Error('mochila');press319(1);
             return ['jornada completa pelo controle',out]
            }));await wait();await shot(150)
+           }else if(pair===16){
+           await start('1635','kaelen',0);
+           await page.evaluate(()=>{
+            let pad={id:'Teste padrão',buttons:Array.from({length:17},()=>({pressed:false,value:0})),axes:[0,0,0,0]};
+            Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>[pad]});
+            window.stick318=(buttons=[],axes=[0,0,0,0])=>{pad.axes=axes;pad.buttons.forEach((b,i)=>{b.pressed=buttons.includes(i);b.value=Number(b.pressed)});pad23.poll(.016)};
+            stick318();stick318()
+           });
+           
+           console.log('PARTIDA',await page.evaluate(()=>{
+            let press=i=>{stick318([i]);stick318()},el=()=>document.activeElement;
+            press(8);for(let i=0;i<3;i++)press(4);
+            if(invTab!=='pets')throw Error('companheiros '+invTab);
+            let find=txt=>{for(let i=0;i<94;i++){if((el().getAttribute('onclick')||'').includes(txt))return press(0);press(7)}throw Error('item '+txt)};
+            find("selectOrBuyMount('tiger')");find("selectPet('wolf')");
+            if(pet.type!=='wolf'||player.mountType!=='tiger')throw Error('troca');
+            press(3);press(15);find('cyclePreviewPace19');press(0);
+            return [pet.type,player.mountType,previewPace19,kingdoms22.preview()]
+           }));await shot(160);
+           await page.evaluate(()=>{stick318([1]);stick318();if(isPaused())throw Error('sair');worldClock24=830;stick318([],[-.3,.8,0,0])});await wait(3);await shot(161)
            }
            }catch(e){failed++;console.log('FALHOU',r,e.stack.slice(0,470));console.log('FOTO9:'+(await page.screenshot({type:'jpeg',quality:53}).catch(()=>Buffer.alloc(0))).toString('base64'))}
            finally{await page.close()}
