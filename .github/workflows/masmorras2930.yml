@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pair: [430,431]
+        pair: [430,431,432,433,434,435,436]
     env:
       PAIR: ${{ matrix.pair }}
     runs-on: ubuntu-24.04
@@ -58,7 +58,7 @@ jobs:
             const w=(fn,arg=null,t=85000)=>p.waitForFunction(fn,arg,{timeout:t,polling:160}),say=async msg=>{await p.fill('#msg294',msg);await p.click('#send294 button')};
             const trace=async()=>console.log('PARTIDA',lead,await p.evaluate(()=>[document.querySelector('#status291')?.textContent,document.querySelector('#hint330')?.textContent,party294.here330(),inVillage,dungeonMode?.room,trail24?.step,trail24?.seal?.time,enemies.map(o=>[o.name,o.hp,o.partyId]),kingdoms22.diagnose().broken]));
             try{
-            if(id)await p.evaluate(()=>unlockedBiomes=20);
+            if(id)await p.evaluate(()=>{unlockedBiomes=20;document.querySelectorAll('#pick330 option').forEach(o=>o.disabled=false)});
             if(lead){
              await p.selectOption('#pick330',String(id));await p.click('#invite330');
              await w(()=>!document.querySelector('#launch330').disabled);
@@ -73,19 +73,19 @@ jobs:
             console.log('PARTIDA dois aventureiros na primeira sala',lead);
             if(lead){
              await w(()=>{let other=false;party294.draw(o=>other=o.x>0);return other});
-             for(let room=1;room<=(id===0?3:6);room++){
+             for(let room=1;room<=[3,4,4,5,6][id];room++){
               for(let step=0;step<3;step++){
                await w(([r,i])=>dungeonMode?.room===r&&trail24.step===i,[room,step]);
-               await p.evaluate(()=>{let z=trail24,g=z.groups[z.step];player.x=g.at.x;player.y=g.at.y;advance24()});
+               await p.evaluate(()=>{let z=trail24,g=z.groups[z.step];player.x=g.at.x;player.y=g.at.y;if(!enemies.some(e=>e.hp>0))advance24()});
                await w(()=>enemies.some(e=>e.hp>0));
-               if(room===(id===0?3:6)&&step===2)break;
+               if(room===[3,4,4,5,6][id]&&step===2)break;
                await p.evaluate(()=>{for(let e of [...enemies])damageEnemy(e,9999999)});
                if(step===0){
                 await w(()=>!!trail24.seal);
                 await p.evaluate(()=>{let z=trail24,q=z.seal;player.x=q.x;player.y=q.y;for(let i=0;i<100&&z.seal;i++){pulse316(z,.04);for(let e of enemies)if(e.hp>0)damageEnemy(e,999999)}});
                }
               }
-              if(room!==(id===0?3:6)){
+              if(room!==[3,4,4,5,6][id]){
                await w(()=>portals.some(o=>o.target==='room24'));
                console.log('PARTIDA portal',room);await p.evaluate(()=>changeBiome('room24'))
               }
@@ -93,6 +93,7 @@ jobs:
             }
             await w(()=>enemies.some(e=>e.hp>0&&e.isBoss),null,245000);
             let boss=await p.evaluate(()=>{let e=enemies.find(o=>o.isBoss);return [e.name,e.hp,e.maxHp,e.partyId]});console.log('PARTIDA chefe',lead,boss);
+            console.log('PARTIDA multiplicador',lead,await p.evaluate(()=>{let e=enemies.find(o=>o.isBoss);if(e.factor330<3.4)throw Error('sem modo extremo');return e.factor330}));
             if(!lead){
              await p.evaluate(()=>{let e=enemies.find(o=>o.isBoss);player.x=e.x;player.y=e.y+58;player.aimAngle=-Math.PI/2;doAttack();damageEnemy(e,Math.round(e.maxHp*.1))});
              await w(()=>enemies.some(e=>e.isBoss&&e.hp<e.maxHp));
@@ -100,8 +101,9 @@ jobs:
             }else{
              await w(()=>enemies.some(e=>e.isBoss&&e.hp<e.maxHp));console.log('PARTIDA anfitrião recebeu dano do convidado',await p.evaluate(()=>enemies.find(e=>e.isBoss)?.hp));
              await p.evaluate(()=>{let e=enemies.find(o=>o.isBoss);player.x=e.x;player.y=e.y+59;player.aimAngle=-Math.PI/2;doAttack();damageEnemy(e,Math.round(e.maxHp*.16))});
-             await p.waitForTimeout(2600);await shot(pair*10+2);
-             await p.evaluate(()=>{let e=enemies.find(o=>o.isBoss);if(e)damageEnemy(e,9999999)});
+             await w(()=>{let b=document.querySelector('#meter330');return !b.hidden&&/Argo [1-9]/.test(b.textContent)&&/Brisa [1-9]/.test(b.textContent)});
+             console.log('PARTIDA contribuição simultânea',await p.textContent('#meter330'));await p.waitForTimeout(1500);await shot(pair*10+2);
+             await p.evaluate(()=>{let e=enemies.find(o=>o.isBoss);if(e)for(let i=0;i<5;i++)damageEnemy(e,9999999)});
              await w(()=>portals.some(e=>e.target==='room24'));await p.evaluate(()=>changeBiome('room24'))
             }
             await w(id=>!dungeonMode&&ensureV13().dungeonClears[id]===1,id);
@@ -111,7 +113,7 @@ jobs:
             await p.waitForTimeout(2000)
             }catch(e){await trace();throw e}
            };
-           if(pair===432||pair===433){
+           if(pair>=432&&pair<=436){
             let second=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
             const guest=await second.newPage({viewport:{width:920,height:640}});guest.setDefaultTimeout(65000);
             guest.on('dialog',d=>d.accept());guest.on('pageerror',e=>{failed++;console.log('ERRO',e.stack.slice(0,245))});
@@ -123,8 +125,8 @@ jobs:
             }));
             await page.click('#make291');await page.waitForFunction(()=>!!document.querySelector('#code291').textContent);
             await guest.fill('#room291',await page.textContent('#code291'));await guest.click('#join291');
-            await Promise.all([page,guest].map(p=>p.waitForFunction(()=>document.querySelector('#count291').textContent.startsWith('2 /'))));await shot(pair*10);
-            await Promise.all([dungeon(page,true,pair===433?4:0),dungeon(guest,false,pair===433?4:0)])
+            await Promise.all([page,guest].map(p=>p.waitForFunction(()=>document.querySelector('#count291').textContent.startsWith('2 /'),null,{polling:220,timeout:70000})));await shot(pair*10);
+            await Promise.all([dungeon(page,true,pair-432),dungeon(guest,false,pair-432)])
             }finally{await second.close()}
            }else if(pair===430||pair===431){
             const host=pair===430,fs=require('fs'),net=require('net');
