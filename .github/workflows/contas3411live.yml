@@ -1,0 +1,110 @@
+name: Validar perfis e personagens V29.41.1 no Pages
+on:
+  push:
+    branches: [testes/partida-v297]
+    paths: [.github/workflows/contas3411live.yml]
+permissions:
+  contents: read
+jobs:
+  chromium:
+    strategy:
+      fail-fast: false
+      matrix:
+        pair: [1]
+    env:
+      PAIR: ${{ matrix.pair }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 19
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: cdff45984531607962af8132348bec6a745f4b57
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /versao.json
+            /jogar.html
+            /firebase-public.json
+            /reinos29411.html
+            /firebase/firestore.rules
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Preparar navegador
+        run: |
+          npm install --no-save playwright@1.56.1
+          google-chrome --version
+      - name: Verificar privacidade e progresso no Chrome
+        run: |
+          mkdir evidencias
+          for file in firebase-public.json reinos29411.html jogar.html versao.json; do
+            for n in {1..24}; do
+              curl -fsSL "https://kingoffjoss.github.io/kingoffjoss/$file?confirmacao=29381-$GITHUB_RUN_ID-$n" -o /tmp/arquivo && cmp -s "$file" /tmp/arquivo && break
+              sleep 5
+            done
+            cmp "$file" /tmp/arquivo
+          done
+          echo "PARTIDA conteúdo publicado confirmado"
+          cat > teste.cjs <<'JS'
+          const {chromium}=require('playwright');
+          
+          (async()=>{
+           const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows']});
+           let failed=0;
+           const pair=Number(process.env.PAIR);for(let r=pair%6;r<pair%6+1;r++){
+           const original=browser.newPage.bind(browser);browser.newPage=async opts=>{const p=await original(opts);await p.addInitScript(()=>{let raf=requestAnimationFrame.bind(window);window.requestAnimationFrame=f=>{if(f.name==='loop'){window.tickTest339=f;return 1}return raf(f)}});return p};const page=await browser.newPage({viewport:{width:970,height:690}});
+           page.setDefaultTimeout(120000);
+           page.on('pageerror',e=>{console.log('ERRO',e.stack.slice(0,350));failed++});page.on('console',e=>{if(/^(CASO|DIAG)/.test(e.text()))console.log(e.text().slice(0,380));else if(e.type()==='error'||e.type()==='warning'&&/recupera|falha|Error|ReferenceError/i.test(e.text()))console.log('ERRO',e.text().slice(0,260))});
+           page.on('dialog',d=>d.type()==='confirm'?d.accept():d.dismiss());
+           try{
+           await page.goto('https://kingoffjoss.github.io/kingoffjoss/jogar.html');await page.waitForSelector('#folk296',{state:'attached',timeout:35000});
+           const ok=await page.evaluate(()=>vault332.ready);
+           if(ok!==true)throw Error('Configuração diferente da publicada');
+           await page.evaluate(()=>document.querySelector('#profile332').click());
+           await page.waitForSelector('#login332[open]');
+           console.log('CASO acesso publicado',await page.title(),await page.locator('#title332').innerText());
+           const issue=await page.evaluate(()=>vault332.availability());
+           console.log('CASO serviço no Firebase',issue||'Disponível para tentativa de login');
+           if(!await page.locator('#online341').isVisible())throw Error('aba online oculta');
+           const modules=await page.evaluate(async()=>{
+            const config=await (await fetch('./firebase-public.json',{cache:'no-store'})).json();
+            const [app,A,F]=await Promise.all(['app','auth','firestore'].map(n=>import('https://www.gstatic.com/firebasejs/11.10.0/firebase-'+n+'.js')));
+            const instance=app.initializeApp({...config,authDomain:config.projectId+'.firebaseapp.com'},'validar');
+            const auth=A.initializeAuth(instance,{persistence:A.inMemoryPersistence});
+            const db=F.getFirestore(instance);
+            const valid=auth.app.options.appId===config.appId&&db.app.options.projectId==='reinosdeambar-e0a51';
+            await app.deleteApp(instance);
+            return valid
+           });
+           if(!modules)throw Error('projeto Firebase');
+           console.log('CASO SDK Web, Auth e Firestore inicializados com o projeto correto');
+           if(ok)await page.evaluate(()=>document.querySelector('#local341').click());
+           await page.evaluate(()=>{
+            document.querySelector('#new332').click();
+            document.querySelector('#email332').value='teste@example.test';
+            document.querySelector('#pass332').value=document.querySelector('#check332').value='teste-de-perfil-341';
+            document.querySelector('#identity332').requestSubmit()
+           });
+           await page.waitForFunction(()=>vault332.signed,null,{polling:100,timeout:20000});
+           await page.evaluate(()=>{
+            document.querySelector('#folk296').value='1';document.querySelector('#class299').value='mage';
+            const f=document.querySelector('#birth'),el=f.elements[0];el.value='Aria';el.dispatchEvent(new Event('input',{bubbles:true}));f.requestSubmit();
+           });
+           await page.waitForFunction(()=>running&&!!player,null,{polling:100,timeout:25000});
+           const state=await page.evaluate(async()=>{const v=vault332;
+            player.gold=471;saveGame();await v.finish();
+            return v.entries()
+           });
+           if(state[0]?.name!=='Aria')throw Error('personagem');
+           console.log('CASO conta local e personagem no jogo publicado');
+           await page.reload();await page.waitForSelector('#folk296',{state:'attached'});
+           const persisted=await page.evaluate(async()=>{await vault332.login('teste@example.test','teste-de-perfil-341',false,false,()=>null);return vault332.entries()});
+           if(persisted[0]?.name!=='Aria')throw Error('reabrir');
+           console.log('CASO personagem reaberto');
+           }catch(e){failed++;console.log('FALHOU',r,e.stack.slice(0,470));console.log('FOTO9:'+(await page.screenshot({type:'jpeg',quality:53}).catch(()=>Buffer.alloc(0))).toString('base64'))}
+           finally{await page.close()}
+           }
+           await browser.close();if(failed)process.exitCode=1
+          })().catch(e=>{console.error(e);process.exit(1)})
+          JS
+          node teste.cjs
