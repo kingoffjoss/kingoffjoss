@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pair: [400,401,402,403,404,405,390,391,392,393,394,395,380,381,383,384,370,372,350,352]
+        pair: [402,401,396,400,403,404,393,390,391,392,394,395,383,384,405,350,352,370]
     env:
       PAIR: ${{ matrix.pair }}
     runs-on: ubuntu-24.04
@@ -120,6 +120,21 @@ jobs:
              }else if(pair===393){
               console.log('PARTIDA',await page.evaluate(()=>{let p=player;for(let id of ['p21_sol','sol318'])if(!move328(false,'weapons',p.weapons.find(o=>o.id===id)))throw Error(id);closeInterior20();return [p.vault328.weapons.length,saveGame()]}));
               await page.reload();await page.waitForSelector('#folk296');await direct();console.log('PARTIDA',await page.evaluate(()=>{if(player.weapons.some(o=>['sol318','p21_sol'].includes(o.id))||player.vault328.weapons.length!==2)throw Error('duplicou');return player.vault328.weapons.map(w=>w.name)}))
+             }else if(pair===396){
+             await page.evaluate(()=>{
+             const pad={id:'Controle padrão',buttons:Array.from({length:17},()=>({pressed:false,value:0})),axes:[0,0,0,0]};
+             Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>[pad]});
+             window.joy=(buttons=[],axes=[0,0,0,0])=>{pad.axes=axes;pad.buttons.forEach((b,i)=>{b.pressed=buttons.includes(i);b.value=Number(b.pressed)});pad23.poll(.023)};
+             window.tap=i=>{joy([i]);joy()};window.focused=()=>document.activeElement;
+             joy();joy();
+            });
+             console.log('PARTIDA',await page.evaluate(()=>{
+              tap(4);let d=document.querySelector('#vault328');if(!d?.open)throw Error('LB');
+              let old=document.activeElement;tap(13);if(old===document.activeElement)throw Error('direção');
+              let b=d.querySelector('[data-transfer=count]');b.focus();tap(0);
+              if(player.vault328?.gold!==1)throw Error('A '+document.activeElement.outerHTML.slice(0,128));tap(1);
+              if(d.open||!interior20.active)throw Error('B');return ['LB','direção','A','B']
+             }))
              }else if(pair===395){
               console.log("PARTIDA",await page.evaluate(()=>{let p=player;bank327();let old=Storage.prototype.setItem;Storage.prototype.setItem=()=>{throw Error('quota')};let ok;try{ok=move328(false,'count','gold',100)}finally{Storage.prototype.setItem=old}if(ok||p.gold!==150||p.safe327.gold!==150||p.vault328?.gold)throw Error('rollback');return 'falha segura'}))
              }
