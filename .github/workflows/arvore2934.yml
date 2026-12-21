@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pair: [470,471,472]
+        pair: [470,471,472,473,474,475,476,477]
     env:
       PAIR: ${{ matrix.pair }}
     runs-on: ubuntu-24.04
@@ -82,6 +82,31 @@ jobs:
            }else if(pair===472){
             let url=page.url();await page.goto(url.replace('reinos2934.html','reinos2933.html'));await page.waitForSelector('#folk296');await start('Cora','ranger',2,'Feminino');let old=await page.evaluate(()=>{player.gold=890;saveGame();return [player.baseRank,player.maxMp,player.spells.length].join()});await page.goto(url);await page.waitForSelector('#continue1811');await page.click('#continue1811');await page.waitForFunction(()=>running);await wait(1);
             await log();await page.evaluate(old=>{if(!player.order334?.veteran||player.gold!==890||[player.baseRank,player.maxMp,player.spells.length].join()!==old)throw Error('migração '+old)},old)
+           }else if(pair>=473&&pair<=475){
+            const r=[2,7,8][pair-473];
+            await start('Lua',['ranger','paladin','assassin'][pair-473],r,r!==8?'Feminino':'Masculino');await wait(1);await join();await log();
+            await page.evaluate(()=>{player.invuln=60;pc17().stamina=100});
+            await page.keyboard.press('Space');await page.keyboard.press('Space');await wait(3);
+            console.log('PARTIDA voo',await page.evaluate(()=>{let c=pc17();if(!wings334.active()||!(c.stamina<100)||!(high15()>0))throw Error('decolagem '+[wings334.active(),c.stamina,high15(),c.air15]);return [high15(),c.stamina,wings334.info().skill]}));await shot(pair*10);
+            await page.keyboard.press('Space');await page.waitForFunction(()=>!wings334.active()&&!wings334.height());
+            console.log('PARTIDA aéreo',await page.evaluate(()=>{
+             startArenaMatch();player.invuln=999;pc17().stamina=100;let e=enemies[0];e.hp=e.maxHp=900000;e.x=player.x;e.y=player.y-25;
+             jump15();jump15();for(let i=0;i<15;i++)wings334.tick(.03);
+             player.attackCd=0;doAttack();let hp=e.hp,mp=player.mp;
+             if(hp>=900000||!wings334.active())throw Error('ataque '+[hp,player.attackCd,wings334.active(),player.aimAngle]);
+             power299();for(let i=0;i<10;i++)wings334.tick(.03);let st=ec17(e).effects;
+             if(mp===player.mp||!(e.hp<hp)||!(player.destiny.r===2?st.freeze:player.destiny.r===7?pc17().barrier:st.burn))throw Error('poder '+[e.hp,hp,mp,player.mp,Object.keys(st)]);
+             let once=player.mp;if(wings334.active())power299();if(player.mp!==once)throw Error('recarga');
+             return [900000-hp,hp-e.hp,Object.keys(st),mp-once,wings334.active()]
+            }));await wait(1);await shot(pair*10+1);
+            await page.evaluate(()=>{pc17().stamina=.12;for(let i=0;i<20;i++)wings334.tick(.04);if(wings334.active()||wings334.height()||kingdoms22.diagnose().broken)throw Error('pouso')});await log()
+           }else if(pair===476){
+            await start('Terra','kaelen',1);await wait(1);
+            await page.evaluate(()=>{jump15();jump15();wings334.toggle();if(wings334.active()||!pc17().air15)throw Error('orc voador')});await join();
+            await page.keyboard.press('F9');await page.waitForSelector('#evo333[open]');await shot(4760);await log()
+           }else if(pair===477){
+            await page.evaluate(()=>{let f=document.querySelector('#birth'),field=f.elements[0];field.value='1635';field.dispatchEvent(new Event('input',{bubbles:true}));f.requestSubmit()});await page.waitForFunction(()=>running&&crowned14()&&unlockedBiomes===20);if(await page.locator('[data-go=resume]').isVisible())await page.click('[data-go=resume]');await page.waitForFunction(()=>!isPaused());await wait(1);
+            await page.click('#guild291');await shot(4770);await page.evaluate(()=>{if(order334.state().grade!==8||player.spells.length<11||order334.waiting())throw Error('rei')});await log()
            }
            }catch(e){failed++;console.log('FALHOU',r,e.stack.slice(0,470));console.log('FOTO9:'+(await page.screenshot({type:'jpeg',quality:53}).catch(()=>Buffer.alloc(0))).toString('base64'))}
            finally{await page.close()}
