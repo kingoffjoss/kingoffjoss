@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pair: [3,4,5,6,7,29,31,15,23,28]
+        pair: [34,35,36,23,27,29,31,15,7]
     env:
       PAIR: ${{ matrix.pair }}
     runs-on: ubuntu-24.04
@@ -496,6 +496,42 @@ jobs:
             for(let i=pair===30?0:10;i<(pair===30?10:20);i++){
             console.log('PARTIDA',await page.evaluate(i=>{player.left15=null;equipWeapon('trono320_'+i);player.auto316=false;draw316();return [player.equippedWeapon.name,number316(player.equippedWeapon)]},i));await wait(1);if([1,2,7,13,14,16,18].includes(i))await shot(400+i)}
            }else{await page.evaluate(()=>{setInvTab('spells');toggleInventory()});await shot(331)}
+           }else if(pair>=34&&pair<=36){
+           await start("1635","kaelen",0);
+           await page.evaluate(()=>{sail295(2);enemies=[];player.invuln=60;worldClock24=850;player.x=800;player.y=687;player.auto316=false;player.left15=null;equipWeapon('trono320_14');draw316()});
+           await wait(2);
+           if(pair===34){
+            await page.mouse.move(680,319);await wait(1);await shot(341);
+            console.log('PARTIDA',await page.evaluate(()=>{
+            let checks=[],p=player;
+            for(let i of [13,14,15,16]){
+            p.swingTimer=0;equipWeapon('trono320_'+i);p.attackCd=0;projectiles=[];
+            kingdoms22.aim({clientX:640,clientY:303});let a=p.aimAngle;doAttack();
+            if(!projectiles.length)throw Error('projétil '+i);
+            let o=projectiles[0];if(angleDiff17(Math.atan2(o.vy,o.vx),a)>.0001)throw Error('mira');
+            checks.push([p.equippedWeapon.kind,a.toFixed(3)])
+            }
+            p.swingTimer=0;projectiles=[];let j=p.spells.findIndex(s=>s.id==='s1');p.equippedSpells[0]=j;p.spellCds[0]=0;kingdoms22.aim({clientX:395,clientY:291});let a=p.aimAngle;castEquippedSpell(0);let o=projectiles[0];
+            if(!o||angleDiff17(Math.atan2(o.vy,o.vx),a)>.0001)throw Error("feitiço");checks.push(['magia',a.toFixed(3)]);if(checks[0][1]===checks.at(-1)[1])throw Error('cursor parado');
+            return checks
+            }));await wait();await shot(342)
+           }else if(pair===35){
+            console.log('PARTIDA',await page.evaluate(()=>{
+            let list=[];for(let i=0;i<4;i++){let e=spawn299(660+76*i,554,0);special316(e,6+i);ec17(e).cool=99;e.spd=0;list.push(e.name)}
+            duel26().target=enemies[2];return list
+            }));await wait();await shot(351);await wait(3);await shot(352)
+           }else{
+            console.log('PARTIDA',await page.evaluate(()=>{
+            let a=spawn299(560,520),b=spawn299(555,510),boss=spawn299(563,520,0,true),o={x:560,y:520,r:46,type:0};special316(a,6);special316(b,9);let list=[a,b,boss],snap=()=>list.map(e=>e.hp),before=snap();
+            damageTrap320(o,false);if(String(snap())!==String(before))throw Error('inativa');
+            damageTrap320(o,true);let after=snap();if(after.some((v,i)=>v>=before[i]))throw Error('imune');
+            damageTrap320(o,true);if(String(snap())!==String(after))throw Error('repetiu');
+            damageTrap320(o,false);damageTrap320(o,true);if(a.hp>=after[0])throw Error('ciclo');
+            o.type=1;a.hp=1;let k=player.totalKills;damageTrap320(o,false);damageTrap320(o,true);
+            if(a.hp>0||player.totalKills<=k)throw Error('abate');
+            return [before,after,snap(),player.totalKills]
+            }));await wait();await shot(361)
+           }
            }
            }catch(e){failed++;console.log('FALHOU',r,e.stack.slice(0,470));console.log('FOTO9:'+(await page.screenshot({type:'jpeg',quality:53}).catch(()=>Buffer.alloc(0))).toString('base64'))}
            finally{await page.close()}
