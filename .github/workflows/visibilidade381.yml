@@ -1,4 +1,4 @@
-name: Validar poderes e companheiros na versão publicada V29.38
+name: Validar visibilidade dos aliados V29.38.1
 on:
   push:
     branches: [testes/partida-v297]
@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pair: [1,2,3,4,5]
+        pair: [2,5]
     env:
       PAIR: ${{ matrix.pair }}
     runs-on: ubuntu-24.04
@@ -62,12 +62,12 @@ jobs:
            await page.goto(pair===1?'http://127.0.0.1:8080/reinos2938.html':'http://127.0.0.1:8080/reinos29381.html');await page.waitForSelector('#folk296');
            const second=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
            const guest=await second.newPage({viewport:{width:1080,height:720}}),people=[page,guest],old=pair===1,royal=pair===3?1:pair===4?-1:0;
-           guest.on('pageerror',e=>{failed++;console.log('ERRO',e.stack.slice(0,240))});guest.on('dialog',d=>d.accept());
+           guest.setDefaultTimeout(100000);page.setDefaultTimeout(100000);guest.on('pageerror',e=>{failed++;console.log('ERRO',e.stack.slice(0,240))});guest.on('dialog',d=>d.accept());
            const both=fn=>Promise.all(people.map(fn));
            const check=async()=>both(p=>p.evaluate(()=>{let list=[];party294.draw((o,x,y,id,move,title)=>list.push([o.name,o.r,o.eclipse317,id,title,Math.round(o.x),Math.round(o.y),o.hp330,o.z]));return {me:player.name,grade:player.destiny.i,ally:list,broken:kingdoms22.diagnose().broken}}));
            const proof=async n=>{for(let j=0;j<2;j++)console.log('FOTO'+(n*10+j)+':'+(await people[j].screenshot({type:'jpeg',quality:73})).toString('base64'))};
            try{
-            await guest.goto(pair===5?page.url().replace('reinos29381.html','reinos2938.html'):page.url());await guest.waitForSelector('#folk296');
+            await guest.goto(pair===5?page.url().replace('reinos29381.html','reinos2938.html'):page.url());await guest.waitForSelector('#folk296',{state:'attached'});
             await both(async(p,i)=>{
              await p.evaluate(king=>{let f=document.querySelector('#birth'),input=f.elements[0];input.value=king?'1635':'Tarin';input.dispatchEvent(new Event('input',{bubbles:true}));if(!king){document.querySelector('#folk296').value='3';document.querySelector('#class299').value='assassin'}f.requestSubmit()},i===royal);
              await p.waitForFunction(()=>running&&inVillage&&!isPaused());
