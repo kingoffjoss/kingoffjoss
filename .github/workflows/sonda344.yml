@@ -1,0 +1,70 @@
+name: Validar aventuras e navegação sonda344
+on:
+  push:
+    branches: [testes/partida-v297]
+    paths: [.github/workflows/sonda344.yml]
+permissions:
+  contents: read
+jobs:
+  chromium:
+    strategy:
+      fail-fast: false
+      matrix:
+        pair: [1]
+    env:
+      PAIR: ${{ matrix.pair }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 19
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Preparar navegador
+        run: |
+          npm install --no-save playwright@1.56.1
+          google-chrome --version
+      - name: Verificar navegação da torre no Chrome
+        run: |
+          mkdir evidencias
+          cat > teste.cjs <<'JS'
+          const {chromium}=require('playwright');
+          
+          (async()=>{
+           const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows']});
+           let failed=0;
+           const pair=Number(process.env.PAIR);for(let r=pair%6;r<pair%6+1;r++){
+           const original=browser.newPage.bind(browser);browser.newPage=async opts=>{const p=await original(opts);await p.addInitScript(()=>{let raf=requestAnimationFrame.bind(window);window.requestAnimationFrame=f=>{if(f.name==='loop'){window.tickTest339=f;return 1}return raf(f)}});return p};const page=await browser.newPage({viewport:{width:970,height:690}});
+           page.setDefaultTimeout(120000);
+           page.on('pageerror',e=>{console.log('ERRO',e.stack.slice(0,350));failed++});page.on('console',e=>{if(/^(CASO|DIAG)/.test(e.text()))console.log(e.text().slice(0,380));else if(e.type()==='error'||e.type()==='warning'&&/recupera|falha|Error|ReferenceError/i.test(e.text()))console.log('ERRO',e.text().slice(0,260))});
+           page.on('dialog',d=>d.type()==='confirm'?d.accept():d.dismiss());
+           try{
+           await page.goto('https://kingoffjoss.github.io/kingoffjoss/jogar.html');await page.waitForSelector('#folk296',{state:'attached',timeout:55000});
+           await page.evaluate(name=>{let f=document.querySelector('#birth'),input=f.elements[0];input.value=name;input.dispatchEvent(new Event('input',{bubbles:true}));if(name!=='1635'){document.querySelector('#folk296').value='1';document.querySelector('#class299').value='mage'}f.requestSubmit()},'Lira');
+           await page.waitForFunction(()=>running&&!!player,null,{polling:150,timeout:35000});
+           const evaluate=fn=>page.evaluate(fn),wait=fn=>page.waitForFunction(fn,null,{polling:150,timeout:10500});
+           const press=k=>page.keyboard.press(k);
+           await evaluate(()=>{
+            const gp={id:'Xbox Standard',mapping:'standard',connected:true,index:0,axes:[0,0,0,0],buttons:Array.from({length:17},()=>({value:0,pressed:false,touched:false}))};
+            Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>[gp]});
+            window.poll343=(btn=-1,ay=0,ax=0)=>{gp.axes[0]=ax;gp.axes[1]=ay;gp.buttons.forEach((b,k)=>{b.pressed=b.touched=k===btn;b.value=Number(b.pressed)});pad23.poll(.016)};
+            poll343();poll343();poll343()
+           });
+           const tap=k=>page.evaluate(k=>{poll343(k);poll343()},k);
+           const log=await page.evaluate(async()=>{
+           const info=[],el=id=>document.getElementById(id),click=id=>el(id).click(),z=()=>new Promise(r=>setTimeout(r,55)),visible=e=>e&&e.offsetWidth>0&&getComputedStyle(e).visibility!=='hidden',root=()=>document.querySelector('dialog[open]:focus-within')||document.querySelector('dialog[open]')||['inspect22','newgame1811','online-modal','catalog25','npc-modal','map24','inv-modal','help-box','pause-overlay','settings14','start-screen'].map(el).find(visible);
+           let pat=/function (open|show|toggle|close|view|render|.*344|enter|guild|board|book|menu|action|handle|settings|travel|pick|village|shop|go|market|.*26\b|inn|guide|visit|advance|home|meet|map|dungeon|town|tab|inspect|water|near|vault|gear|npc|room|panel|role|pray|buy|house|forge|gear|camp|shelter|build|world|quest|skill|store|edit|tune|help|group)/i;
+           info.push('FN '+Object.keys(window).filter(k=>typeof window[k]==='function'&&pat.test('function '+k)).join(' '));
+           const logMenu=label=>{let r=root();info.push(label+' '+(r?.id||r?.className||'—')+' '+[...(r?.querySelectorAll('button,summary,select,[role=button],input')||[])].filter(visible).slice(0,33).map(b=>(b.id||'')+':'+b.textContent.trim().slice(0,24)).join('|'))};
+           const back=()=>{poll343(1);poll343()};
+           for(let [label,fn] of Object.entries({pause:()=>togglePause(),help:toggleHelp,options:()=>click('toggle14'),map:()=>map323(),guild:()=>click('guild291'),group:()=>click('group294'),custom:()=>custom326(),magic:()=>click('magic14'),tree:()=>click('book333'),guide:()=>guide24(),comp:()=>friend319(),inventory:()=>toggleInventory(),source:()=>water13(),tower:()=>{openInterior20('gate13');interior20.y=135;shrines13()},controller:()=>pad23.open(),catalog:()=>toggleCatalog25(),npc:()=>openNpcModal(VILLAGE_NPCS[0]),settings:()=>portable320(),defense:()=>board322(),preview:()=>inspect22(true),journal:()=>openJournal(),guildhall:()=>{openInterior20('valeria');guild335.open()}})){
+            try{fn();await z();logMenu(label);back();await z();if(root()){info.push('STUCK '+label+' '+(root().id||root().className));if(root().open)root().close();else if(root().id==='pause-overlay')togglePause();else if(root().id==='settings14')root().hidden=true;else closeMenus()}if(interior20.active)closeInterior20();await z()}catch(e){info.push('FAIL '+label+' '+e.message)}
+           }
+           for(let f of [map323,guide24,allowed328,menuHall324,visit13,custom326,openInterior20,setup24,advanceDungeon])info.push('FUNC '+f.toString().slice(0,540).replaceAll('\n',' '));return info
+           });for(let line of log)console.log('ROW '+line)
+           }catch(e){failed++;console.log('FALHOU',r,e.stack.slice(0,470));console.log('FOTO9:'+(await page.screenshot({type:'jpeg',quality:53}).catch(()=>Buffer.alloc(0))).toString('base64'))}
+           finally{await page.close()}
+           }
+           await browser.close();if(failed)process.exitCode=1
+          })().catch(e=>{console.error(e);process.exit(1)})
+          JS
+          node teste.cjs
