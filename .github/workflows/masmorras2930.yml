@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pair: [432,433]
+        pair: [430,431]
     env:
       PAIR: ${{ matrix.pair }}
     runs-on: ubuntu-24.04
@@ -137,11 +137,11 @@ jobs:
             await page.evaluate(()=>history.replaceState(null,'',location.pathname));
             await start(host?'Argo':'Brisa',host?'kaelen':'mage',host?1:4);await wait(1);
             await page.click('#group294');
-            const online=()=>page.waitForFunction(()=>document.querySelector('#count291')?.textContent.startsWith('2 /'),null,{timeout:140000});
+            const online=()=>page.waitForFunction(()=>document.querySelector('#count291')?.textContent.startsWith('2 /'),null,{timeout:99000});
             const status=()=>page.evaluate(()=>document.querySelector('#status291')?.textContent);
             try{
             if(host){
-             await page.click('#make291');await page.waitForFunction(()=>document.querySelector('#code291').textContent.length>0);
+             await page.click('#relay330');await page.waitForFunction(()=>document.querySelector('#code291').textContent.length>0);
              let code=await page.textContent('#code291');console.log('PARTIDA anfitrião criou sala',code.length);
              await out('invite',{prefix,code});await get('incoming')
             }else{
