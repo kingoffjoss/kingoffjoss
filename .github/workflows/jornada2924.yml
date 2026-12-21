@@ -2,7 +2,7 @@ name: Validar Grandes regiões e vilas V29.24
 on:
   push:
     branches: [testes/partida-v297]
-    paths: [reinos2924.html, .github/workflows/jornada2924.yml]
+    paths: [reinos2924.html]
 permissions:
   contents: read
 jobs:
@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pair: [101,102,103,104,91,92,105,106,107,108,109,110,111,70,71]
+        pair: [101,102,103,104,91,92,105,106,107,108,109,110,111,70,71,112]
     env:
       PAIR: ${{ matrix.pair }}
     runs-on: ubuntu-24.04
@@ -199,6 +199,11 @@ jobs:
             console.log('PARTIDA',await page.evaluate(i=>{
              enter27(i,615,624);turn323=0;return towns27[i]
             },(pair-105)*3));await wait(3);await shot(pair*10+1)
+           }else if(pair===112){
+            let url=page.url();await page.goto(url.replace('reinos2924','reinos2923'));await page.waitForSelector('#folk296');await start('Lina','kaelen',3);
+            await page.evaluate(()=>{openWild323(-9,800,550);player.gold=1265;saveGame()});
+            await page.goto(url);await page.waitForSelector('#folk296');await page.click('#continue1811');await page.waitForFunction(()=>running&&player);await wait(2);
+            console.log('PARTIDA',await page.evaluate(()=>{if(loc323()!==-9||player.gold!==1265||Math.hypot(player.x-2200,player.y-1600)>33||enemies.length<16)throw Error('migração '+[loc323(),player.x,player.y,player.gold,enemies.length]);return [player.x,player.y,player.gold,enemies.length]}))
            }
            }catch(e){failed++;console.log('FALHOU',r,e.stack.slice(0,470));console.log('FOTO9:'+(await page.screenshot({type:'jpeg',quality:53}).catch(()=>Buffer.alloc(0))).toString('base64'))}
            finally{await page.close()}
