@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pair: [7,8]
+        pair: [7,6]
     env:
       PAIR: ${{ matrix.pair }}
     runs-on: ubuntu-24.04
@@ -105,7 +105,7 @@ jobs:
             }
             input(undefined,6);input(undefined,6,9);input();updateHud();
             console.log('CASO despertar '+mp+' / '+player.mp+' '+document.getElementById('skill333').textContent+' '+evolve333.hud());
-            if(i===7)console.log("CASO vida "+enemy392.hp+" pausado "+isPaused());if(i===7&&(enemy392.hp===999999||!evolve333.hud().includes('LT+Menu')||player.mp>=mp))throw Error('despertar');
+            if(i===7)console.log("CASO vida "+enemy392.hp+" pausado "+isPaused());if(i===7&&(enemy392.hp===999999||!evolve333.hud().includes('LT+Menu')||!evolve333.hud().includes('8s')))throw Error('despertar');
             custom326();let d=document.getElementById('vanity326');d.querySelector('[data-op="wear"]').click();
             for(let [k,v] of [['cloth','a43834'],['shoulder392','4b9152']])d.querySelector('[data-key="'+k+'"][data-val="'+v+'"]').click();
             d.querySelector('[data-op="save"]').click();
@@ -125,6 +125,14 @@ jobs:
             return [numbers,montage.toDataURL('image/jpeg',.8).split(',')[1],first]
            },pair);
            console.log('CASO cores '+JSON.stringify(result[0]));console.log('FOTO71:'+result[2]);console.log('FOTO70:'+result[1]);if(result[0].some(n=>n<50))throw Error('tinta invisível');
+           
+           if(pair===7){
+            await page.evaluate(()=>{if(!saveGame())throw Error("salvar")});
+            await page.reload();await page.waitForSelector('#folk296',{state:'attached'});
+            await page.evaluate(()=>{let f=document.querySelector('#birth'),input=f.elements[0];input.value='1635';input.dispatchEvent(new Event('input',{bubbles:true}));f.requestSubmit()});
+            await page.waitForFunction(()=>running&&!isPaused(),null,{polling:130,timeout:40000});
+            await page.evaluate(()=>{evolve333.hud();console.log('CASO recarga '+player.evo333.eq.length+' '+player.style326?.shoulder392);if(!player.evo333.eq.includes('k0:100')||player.evo333.eq.length!==95||player.style326?.shoulder392!=='4b9152')throw Error('restaurar')})
+           }
            }else{
            const N=pair,local=N===20;
            let clients=[page],err=[];
