@@ -1,0 +1,93 @@
+name: Validar Controle e equipamento V29.21
+on:
+  push:
+    branches: [testes/partida-v297]
+    paths: [reinos2921.html, .github/workflows/jornada2921.yml]
+permissions:
+  contents: read
+jobs:
+  chromium:
+    strategy:
+      fail-fast: false
+      matrix:
+        pair: [51,52,53]
+    env:
+      PAIR: ${{ matrix.pair }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /reinos295.html
+            /reinos2921.html
+      - name: Preparar navegador
+        run: |
+          npm install --no-save playwright@1.56.1
+          google-chrome --version
+      - name: Verificar Controle e equipamento no Chrome
+        run: |
+          mkdir evidencias
+          python3 -m http.server 8080 --bind 127.0.0.1 &
+          node <<'JS'
+          const {chromium}=require('playwright');
+          
+          (async()=>{
+           const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
+           let failed=0;
+           const pair=Number(process.env.PAIR);for(let r=pair%6;r<pair%6+1;r++){
+           const page=await browser.newPage({viewport:{width:1080,height:720}});
+           page.setDefaultTimeout(55000);
+           page.on('pageerror',e=>{console.log('ERRO',e.stack.slice(0,350));failed++});page.on('console',e=>{if(e.type()==='error'||e.type()==='warning'&&/recupera|falha|Error|ReferenceError/i.test(e.text()))console.log('ERRO',e.text().slice(0,260))});
+           page.on('dialog',d=>d.type()==='confirm'?d.accept():d.dismiss());
+           try{
+           await page.goto('http://127.0.0.1:8080/reinos2921.html');
+           await page.waitForSelector('#folk296');
+           const shot=async i=>console.log('FOTO'+i+':'+(await page.screenshot({type:'jpeg',quality:76})).toString('base64'));
+           const wait=async (n=2)=>{let t=await page.evaluate(()=>kingdoms22.diagnose().draws);await page.waitForFunction(([t,n])=>kingdoms22.diagnose().draws>=t+n||kingdoms22.diagnose().broken,[t,n]);if(await page.evaluate(()=>kingdoms22.diagnose().broken))throw Error('3D')};
+           const start=async (name,cls,race,sex='Masculino')=>{await page.evaluate(([name,cls,race,sex])=>{let f=document.querySelector('#birth');f.elements[0].value=name;document.querySelector('#sex13').value=sex;document.querySelector('#folk296').value=String(race);document.querySelector('#class299').value=cls;f.requestSubmit()},[name,cls,race,sex]);await page.waitForFunction(()=>running&&!isPaused()&&kingdoms22.diagnose().lastZone.startsWith('playhome0'));};
+           if(pair>=51&&pair<=53){
+            if(pair===53)await page.setViewportSize({width:610,height:780});
+            await start(pair===51?'1635':'Maia','kaelen',5,'Feminino');
+            await page.evaluate(()=>{
+             const pad={id:'Controle padrão',buttons:Array.from({length:17},()=>({pressed:false,value:0})),axes:[0,0,0,0]};
+             Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>[pad]});
+             window.joy=(buttons=[],axes=[0,0,0,0])=>{pad.axes=axes;pad.buttons.forEach((b,i)=>{b.pressed=buttons.includes(i);b.value=Number(b.pressed)});pad23.poll(.023)};
+             window.tap=i=>{joy([i]);joy()};window.focused=()=>document.activeElement;
+             joy();joy();
+            });
+           
+            console.log('PARTIDA',await page.evaluate(pair=>{
+             let narrow=pair===53,analog=pair!==51,move=(i)=>{if(!analog)return tap(i);let v=[[0,-.81],[0,.81],[-.81,0],[.81,0]][i-12];joy([],[...v,0,0]);joy()};
+             tap(8);
+             const box=document.getElementById('inv-content'),tab=()=>focused().dataset.tab14,fail=x=>{throw Error(invTab+' '+x+' '+focused().outerHTML.slice(0,170))};
+             let visited=new Set,counts=[];
+             for(let k=0;k<16;k++){
+               if(tab()!==invTab)fail('aba');
+               visited.add(invTab);move(narrow?13:15);
+               if(!box.contains(focused()))fail('entrar');
+               let seen=new Set(),max=invTab==='weapons'?1:160,n=0;
+               while(box.contains(focused())&&n++<max){
+                 seen.add(focused());move(13);
+               }
+               counts.push(invTab+'='+seen.size);
+               if(['campaign','bestiary'].includes(invTab)&&seen.size<20)fail('quantidade '+seen.size);
+               if(!['weapons','market','mastery','guild','gems'].includes(invTab)&&seen.size<2)fail('poucos '+seen.size);
+               tap(3);tap(0);if(!box.contains(focused()))fail('A');
+               tap(3);move(narrow?15:13)
+             }
+             if(visited.size!==16)fail('16');
+             tap(1);if(isPaused())fail('sair');
+             return counts.join(', ')
+            },pair));
+            await page.evaluate(()=>{setInvTab('campaign');tap(8);tap(0);for(let i=0;i<5;i++)tap(13)});await shot(511);
+            await page.evaluate(()=>{tap(3);tap(5);tap(5);tap(5);tap(0);for(let i=0;i<13;i++)tap(13)});await shot(512);
+           }
+           }catch(e){failed++;console.log('FALHOU',r,e.stack.slice(0,470));console.log('FOTO9:'+(await page.screenshot({type:'jpeg',quality:53}).catch(()=>Buffer.alloc(0))).toString('base64'))}
+           finally{await page.close()}
+           }
+           await browser.close();if(failed)process.exitCode=1
+          })().catch(e=>{console.error(e);process.exit(1)})
+          JS
