@@ -1,0 +1,191 @@
+name: Validar cadastro e personagens no Firebase real
+on:
+  push:
+    branches: [testes/partida-v297]
+    paths: [.github/workflows/online3411.yml]
+permissions:
+  contents: read
+jobs:
+  jogadores:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 16
+    env:
+      LIBGL_ALWAYS_SOFTWARE: 1
+      MOZ_WEBRENDER: 1
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Preparar navegadores
+        run: |
+          npm install --no-save playwright@1.56.1
+          npx playwright install firefox webkit || npx playwright install firefox
+      - name: Cadastro por e-mail e gravação no Firestore
+        run: |
+          cat > jogo.cjs <<'JS'
+          const { chromium,firefox,webkit }=require('playwright');
+          const {randomBytes}=require('node:crypto');
+          const rand=()=>randomBytes(18).toString('hex'),sleep=n=>new Promise(r=>setTimeout(r,n));
+          const mailPass=rand(),key='Aa3!'+rand(),site='https://kingoffjoss.github.io/kingoffjoss/jogar.html';
+          let email,mailId,token,created=false,stage='início',project='reinosdeambar-e0a51',config,chrome;
+          const phase=s=>console.log('ETAPA',stage=s),ok=s=>console.log('CASO',s);
+          const assert=(cond,msg)=>{if(!cond)throw Object.assign(new Error(),{safe:msg})};
+          async function mailbox(path,method='GET',body){
+           const r=await fetch('https://api.mail.tm/'+path,{method,headers:{'Content-Type':'application/json',Accept:'application/ld+json',...(token?{Authorization:'Bearer '+token}:{})},body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(15000)});
+           assert(r.ok,'Mail.tm HTTP '+r.status);
+           return method==='DELETE'?null:r.json()
+          }
+          async function box(){
+           const d=await mailbox('domains');
+           const domain=d['hydra:member'].find(x=>x.isActive&&!x.isPrivate)?.domain;
+           assert(domain,'domínio temporário indisponível');
+           email='ambar'+rand().slice(0,18)+'@'+domain;
+           const account={address:email,password:mailPass};
+           mailId=(await mailbox('accounts','POST',account)).id;
+           token=(await mailbox('token','POST',account)).token;
+           assert(token&&mailId,'falha ao criar caixa temporária')
+          }
+          async function confirm(p){
+           for(let attempt=0;attempt<42;attempt++){
+            await sleep(3000);
+            const list=await mailbox('messages');
+            for(const {id} of list['hydra:member']){
+             const m=await mailbox('messages/'+id);
+             for(const raw of [m.text,...(m.html||[])]){
+              const url=String(raw).replaceAll('&amp;','&').match(/https:\/\/reinosdeambar-e0a51\.firebaseapp\.com\/__\/auth\/action\?[^"'\s<>]+/);
+              if(!url)continue;
+              const params=new URL(url[0]).searchParams,code=params.get('oobCode');
+              if(params.get('mode')!=='verifyEmail'||params.get('apiKey')!==config.apiKey||!code)continue;
+              const verified=await p.evaluate(async({code,email})=>{
+               const A=await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js'),auth=A.getAuth();
+               const info=await A.checkActionCode(auth,code);
+               if(info.data.email!==email||info.operation!=='VERIFY_EMAIL')return false;
+               await A.applyActionCode(auth,code);return true
+              },{code,email});
+              assert(verified,'confirmação incompatível');return
+             }
+            }
+           }
+           assert(false,'mensagem não recebida')
+          }
+          async function enter(browser){
+           const p=await browser.newPage({viewport:{width:970,height:720}});
+           p.setDefaultTimeout(65000);
+           p.on('dialog',d=>d.accept());
+           p.on('pageerror',e=>console.log('DIAG erro de página',e.name));
+           await p.addInitScript(()=>{const raf=requestAnimationFrame.bind(window);window.requestAnimationFrame=f=>f.name==='loop'?1:raf(f)});
+           await p.goto(site,{waitUntil:'domcontentloaded'});
+           await p.waitForFunction(()=>!!window.vault332&&!!document.getElementById('profile332'),null,{polling:180});
+           const ready=await p.evaluate(async()=>await vault332.ready&&!await vault332.availability()&&!vault332.signed&&!readSave());
+           assert(ready,'perfil não vazio ou serviço indisponível');
+           return p
+          }
+          async function auth(p,mode){
+           await p.evaluate(({email,key,mode})=>{
+            const el=id=>document.getElementById(id);
+            if(!el('login332').open)el('profile332').click();
+            el('online341').click();el(mode==='create'?'new332':'sign332').click();
+            el('email332').value=email;el('pass332').value=key;
+            if(mode==='create')el('check332').value=key;
+            el('identity332').requestSubmit()
+           },{email,key,mode});
+           await p.waitForFunction(()=>vault332.signed||(!document.querySelector('#submit332').disabled&&document.querySelector('#error332').textContent),null,{polling:150});
+           const s=await p.evaluate(()=>({in:vault332.online,msg:document.querySelector('#error332').textContent,rows:vault332.entries().map(x=>x.name)}));
+           if(mode==='create'){assert(s.msg.includes('Conta criada'),'cadastro negado: '+s.msg.replaceAll(email,'').slice(0,105));created=true}
+           else if(mode==='before')assert(!s.in&&s.msg.includes('Confirme'),'verificação ausente');
+           else assert(s.in,'login negado: '+s.msg.replaceAll(email,'').slice(0,105));
+           return s.rows
+          }
+          async function start(p,name,coins){
+           await p.evaluate(n=>{
+            const f=document.querySelector('#birth'),input=f.elements[0];input.value=n;input.dispatchEvent(new Event('input',{bubbles:true}));
+            document.querySelector('#folk296').value='1';document.querySelector('#class299').value='mage';f.requestSubmit()
+           },name==='Kingoffjoss'?'1635':name);
+           await p.waitForFunction(()=>running&&!!player,null,{polling:180});
+           const saved=await p.evaluate(async coins=>{player.gold=coins;saveGame();await vault332.finish();return vault332.online&&!vault332.error&&!localStorage.getItem(SAVE_KEY)&&player.name},coins);
+           assert(saved===name,'save inicial');ok(name+' gravado no Firestore com '+coins+' de ouro')
+          }
+          async function readHero(p,name,coins,next){
+           const names=await auth(p,'login');
+           assert(names.length===2&&names.includes('Liria')&&names.includes('Kingoffjoss'),'lista de personagens');
+           await p.evaluate(n=>[...document.querySelectorAll('#roster341 button')].find(el=>el.querySelector('b')?.textContent===n).click(),name);
+           await p.waitForFunction(()=>running&&!!player,null,{polling:180});
+           const valid=await p.evaluate(async({name,coins,next})=>{
+            if(player.name!==name||player.gold!==coins||!vault332.online)return false;
+            if(next){player.gold=next;saveGame()}
+            await vault332.finish();return !vault332.error
+           },{name,coins,next});
+           assert(valid,'ouro ou personagem divergente');ok('lista com 2 personagens, '+name+' com '+coins+' de ouro'+(next?' atualizado para '+next:''))
+          }
+          async function cleanup(){
+           if(email&&config&&chrome&&global.didSubmit){
+            try{
+             const p=await chrome.newPage();await p.goto(site,{waitUntil:'commit'});
+             await p.waitForLoadState('domcontentloaded');
+             const result=await p.evaluate(async({email,key,config})=>{
+              const base='https://www.gstatic.com/firebasejs/11.10.0/';
+              const [app,A,F]=await Promise.all(['app','auth','firestore'].map(n=>import(base+'firebase-'+n+'.js')));
+              const instance=app.initializeApp(config,'cleanup');
+              const auth=A.initializeAuth(instance,{persistence:A.inMemoryPersistence});
+              let user;try{user=(await A.signInWithEmailAndPassword(auth,email,key)).user}catch{return 'sem sessão de teste'}
+              if(user.email!==email)return 'endereço inesperado';
+              let state='sem save';
+              if(user.emailVerified){
+               try{
+                const db=F.getFirestore(instance),ref=F.doc(db,'amberPlayers',user.uid);
+                const bytes=F.Bytes.fromUint8Array(new Uint8Array(await new Response(new Blob(['{}']).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()));
+                await F.runTransaction(db,async tx=>{
+                 const d=await tx.get(ref);if(!d.exists())return;
+                 tx.set(ref,{schema:1,save:bytes,changedAt:F.serverTimestamp(),revision:d.data().revision+1});state='save de teste esvaziado'
+                })
+               }catch{state='falha ao limpar save'}
+              }
+              await A.deleteUser(user);return 'conta fictícia removida, '+state
+             },{email,key,config});
+             console.log('LIMPEZA',result)
+            }catch{console.log('LIMPEZA verificar conta de teste')}
+           }
+           if(mailId&&token)try{await mailbox('accounts/'+mailId,'DELETE');console.log('LIMPEZA caixa de teste removida')}catch{console.log('LIMPEZA verificar caixa')}
+          }
+          (async()=>{
+           try{
+            phase('projeto e domínio');
+            config=await (await fetch(new URL('firebase-public.json',site))).json();
+            assert(config.projectId===project,'projeto');
+            const info=await (await fetch('https://identitytoolkit.googleapis.com/v1/projects?key='+config.apiKey)).json();
+            assert(info.authorizedDomains.includes('kingoffjoss.github.io'),'domínio');
+            chrome=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-background-timer-throttling','--disable-renderer-backgrounding']});
+            phase('Chrome, tela inicial');
+            const p=await enter(chrome);
+            phase('caixa temporária para teste via https://mail.tm');
+            await box();
+            phase('cadastro no jogo');global.didSubmit=true;
+            await auth(p,'create');ok('cadastro real enviado');
+            await auth(p,'before');ok('e-mail sem verificação bloqueado');
+            phase('verificação da mensagem');await confirm(p);ok('e-mail de teste confirmado');
+            phase('jogador normal');assert((await auth(p,'login')).length===0,'conta não vazia');
+            await start(p,'Liria',815);await p.close();
+            phase('novo perfil Chrome com personagem secreto');
+            const q=await enter(chrome);assert((await auth(q,'login'))[0]==='Liria','primeira leitura');
+            await start(q,'Kingoffjoss',4705);await q.close();
+            phase('leitura do personagem secreto em outro navegador');
+            let other=false;
+            for(const engine of ['Firefox','WebKit','Chrome']){
+             let browser,page;
+             try{
+              phase(engine+' perfil vazio');
+              browser=engine==='Chrome'?chrome:engine==='Firefox'?await firefox.launch({headless:false,firefoxUserPrefs:{'webgl.force-enabled':true,'webgl.disabled':false}}):await webkit.launch({headless:false});
+              page=await enter(browser);await readHero(page,'Kingoffjoss',4705,4981);other=engine!=='Chrome';ok('personagem secreto recuperado em '+engine);break
+             }catch(e){console.log('DIAG',engine,e.safe||e.name);if(engine==='Chrome')throw e}
+             finally{if(page)await page.close().catch(()=>{});if(browser&&browser!==chrome)await browser.close().catch(()=>{})}
+            }
+            phase('nova instalação Chrome, conferência de retorno');
+            for(const [name,amount] of [['Kingoffjoss',4981],['Liria',815]]){
+             const t=await enter(chrome);await readHero(t,name,amount);await t.close()
+            }
+            ok(other?'sincronização entre navegadores distintos confirmada':'sincronização entre perfis Chrome confirmada')
+           }catch(e){console.log('FALHOU',stage,e.safe||e.name);process.exitCode=1}
+           finally{await cleanup();await chrome?.close()}
+          })()
+          JS
+          xvfb-run -a node jogo.cjs
