@@ -30,14 +30,23 @@ jobs:
           let email,mailId,token,created=false,stage='início',project='reinosdeambar-e0a51',config,chrome;
           const phase=s=>console.log('ETAPA',stage=s),ok=s=>console.log('CASO',s);
           const assert=(cond,msg)=>{if(!cond)throw Object.assign(new Error(),{safe:msg})};
-          async function mailbox(path,method='GET',body){
-           const r=await fetch('https://api.mail.tm/'+path,{method,headers:{'Content-Type':'application/json',Accept:'application/ld+json',...(token?{Authorization:'Bearer '+token}:{})},body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(15000)});
+          let service='mail.tm';async function mailbox(path,method='GET',body){
+           const r=await fetch('https://api.'+service+'/'+path,{method,headers:{'Content-Type':'application/json',Accept:'application/ld+json',...(token?{Authorization:'Bearer '+token}:{})},body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(15000)});
            assert(r.ok,'Mail.tm HTTP '+r.status);
            return method==='DELETE'?null:r.json()
           }
           async function box(){
-           const d=await mailbox('domains');
-           const domain=d['hydra:member'].find(x=>x.isActive&&!x.isPrivate)?.domain;
+           let domain;
+           for(const provider of ['mail.tm','mail.gw']){
+            service=provider;
+            try{
+             const d=await mailbox('domains?page=1');
+             const rows=d['hydra:member']||d.member||d;
+             console.log('DIAG domínios',service,rows.length,rows.map(x=>[x.isActive,x.isPrivate]).slice(0,3));
+             domain=rows.find(x=>x.isActive!==false&&!x.isPrivate)?.domain;
+             if(domain)break
+            }catch(e){console.log('DIAG serviço',provider,e.safe||e.name)}
+           }
            assert(domain,'domínio temporário indisponível');
            email='ambar'+rand().slice(0,18)+'@'+domain;
            const account={address:email,password:mailPass};
@@ -48,8 +57,8 @@ jobs:
           async function confirm(p){
            for(let attempt=0;attempt<42;attempt++){
             await sleep(3000);
-            const list=await mailbox('messages');
-            for(const {id} of list['hydra:member']){
+            const list=await mailbox('messages?page=1');
+            for(const {id} of (list['hydra:member']||list.member||list)){
              const m=await mailbox('messages/'+id);
              for(const raw of [m.text,...(m.html||[])]){
               const url=String(raw).replaceAll('&amp;','&').match(/https:\/\/reinosdeambar-e0a51\.firebaseapp\.com\/__\/auth\/action\?[^"'\s<>]+/);
@@ -157,7 +166,7 @@ jobs:
             chrome=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-background-timer-throttling','--disable-renderer-backgrounding']});
             phase('Chrome, tela inicial');
             const p=await enter(chrome);
-            phase('caixa temporária para teste via https://mail.tm');
+            phase('caixa temporária para teste via https://mail.tm ou https://mail.gw');
             await box();
             phase('cadastro no jogo');global.didSubmit=true;
             await auth(p,'create');ok('cadastro real enviado');
