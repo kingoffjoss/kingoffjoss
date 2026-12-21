@@ -1,4 +1,4 @@
-name: Validar Cartão Real e acervo V29.26
+name: Validar Cartão Real e acervo de Kingoffjoss V29.26
 on:
   push:
     branches: [testes/partida-v297]
@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pair: [355,356,357,358,359,360,361,362,350,351,352,354,301,308]
+        pair: [363,355,356,357,358,359,360,361,362,350,351,352,354,301,308]
     env:
       PAIR: ${{ matrix.pair }}
     runs-on: ubuntu-24.04
@@ -29,7 +29,7 @@ jobs:
         run: |
           npm install --no-save playwright@1.56.1
           google-chrome --version
-      - name: Verificar Cartão Real e acervo no Chrome
+      - name: Verificar Cartão Real e acervo de Kingoffjoss no Chrome
         run: |
           mkdir evidencias
           python3 -m http.server 8080 --bind 127.0.0.1 &
@@ -50,7 +50,19 @@ jobs:
            const shot=async i=>console.log('FOTO'+i+':'+(await page.screenshot({type:'jpeg',quality:76})).toString('base64'));
            const wait=async (n=2)=>{let t=await page.evaluate(()=>kingdoms22.diagnose().draws);await page.waitForFunction(([t,n])=>kingdoms22.diagnose().draws>=t+n||kingdoms22.diagnose().broken,[t,n]);if(await page.evaluate(()=>kingdoms22.diagnose().broken))throw Error('3D')};
            const start=async (name,cls,race,sex='Masculino')=>{await page.evaluate(([name,cls,race,sex])=>{let f=document.querySelector('#birth');f.elements[0].value=name;document.querySelector('#sex13').value=sex;document.querySelector('#folk296').value=String(race);document.querySelector('#class299').value=cls;f.requestSubmit()},[name,cls,race,sex]);await page.waitForFunction(()=>running&&!isPaused()&&kingdoms22.diagnose().lastZone.startsWith('playhome0'));};
-           if(pair>=355&&pair<=362){
+           if(pair===363){
+            await page.evaluate(()=>history.replaceState(null,'',location.pathname));await start('1635','kaelen',0);await wait(1);
+            console.log('PARTIDA',await page.evaluate(()=>{
+             let p=player;p.gold=0;toggleInventory();setInvTab('weapons');let f=document.querySelector('[data-filter14=rank326]');f.value='B';f.dispatchEvent(new Event('change'));
+             let pics=Array.from(document.querySelectorAll('#stash14 [data-row319] canvas'));if(!pics.length||pics.some(c=>c.entry326.rank!=='B'))throw Error('filtro');
+             let w=pics[0].entry326;equipWeapon(w.id);
+             let n=p.weapons.length,old=p.potions;setInvTab('craft');craftItem('potion');setInvTab('forge');refineWeapon();forgeProceduralWeapon();buyProtectRune();
+             if(p.weapons.length!==n+1||p.potions!==old+1||p.refineBonus!==1||p.gold!==0)throw Error('cartão '+[p.weapons.length,p.potions,p.refineBonus,p.gold]);
+             if(!saveGame())throw Error('salvar');return [w.name,p.refineBonus,p.potions,p.weapons.length,p.gold]
+            }));await shot(3630);
+            await page.reload();await page.waitForSelector('#folk296');await start('1635','kaelen',0);
+            console.log('PARTIDA',await page.evaluate(()=>{if(player.refineBonus!==1||!player.weapons.some(w=>w.id.startsWith('pw_')))throw Error('refino');return [player.equippedWeapon.name,player.refineBonus]}))
+           }else if(pair>=355&&pair<=362){
             await page.evaluate(()=>history.replaceState(null,'',location.pathname));
             await start('1635','kaelen',0);await wait(1);
             if(pair===355){
