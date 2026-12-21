@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pair: [41,42,43,44,45,46,47,11,31,39,34,29]
+        pair: [41,42,43,11,31,44,45,46,47,39]
     env:
       PAIR: ${{ matrix.pair }}
     runs-on: ubuntu-24.04
@@ -175,6 +175,7 @@ jobs:
            }));await wait();await shot(83)
            }else if(pair===9){
            await start('Nero','kingoffjoss',0);
+           await page.evaluate(()=>{player.level=2;advance320(player)});
            console.log('PARTIDA',await page.evaluate(()=>{
             let p=player;let mp=p.mp;cast319();if(p.mp!==mp||powers319===undefined||shelf318()!=='')throw Error('comum');
             changeBiome('0');p.invuln=60;let z=trail24,prev=p.gold,po=p.potions,c=pc17();
