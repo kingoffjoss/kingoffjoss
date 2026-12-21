@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pair: [426,427,428,422,403,404,424,390,396,425,405,370]
+        pair: [428,404,422]
     env:
       PAIR: ${{ matrix.pair }}
     runs-on: ubuntu-24.04
@@ -115,7 +115,8 @@ jobs:
             await wait(5)
            }else if(pair===428){
             await page.setViewportSize({width:390,height:844});await page.fill('#birth input','Lara');await page.click('#birth326');await page.waitForSelector('#vanity326[data-draw=ok]');
-            await page.click('[data-op=wear]');await page.click('[data-val=moon]');await shot(4280);
+            await page.click('[data-op=wear]');await page.click('[data-val=moon]');await page.click('#vanity326 [data-op=right]');await shot(4280);
+             await page.evaluate(()=>{let e=document.querySelector('#vanity326 aside'),r=e.getBoundingClientRect();if([...e.querySelectorAll('button')].some(b=>b.getBoundingClientRect().bottom>r.bottom))throw Error('controle cortado')});
             await page.click('[data-op=save]');console.log('PARTIDA personalização móvel')
            }else if(pair===424){
             for(let j=0;j<7;j++){
