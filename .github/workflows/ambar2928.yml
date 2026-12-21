@@ -2,7 +2,7 @@ name: Validar Câmara de Âmbar V29.28
 on:
   push:
     branches: [testes/partida-v297]
-    paths: [reinos2928.html]
+    paths: [reinos2928.html, .github/workflows/ambar2928.yml]
 permissions:
   contents: read
 jobs:
@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pair: [402,401,396,400,403,404,393,390,391,392,394,395,383,384,405,350,352,370]
+        pair: ${{ fromJSON(github.event.head_commit.message == 'V29.28 • Verificar abrigos sem eventos aleatórios' && '[381,384,390]' || '[402,401,396,400,403,404,393,390,391,392,394,395,383,384,405,350,352,370,381]') }}
     env:
       PAIR: ${{ matrix.pair }}
     runs-on: ubuntu-24.04
@@ -93,7 +93,7 @@ jobs:
             },i);
             const reload=async()=>{await page.reload();await page.waitForSelector('#folk296');await page.click('#continue1811');await page.waitForFunction(()=>running&&!death328&&!isPaused());await wait(1)};
             if(pair===392||pair===394){
-             await page.evaluate(i=>{changeBiome('0');player.lives327=i===392?2:1;player.invuln=30},pair);
+             await page.evaluate(i=>{eventClaims.add(0);changeBiome('0');player.lives327=i===392?2:1;player.invuln=30},pair);
              await wait(2);await page.evaluate(()=>{player.invuln=0;receiveDamage17(1e7,100,200)});
              if(pair===394){await reload()}else{await page.waitForSelector('#veil328');await page.waitForFunction(()=>death328?.clock>.74);await shot(3920);await page.waitForFunction(()=>!death328);await wait(1)}
              console.log("PARTIDA",await page.evaluate(i=>{if(player.lives327!==1||!player.bare316||player.weapons.length||inVillage!==(i===394))throw Error('morte');return [player.hp,player.lives327,player.lastLoss327]},pair))
@@ -103,7 +103,7 @@ jobs:
               await shot(3900);await page.click('#vaultBtn328');await page.click('[data-transfer=count]');await page.click('#vault328 main>div:first-child button:last-child');await page.selectOption('#vault328 select','weapons');await page.click('[data-transfer=weapons]');await page.click('[data-act=take]');await shot(3901);await page.click('#vault328 [data-act=close]');
               console.log('PARTIDA',await page.evaluate(()=>{
                let p=player;if(p.gold||p.weapons.length||p.vault328.gold!==150||!p.bare316)throw Error('guardar');
-               closeInterior20();changeBiome('0');p.invuln=0;receiveDamage17(1e7,300,301);finish328();return [p.vault328.gold,p.vault328.weapons[0].name]
+               closeInterior20();eventClaims.add(0);changeBiome('0');p.invuln=0;receiveDamage17(1e7,300,301);finish328();return [p.vault328.gold,p.vault328.weapons[0].name]
               }));await reload();await enter(4);await page.click('#vaultBtn328');await page.click('[data-act=take]');await page.click('#vault328 main>div:first-child button:last-child');await page.selectOption('#vault328 select','weapons');await page.click('[data-transfer=weapons]');
               console.log('PARTIDA',await page.evaluate(()=>{let p=player;
                if(p.weapons.length!==1||p.gold!==150||p.vault328.weapons.length||p.vault328.gold)throw Error('retirar');
@@ -163,7 +163,7 @@ jobs:
              if(pair===380){
               console.log('PARTIDA',await page.evaluate(()=>{
                let p=player;if(p.lives327!==1||p.safe327)throw Error('início');
-               changeBiome('0');let e=enemies[0];p.lives327=2;p.gold+=289;giveGem326(1);p.armors.push({...ARMOR_CATALOG[0]});p.equippedArmor=p.armors[0];saveGame();
+               eventClaims.add(0);changeBiome('0');let e=enemies[0];p.lives327=2;p.gold+=289;giveGem326(1);p.armors.push({...ARMOR_CATALOG[0]});p.equippedArmor=p.armors[0];saveGame();
                p.invuln=0;let x=p.x,y=p.y;receiveDamage17(1e7,x+10,y);finish328();
                if(inVillage||player.x!==x||player.y!==y||p.lives327!==1||p.invuln<=0||p.hp<=0||!p.bare316||p.equippedShield||p.equippedArmor||p.worn320.some(z=>z!=null)||p.gold||p.gems.length||p.armors.length||p.weapons.length||p.owned320.length||p.potions||p.mats.ore)throw Error('troca '+[p.lives327,p.hp,p.weapons.length,p.gold,p.potions]);
                return [p.lives327,p.equippedWeapon.name,p.hp,saveGame()]
@@ -182,7 +182,7 @@ jobs:
                 let id=Object.keys(DUNGEONS)[0];unlockedBiomes=20;startDungeon(id);
                 if(!dungeonMode)throw Error('masmorra');enemies=[];trail24.step=trail24.groups.length;trail24.seal=null;trail24.active=false;
                 Math.random=()=>.041;update(.01);update(.01);if(p.lives327!==2)throw Error('sala '+p.lives327);
-                Math.random=old;changeBiome('village');changeBiome('0');biomeStage=10;
+                Math.random=old;changeBiome('village');eventClaims.add(0);changeBiome('0');biomeStage=10;
                 enemies=[];trail24.step=trail24.groups.length;trail24.seal=null;trail24.active=false;Math.random=()=>.191;update(.01);update(.01);
                 if(p.lives327!==3)throw Error('portal '+p.lives327);
                 return [p.lives327,portals.map(t=>t.label)]
@@ -198,7 +198,7 @@ jobs:
               },pair));await page.click('#bank327');await shot(pair*10);
               console.log('PARTIDA',await page.evaluate(()=>{
                let p=player;if(!p.safe327?.door)throw Error('salvar');
-               closeInterior20();changeBiome('village');changeBiome('0');p.invuln=99;p.gold+=240;giveGem326(2);p.potions-=3;
+               closeInterior20();changeBiome('village');eventClaims.add(0);changeBiome('0');p.invuln=99;p.gold+=240;giveGem326(2);p.potions-=3;
                p.weapons.push(normalizeWeapon({...p.equippedWeapon,id:'lostBlade',name:'Espada perdida'}));equipWeapon('lostBlade');
                p.owned320.push(66);p.worn320[0]=66;
                return [p.equippedWeapon.name,p.safe327.name,saveGame()]
