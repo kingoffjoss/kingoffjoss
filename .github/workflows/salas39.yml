@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pair: [6,20]
+        pair: [2,3]
     env:
       PAIR: ${{ matrix.pair }}
     runs-on: ubuntu-24.04
@@ -55,7 +55,7 @@ jobs:
            const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows']});
            let failed=0;
            const pair=Number(process.env.PAIR);for(let r=pair%6;r<pair%6+1;r++){
-           const original=browser.newPage.bind(browser);browser.newPage=async opts=>{const p=await original(opts);await p.addInitScript(()=>{let raf=requestAnimationFrame.bind(window);window.requestAnimationFrame=f=>{if(f.name==='loop'){window.tickTest339=f;return 1}return raf(f)}});return p};const page=await browser.newPage({viewport:{width:970,height:690}});
+           const original=browser.newPage.bind(browser);browser.newPage=async opts=>{const p=await original(opts);if(pair!==2)await p.addInitScript(()=>{let raf=requestAnimationFrame.bind(window);window.requestAnimationFrame=f=>{if(f.name==='loop'){window.tickTest339=f;return 1}return raf(f)}});return p};const page=await browser.newPage({viewport:{width:970,height:690}});
            page.setDefaultTimeout(120000);
            page.on('pageerror',e=>{console.log('ERRO',e.stack.slice(0,350));failed++});page.on('console',e=>{if(e.type()==='error'||e.type()==='warning'&&/recupera|falha|Error|ReferenceError/i.test(e.text()))console.log('ERRO',e.text().slice(0,260))});
            page.on('dialog',d=>d.type()==='confirm'?d.accept():d.dismiss());
@@ -99,6 +99,40 @@ jobs:
             await all(p=>until(p,n=>inspect339().team.length===n-1&&inspect339().count.startsWith(n+' / 20'),N,78000));
             const st=await stats();if(st.some((s,i)=>new Set([s.me,...s.team.map(t=>t[0])]).size!==N||i&&!s.team.some(o=>o[0]==='Kingoffjoss'&&o[1]===8&&o[2])))throw Error('equipe incompleta');
             console.log('CASO equipe completa',N,'Kingoffjoss +',N-1,'convidados',st.map(a=>a.team.length));
+           if(N===2){
+             await all(p=>p.evaluate(()=>document.getElementById('back291').click()));
+             await page.evaluate(()=>{watch322().next=[0];bell322()});await until(clients[1],()=>watch322().raid?.stage==='alarm');
+             await page.evaluate(()=>respond322());await until(clients[1],()=>watch322().raid?.live339);
+             await clients[1].evaluate(()=>respond322());
+             await all(p=>until(p,()=>enemies.some(e=>e.invader322&&e.partyId)&&!kingdoms22.diagnose().broken,null,70000));
+             await delay(1800);
+             for(let [i,p] of clients.entries()){
+              let z=await p.evaluate(()=>[kingdoms22.diagnose().broken,kingdoms22.diagnose().draws,inspect339().q,inspect339().world.map(e=>e[0])]);
+              if(z[0]||!z[1])throw Error('render '+z);console.log('CASO renderização 3D',i,JSON.stringify(z));console.log('FOTO'+(90+i)+':'+(await p.screenshot({type:'jpeg',quality:70})).toString('base64'))
+             }
+            }else if(N===3){
+             await all(p=>p.evaluate(()=>document.getElementById('back291').click()));
+             await Promise.all(clients.slice(1).map(p=>p.evaluate(()=>openWild323(-9,800,550))));
+             await Promise.all(clients.slice(1).map(p=>until(p,()=>enemies.length&&enemies.every(e=>e.partyId))));
+             await delay(1350);
+             let a=await stats();if(JSON.stringify(a[1].world)!==JSON.stringify(a[2].world)||a[0].world.length)throw Error('floresta '+JSON.stringify(a));
+             let hp=a[1].world[0][1],id=a[1].world[0][0];
+             await clients[2].evaluate(()=>damageEnemy(enemies[0],7));
+             await Promise.all(clients.slice(1).map(p=>until(p,([id,hp])=>enemies.some(e=>e.partyId===id&&e.hp<hp),[id,hp],12000)));
+             console.log('CASO dano na floresta sem anfitrião',hp,(await stats())[1].world[0][1]);
+             await page.evaluate(()=>openWild323(-9,800,550));await delay(1950);
+             let b=await stats();if(new Set(b.map(x=>JSON.stringify(x.world))).size!==1)throw Error('mudança de liderança '+JSON.stringify(b));
+             console.log('CASO encontro com anfitrião na floresta');
+             await all(p=>p.evaluate(()=>{changeBiome('village');document.querySelector('#group294').click()}));
+             await page.evaluate(()=>{document.querySelector('#pick330').value='0';document.querySelector('#invite330').click()});
+             await Promise.all(clients.slice(1).map(async p=>{await until(p,()=>!document.querySelector('#accept330').hidden);await p.evaluate(()=>document.querySelector('#accept330').click())}));
+             await until(page,()=>!document.querySelector('#launch330').disabled);await page.evaluate(()=>document.querySelector('#launch330').click());
+             await all(p=>until(p,()=>party294.here330()&&dungeonMode.room===1));
+             await page.evaluate(()=>{let g=trail24.groups[0];player.x=g.at.x;player.y=g.at.y;if(!enemies.some(e=>e.hp>0))advance24()});
+             await all(p=>until(p,()=>enemies.some(e=>e.partyId)));await delay(820);
+             let c=await stats();if(new Set(c.map(x=>JSON.stringify(x.world))).size!==1)throw Error('masmorra '+JSON.stringify(c));
+             console.log('CASO masmorra compartilhada',JSON.stringify(c[1].world));
+            }else{
             await all(p=>p.evaluate(()=>{document.getElementById('back291').click()}));
             await page.evaluate(()=>{let w=watch322();w.next=[0];bell322()});
             await all(p=>until(p,()=>watch322().raid?.stage==='alarm'&&watch322().raid.i===0));
@@ -133,6 +167,7 @@ jobs:
             if(!end.every(s=>s.log?.[0][0]>0)||new Set(end.map(s=>s.log?.[0][1])).size!==1)throw Error('crédito');
             await page.evaluate(()=>wave322(.1));await all(p=>until(p,()=>!watch322().raid&&watch322().wins===1,null,17000));
             console.log('CASO vitória em',N,'clientes');
+            }
             if(err.length)throw Error(err.join());
            } catch(e){
             let info=await stats().catch(()=>[]);for(let [i,o] of info.entries())console.log('DIAG',i,o.me,o.team.length,o.count,o.q,o.world.slice(0,1),await clients[i].evaluate(()=>document.querySelector('#status291')?.textContent));
