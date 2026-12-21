@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pair: [2,5]
+        pair: [1,2,3,4,5]
     env:
       PAIR: ${{ matrix.pair }}
     runs-on: ubuntu-24.04
