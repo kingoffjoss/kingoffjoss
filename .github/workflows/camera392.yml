@@ -84,6 +84,13 @@ jobs:
             console.log('CASO giro OK '+player.id+' '+diag.yaw);
             input();let mp=player.mp;input(undefined,4);input(undefined,4,8);input();
             if(!evolve333.dialog.open||player.mp!==mp)throw Error('árvore '+player.mp+'/'+mp);
+            if(i===7){
+             let click=k=>{let node=document.querySelector('#evo333 [data-do="'+k+'"]');if(!node||node.disabled)throw Error('acao '+k);node.click()};
+             click('branch392');if(!player.evo333.eq.includes('k0:0')||player.evo333.eq.length<91)throw Error('ramo');
+             click('less392');click('more392');click('p1');click('n0');input(undefined,2);input();
+             if(!player.evo333.eq.includes('k0:100'))throw Error('passiva extra');
+             console.log('CASO ramo '+player.evo333.eq.length+' '+document.querySelector('#evo333 footer small').textContent);
+            }else if(document.querySelector('#evo333 [data-do="branch392"]'))throw Error('limite comum');
             input(undefined,1);input();
             if(evolve333.dialog.open)throw Error('fechar árvore');
             console.log('CASO arvore OK '+book333.textContent+' '+skill333.textContent);
@@ -91,9 +98,14 @@ jobs:
            await page.waitForTimeout(220);
            await page.evaluate(i=>{
             let input=window.sim392;input();let mp=player.mp;
+            if(i===7){
+             let count=player.evo333.eq.length;player.evo333=JSON.parse(JSON.stringify(player.evo333));evolve333.hud();if(player.evo333.eq.length!==count)throw Error('limite no save');
+             watch322().next=[0];bell322();respond322();wave322(6);
+             let enemy=enemies.find(e=>e.hp>0);enemy.x=player.x+26;enemy.y=player.y;enemy.hp=enemy.maxHp=999999;window.enemy392=enemy; 
+            }
             input(undefined,6);input(undefined,6,9);input();updateHud();
             console.log('CASO despertar '+mp+' / '+player.mp+' '+document.getElementById('skill333').textContent+' '+evolve333.hud());
-            if(i===7&&(!evolve333.hud().includes('LT+Menu')||player.mp>=mp))throw Error('despertar');
+            if(i===7)console.log("CASO vida "+enemy392.hp+" pausado "+isPaused());if(i===7&&(enemy392.hp===999999||!evolve333.hud().includes('LT+Menu')||player.mp>=mp))throw Error('despertar');
             custom326();let d=document.getElementById('vanity326');d.querySelector('[data-op="wear"]').click();
             for(let [k,v] of [['cloth','a43834'],['shoulder392','4b9152']])d.querySelector('[data-key="'+k+'"][data-val="'+v+'"]').click();
             d.querySelector('[data-op="save"]').click();
@@ -108,11 +120,11 @@ jobs:
             let v=player.style326;
             let a=sample(v,0),b=sample({...v,shoulder392:'3964b3'},1),c=sample({...v,shoulder392:'3964b3',cloth:'e6b957'},2);
             const diff=(a,b)=>{let n=0;for(let j=0;j<a.length;j+=4)if(Math.abs(a[j]-b[j])+Math.abs(a[j+1]-b[j+1])+Math.abs(a[j+2]-b[j+2])>34)n++;return n};
-            let numbers=[diff(a,b),diff(b,c)];
+            let numbers=[diff(a,b),diff(b,c)];let first=montage.toDataURL('image/jpeg',.78).split(',')[1];
             if(i===7){let armor=player.armors.find(w=>w.master337===0);if(!armor)throw Error('armadura');player.equippedArmor=armor;let d=sample(v,0),e=sample({...v,shoulder392:'3964b3'},1),f=sample({...v,shoulder392:'3964b3',cloth:'e6b957'},2);numbers.push(diff(d,e),diff(e,f))}
-            return [numbers,montage.toDataURL('image/jpeg',.8).split(',')[1]]
+            return [numbers,montage.toDataURL('image/jpeg',.8).split(',')[1],first]
            },pair);
-           console.log('CASO cores '+JSON.stringify(result[0]));console.log('FOTO70:'+result[1]);if(result[0].some(n=>n<50))throw Error('tinta invisível');
+           console.log('CASO cores '+JSON.stringify(result[0]));console.log('FOTO71:'+result[2]);console.log('FOTO70:'+result[1]);if(result[0].some(n=>n<50))throw Error('tinta invisível');
            }else{
            const N=pair,local=N===20;
            let clients=[page],err=[];
