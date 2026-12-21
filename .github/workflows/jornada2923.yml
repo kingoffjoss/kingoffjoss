@@ -1,0 +1,156 @@
+name: Validar Mundo aberto V29.23
+on:
+  push:
+    branches: [testes/partida-v297]
+    paths: [reinos2923.html, .github/workflows/jornada2923.yml]
+permissions:
+  contents: read
+jobs:
+  chromium:
+    strategy:
+      fail-fast: false
+      matrix:
+        pair: [90,91,92,93,94,95,96,97,98,99,70,71]
+    env:
+      PAIR: ${{ matrix.pair }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /reinos295.html
+            /reinos2922.html
+            /reinos2923.html
+      - name: Preparar navegador
+        run: |
+          npm install --no-save playwright@1.56.1
+          google-chrome --version
+      - name: Verificar Mundo aberto no Chrome
+        run: |
+          mkdir evidencias
+          python3 -m http.server 8080 --bind 127.0.0.1 &
+          node <<'JS'
+          const {chromium}=require('playwright');
+          
+          (async()=>{
+           const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
+           let failed=0;
+           const pair=Number(process.env.PAIR);for(let r=pair%6;r<pair%6+1;r++){
+           const page=await browser.newPage({viewport:{width:1080,height:720}});
+           page.setDefaultTimeout(55000);
+           page.on('pageerror',e=>{console.log('ERRO',e.stack.slice(0,350));failed++});page.on('console',e=>{if(e.type()==='error'||e.type()==='warning'&&/recupera|falha|Error|ReferenceError/i.test(e.text()))console.log('ERRO',e.text().slice(0,260))});
+           page.on('dialog',d=>d.type()==='confirm'?d.accept():d.dismiss());
+           try{
+           await page.goto('http://127.0.0.1:8080/reinos2923.html');
+           await page.waitForSelector('#folk296');
+           const shot=async i=>console.log('FOTO'+i+':'+(await page.screenshot({type:'jpeg',quality:76})).toString('base64'));
+           const wait=async (n=2)=>{let t=await page.evaluate(()=>kingdoms22.diagnose().draws);await page.waitForFunction(([t,n])=>kingdoms22.diagnose().draws>=t+n||kingdoms22.diagnose().broken,[t,n]);if(await page.evaluate(()=>kingdoms22.diagnose().broken))throw Error('3D')};
+           const start=async (name,cls,race,sex='Masculino')=>{await page.evaluate(([name,cls,race,sex])=>{let f=document.querySelector('#birth');f.elements[0].value=name;document.querySelector('#sex13').value=sex;document.querySelector('#folk296').value=String(race);document.querySelector('#class299').value=cls;f.requestSubmit()},[name,cls,race,sex]);await page.waitForFunction(()=>running&&!isPaused()&&kingdoms22.diagnose().lastZone.startsWith('playhome0'));};
+           if(pair===70||pair===71){
+            const name=pair===71?'1635':'Ana',url=page.url();
+            await page.goto(url.replace('reinos2923','reinos2922'));await page.waitForSelector('#folk296');
+            await start(name,'kaelen',3);
+            let prev=await page.evaluate(()=>{player.gold=86432;saveGame();return [SAVE_KEY,localStorage.getItem(SAVE_KEY),player.worn320.join()]});
+            await page.reload();await page.waitForSelector('#folk296');prev[1]=await page.evaluate(key=>localStorage.getItem(key),prev[0]);if(!prev[1])throw Error('save anterior');
+            await page.goto(url);await page.waitForSelector('#folk296');
+            if(pair===71)await start(name,'kaelen',3);else{await page.click('#continue1811');await page.waitForFunction(()=>running&&player)}
+            console.log('PARTIDA',await page.evaluate(prev=>{
+             if(!SAVE_KEY.endsWith('v2923')||player.gold!==86432||player.worn320.join()!==prev[2])throw Error('progresso '+[SAVE_KEY,player.gold,player.worn320.join()]);
+             player.gold=473;saveGame();if(localStorage.getItem(prev[0])!==prev[1])throw Error('alterou v20');return 'Progresso independente '+SAVE_KEY
+            },prev))
+           }else if(pair===90){
+            await start('Bia','kaelen',2,'Feminino');
+            await page.keyboard.press('F6');await page.waitForSelector('#atlas323');await shot(901);
+            await page.click('#atlas323 [data-go="v0"]');await page.click('[data-go=walk]');
+            console.log('PARTIDA',await page.evaluate(()=>{
+             if(compass323()!==south323)throw Error('rota inicial');
+             player.x=800;player.y=1045;update(.03);
+             if(loc323()!==-9||!wild323()||stops13().length||enemies.length!==3)throw Error('primeira saída '+loc323());
+             player.y=595;player.invuln=8;return [name323(loc323()),enemies.map(e=>e.name)]
+            }));await wait(4);await shot(902);
+            console.log('PARTIDA',await page.evaluate(()=>{
+             let foe=enemies.find(e=>e.lead242),old=player.gold,g=player.gems.length;
+             player.x=atlas27.cache.x;player.y=atlas27.cache.y;wildTick323(.02);interact27();if(walk323().seen[-9].taken)throw Error('baú aberto cedo');
+             damageEnemy(foe,1e8,true);update(.01);interact27();interact27();
+             if(!walk323().seen[-9].taken||player.gems.length<=g||player.gold<=old)throw Error('prêmio');
+             saveGame();return [player.gold,player.gems.length,enemies.length]
+            }));
+            await page.reload();await page.waitForSelector('#folk296');await page.click('#continue1811');await page.waitForFunction(()=>running&&player);await wait(2);
+            console.log('PARTIDA',await page.evaluate(()=>{
+             if(loc323()!==-9||!walk323().seen[-9].taken||enemies.length!==2)throw Error('restaurar');
+             player.y=1044;player.x=800;update(.016);if(loc323()!==0||wild323())throw Error('Vale');
+             let p=atlas27.spots.find(p=>p.action==='stage');player.x=p.x;player.y=p.y;tickAtlas27(.02,p.x,p.y);interact27();
+             if(atlas27||!trail24||biomeIdx!==0)throw Error('portal');return 'Salvou, Vale do Trigo e portal de campanha'
+            }));await wait(3)
+           }else if(pair===91){
+            await start('Luan','kaelen',3);
+            console.log('PARTIDA',await page.evaluate(()=>{
+             let cells=[-18,-9,...Array.from({length:63},(_,n)=>n)],trips=0,crossings=0,seen=new Set(),t=new Set(),towns=new Set();
+             for(let n of cells)for(let goal of cells){
+              let i=n;for(let j=0;j<18&&i!==goal;j++){let k=path323(i,goal)[0];i=around323(i,k);if(i==null)throw Error('beco '+[n,goal])}
+              if(i!==goal)throw Error('destino '+[n,goal]);trips++
+             }
+             let visit=n=>{
+              seen.add(n);if(wild323()){
+               t.add(atlas27.t);if(enemies.length<3||!atlas27.cache||atlas27.spots.some(s=>obstacles.some(o=>near299(o,s)<o.r+35)))throw Error('área '+n)
+              }else if(n!==-18){
+               towns.add(biomeIdx);if(!atlas27.spots.some(p=>p.action==='stage')||!stops13().length)throw Error('portal '+n)
+              }
+              for(let k=0;k<4;k++){
+               let next=around323(n,k);if(next==null)continue;
+               if(!travelStep323(k)||loc323()!==next)throw Error('ida '+[n,k,next]);
+               if(obstacles.some(o=>near299(o,player)<o.r+18))throw Error('entrada obstruída '+[n,k,next]);
+               if(!seen.has(next))visit(next);
+               if(!travelStep323((k+2)%4)||loc323()!==n)throw Error('volta '+[n,k,next]);crossings+=2
+              }
+             };visit(-18);
+             if(towns.size!==20||t.size!==7||seen.size!==65)throw Error('rede');
+             return [trips,crossings,towns.size,t.size,Object.keys(walk323().seen).length]
+            }));await wait(2)
+           }else if(pair===92){
+            await start('Rui','kaelen',1);
+            await page.evaluate(()=>{
+             const pad={id:'Controle padrão',buttons:Array.from({length:17},()=>({pressed:false,value:0})),axes:[0,0,0,0]};
+             Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>[pad]});
+             window.joy=(buttons=[],axes=[0,0,0,0])=>{pad.axes=axes;pad.buttons.forEach((b,i)=>{b.pressed=buttons.includes(i);b.value=Number(b.pressed)});pad23.poll(.023)};
+             window.tap=i=>{joy([i]);joy()};window.focused=()=>document.activeElement;
+             joy();joy();
+            });
+           
+            console.log('PARTIDA',await page.evaluate(()=>{
+             player.x=800;player.y=993;tap(0);if(loc323()!==-9)throw Error('A na praça '+loc323());
+             let p=atlas27.spots.find(o=>o.action==='road2');player.x=p.x;player.y=p.y;wildTick323(.01);tap(0);if(loc323()!==0)throw Error('A no bosque');
+             tap(9);for(let i=0;i<17&&!focused().textContent.includes('Mapa do mundo');i++)tap(13);
+             if(!focused().textContent.includes('Mapa do mundo'))throw Error('controle na pausa '+focused().textContent);
+             tap(0);if(!document.querySelector('#atlas323'))throw Error('abrir mapa');
+             tap(1);if(isPaused())throw Error('fechar mapa');
+             point323(2,true);if(compass323().action!=='road1')throw Error('seta');cross27(1);travelStep323(1);
+             if(compass323()?.action!=='stage')throw Error('seta portal');
+             player.x=678;player.y=550;water13();if(!document.querySelector('[data-go=v4]'))throw Error('fonte');
+             document.querySelector('[data-go=v4]').click();if(biomeIdx!==4)throw Error('viagem rápida');
+             bell322();respond322();wave322(3);if(!defending322()||enemies.length!==3)throw Error('defesa');
+             return [towns27[biomeIdx],enemies.length]
+            }));await wait(2)
+           }else if(pair>=93&&pair<=99){
+            await start('Yara','kaelen',pair-93,'Feminino');
+            console.log('PARTIDA',await page.evaluate(i=>{
+             let n=Array.from({length:63},(_,k)=>k).find(n=>town323(n)<0&&zone323(n)===i);
+             openWild323(n,800,881);player.invuln=12;
+             let loc=enemies.map(e=>[e.x,e.y]);
+             for(let j=0;j<30;j++)update(.03);
+             if(!enemies.some((e,j)=>Math.hypot(e.x-loc[j][0],e.y-loc[j][1])>1))throw Error('patrulha');
+             return [n,name323(n),enemies.map(e=>e.name),obstacles.length]
+            },pair-93));
+            await wait(4);await shot(pair*10);await page.keyboard.press('0');await wait(2);
+            console.log('PARTIDA',await page.evaluate(()=>{let old=player.totalKills||0;for(let e of enemies)damageEnemy(e,1e6,true);update(.02);
+             if(enemies.length||(player.totalKills||0)<=old)throw Error('combate');return [player.totalKills,player.gold,player.haul322?.length]}))
+           }
+           }catch(e){failed++;console.log('FALHOU',r,e.stack.slice(0,470));console.log('FOTO9:'+(await page.screenshot({type:'jpeg',quality:53}).catch(()=>Buffer.alloc(0))).toString('base64'))}
+           finally{await page.close()}
+           }
+           await browser.close();if(failed)process.exitCode=1
+          })().catch(e=>{console.error(e);process.exit(1)})
+          JS
