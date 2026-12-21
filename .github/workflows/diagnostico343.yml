@@ -1,0 +1,59 @@
+name: Validar Torre dos Templos diagnostico343
+on:
+  push:
+    branches: [testes/partida-v297]
+    paths: [.github/workflows/diagnostico343.yml]
+permissions:
+  contents: read
+jobs:
+  chromium:
+    strategy:
+      fail-fast: false
+      matrix:
+        pair: [1]
+    env:
+      PAIR: ${{ matrix.pair }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 19
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Preparar navegador
+        run: |
+          npm install --no-save playwright@1.56.1
+          google-chrome --version
+      - name: Verificar navegação da torre no Chrome
+        run: |
+          mkdir evidencias
+          cat > teste.cjs <<'JS'
+          const {chromium}=require('playwright');
+          
+          (async()=>{
+           const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows']});
+           let failed=0;
+           const pair=Number(process.env.PAIR);for(let r=pair%6;r<pair%6+1;r++){
+           const original=browser.newPage.bind(browser);browser.newPage=async opts=>{const p=await original(opts);await p.addInitScript(()=>{let raf=requestAnimationFrame.bind(window);window.requestAnimationFrame=f=>{if(f.name==='loop'){window.tickTest339=f;return 1}return raf(f)}});return p};const page=await browser.newPage({viewport:{width:970,height:690}});
+           page.setDefaultTimeout(120000);
+           page.on('pageerror',e=>{console.log('ERRO',e.stack.slice(0,350));failed++});page.on('console',e=>{if(/^(CASO|DIAG)/.test(e.text()))console.log(e.text().slice(0,380));else if(e.type()==='error'||e.type()==='warning'&&/recupera|falha|Error|ReferenceError/i.test(e.text()))console.log('ERRO',e.text().slice(0,260))});
+           page.on('dialog',d=>d.type()==='confirm'?d.accept():d.dismiss());
+           try{
+           await page.goto('https://kingoffjoss.github.io/kingoffjoss/jogar.html');await page.waitForSelector('#folk296',{state:'attached',timeout:55000});
+           await page.evaluate(name=>{let f=document.querySelector('#birth'),input=f.elements[0];input.value=name;input.dispatchEvent(new Event('input',{bubbles:true}));if(name!=='1635'){document.querySelector('#folk296').value='1';document.querySelector('#class299').value='mage'}f.requestSubmit()},pair===1?'1635':'Lira');
+           await page.waitForFunction(()=>running&&!!player,null,{polling:150,timeout:35000});
+           const lines=await page.evaluate(()=>{
+            let all=Array.from(document.scripts,s=>s.textContent).sort((a,b)=>b.length-a.length)[0].split('\n');
+            let sections=all.flatMap((l,i)=>/function (shrines13|visit13|teleport13|hallText13|altar13|interactInterior20|openInterior20|closeInterior20|nav\(|option13|shopInside326)|interior20\.keys|a\.shrine13|\bgetGamepads\(|if\(guild335\.inside\(\)\&\&edge|const pad23|pa[dD]23\.|hosts322\[i\+5\]|function init\(choice|function updateInterior20/.test(l)?[[i,l.slice(0,1600)]]:[]);
+            openInterior20('gate13');interior20.x=210;interior20.y=111;
+            return [JSON.stringify({player:player.name,temples:player.destiny?.a,hosts:hosts322.length,ds:DUNGEONS.map(d=>d.name),pad:Object.keys(pad23),npc:interior20.npc?.id}),...sections.map(([i,l])=>i+' '+l)]
+           });
+           for(let l of lines)console.log('LIN '+l);
+           await page.keyboard.press('e');
+           console.log('CASO após E',await page.evaluate(()=>document.querySelector('#dest13').open));
+           }catch(e){failed++;console.log('FALHOU',r,e.stack.slice(0,470));console.log('FOTO9:'+(await page.screenshot({type:'jpeg',quality:53}).catch(()=>Buffer.alloc(0))).toString('base64'))}
+           finally{await page.close()}
+           }
+           await browser.close();if(failed)process.exitCode=1
+          })().catch(e=>{console.error(e);process.exit(1)})
+          JS
+          node teste.cjs
