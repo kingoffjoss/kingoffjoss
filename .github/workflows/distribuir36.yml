@@ -1,0 +1,26 @@
+name: Conferir distribuição da V29.36
+on:
+  push:
+    branches: [testes/partida-v297]
+    paths: [.github/workflows/distribuir36.yml]
+permissions:
+  contents: read
+  pages: read
+  actions: read
+jobs:
+  origem:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Conferir versão servida
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/pages" --jq '[.status,.source,.build_type]' || true
+          gh api "repos/$GITHUB_REPOSITORY/pages/builds/latest" --jq '[.status,.error,.commit,.updated_at]' || true
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs?branch=gh-pages&per_page=5" --jq '.workflow_runs[] | [.id,.name,.status,.conclusion,.head_sha]' || true
+          for file in versao.json jogar.html reinos29351.html reinos2936.html; do
+            echo "$file"
+            curl -LsS "https://kingoffjoss.github.io/kingoffjoss/$file?teste=$GITHUB_RUN_ID" -o /tmp/page -w "%{http_code} %{size_download}\n"
+            head -c 80 /tmp/page
+            echo
+          done
