@@ -1,0 +1,127 @@
+name: Validar visibilidade dos aliados V29.38.1 no Pages
+on:
+  push:
+    branches: [testes/partida-v297]
+    paths: [.github/workflows/visibilidade381live.yml]
+permissions:
+  contents: read
+jobs:
+  chromium:
+    strategy:
+      fail-fast: false
+      matrix:
+        pair: [2,3,4]
+    env:
+      PAIR: ${{ matrix.pair }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 0f6d397f09965bbbb16541feed712b541ed38783
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /versao.json
+            /jogar.html
+            /reinos295.html
+            /reinos2922.html
+            /reinos2925.html
+            /reinos2927.html
+            /reinos2928.html
+            /reinos2929.html
+            /reinos2930.html
+            /reinos2931.html
+            /reinos2932.html
+            /reinos2933.html
+            /reinos2934.html
+            /reinos29351.html
+            /reinos2936.html
+            /reinos2937.html
+            /reinos2938.html
+            /reinos29381.html
+      - name: Preparar navegador
+        run: |
+          npm install --no-save playwright@1.56.1
+          google-chrome --version
+      - name: Verificar visibilidade nos dois sentidos no Chrome
+        run: |
+          mkdir evidencias
+          for file in reinos29381.html jogar.html versao.json; do
+            for n in {1..24}; do
+              curl -fsSL "https://kingoffjoss.github.io/kingoffjoss/$file?confirmacao=29381-$GITHUB_RUN_ID-$n" -o /tmp/arquivo && cmp -s "$file" /tmp/arquivo && break
+              sleep 5
+            done
+            cmp "$file" /tmp/arquivo
+          done
+          echo "PARTIDA conteúdo publicado confirmado"
+          node <<'JS'
+          const {chromium}=require('playwright');
+          
+          (async()=>{
+           const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
+           let failed=0;
+           const pair=Number(process.env.PAIR);for(let r=pair%6;r<pair%6+1;r++){
+           const page=await browser.newPage({viewport:{width:900,height:640}});
+           page.setDefaultTimeout(100000);
+           page.on('pageerror',e=>{console.log('ERRO',e.stack.slice(0,350));failed++});page.on('console',e=>{if(e.type()==='error'||e.type()==='warning'&&/recupera|falha|Error|ReferenceError/i.test(e.text()))console.log('ERRO',e.text().slice(0,260))});
+           page.on('dialog',d=>d.type()==='confirm'?d.accept():d.dismiss());
+           try{
+           await page.goto('https://kingoffjoss.github.io/kingoffjoss/jogar.html');await page.waitForSelector('#folk296');
+           const second=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
+           const guest=await second.newPage({viewport:{width:900,height:640}}),people=[page,guest],old=pair===1,royal=pair===3?1:pair===4?-1:0;
+           guest.setDefaultTimeout(100000);page.setDefaultTimeout(100000);guest.on('pageerror',e=>{failed++;console.log('ERRO',e.stack.slice(0,240))});guest.on('dialog',d=>d.accept());
+           const both=fn=>Promise.all(people.map(fn));
+           const check=async()=>both(p=>p.evaluate(()=>{let list=[];party294.draw((o,x,y,id,move,title)=>list.push([o.name,o.r,o.eclipse317,id,title,Math.round(o.x),Math.round(o.y),o.hp330,o.z]));return {me:player.name,grade:player.destiny.i,ally:list,broken:kingdoms22.diagnose().broken}}));
+           const proof=async n=>{for(let j=0;j<2;j++)console.log('FOTO'+(n*10+j)+':'+(await people[j].screenshot({type:'jpeg',quality:73})).toString('base64'))};
+           try{
+            await guest.goto(pair===5?page.url().replace('reinos29381.html','reinos2938.html'):page.url());await guest.waitForSelector('#folk296',{state:'attached'});
+            await both(async(p,i)=>{
+             await p.evaluate(king=>{let f=document.querySelector('#birth'),input=f.elements[0];input.value=king?'1635':'Tarin';input.dispatchEvent(new Event('input',{bubbles:true}));if(!king){document.querySelector('#folk296').value='3';document.querySelector('#class299').value='assassin'}f.requestSubmit()},i===royal);
+             await p.waitForFunction(()=>running&&inVillage&&!isPaused());
+             const who=await p.evaluate(([king,i,max])=>{
+              if(king!==crowned14())throw Error('personagem incorreto');
+              if(king)order334.state();else{let n=VILLAGE_NPCS.find(n=>n.id==='valeria');player.x=n.x;player.y=n.y+20;order334.measure();let g=max&&i===0?8:3;player.order334.grade=player.destiny.i=g;player.baseRank=player.rank=order334.ranks[g];if(max&&!i)player.name='Lina'}
+              enter27(0,989+62*i,583-66*i);player.invuln=999;
+              if(i===1)kingdoms22.orbit24(1,0,Math.PI/2.55);
+              return [document.title,player.name,player.id,player.destiny.i,player.rank,towns27[atlas27.area],player.x,player.y]
+             },[i===royal,i,pair===4]);console.log('CASO inicial',i,who.join('/'));
+             await p.click('#group294');
+            });
+            await page.click('#make291');await page.waitForFunction(()=>!!document.querySelector('#code291').textContent);
+            await guest.fill('#room291',await page.textContent('#code291'));await guest.click('#join291');
+            await both(p=>p.waitForFunction(()=>document.querySelector('#count291').textContent.startsWith('2 /'),null,{polling:220,timeout:70000}));
+            await both(p=>p.click('#back291'));
+            await both(p=>p.waitForFunction(()=>!isPaused()&&!kingdoms22.diagnose().broken&&!!atlas27));
+            await page.waitForTimeout(2300);
+            console.log('CASO visibilidade',JSON.stringify(await check()));
+            if(old){
+             let [a,b]=await check();if(!a.ally.length||b.ally.length)throw Error('falha antiga não observada');
+             console.log('CASO falha original reproduzida');await proof(1);
+             await page.evaluate(()=>{player.destiny.i=7;player.order334.grade=7});
+             await guest.waitForFunction(()=>{let ok=false;party294.draw(o=>{if(o.r===7)ok=true});return ok},null,{timeout:18000});
+             console.log('CASO mesmo personagem em SSS voltou a aparecer');
+            }else{
+             await both(p=>p.waitForFunction(()=>{let count=0;party294.draw(()=>count++);return count===1},null,{timeout:16000}));
+             await both(p=>p.waitForTimeout(1400));let state=await check();
+             for(let i=0;i<2;i++){
+              let o=state[i].ally[0],secret=royal===1-i,rank=secret||pair===4&&i===1?8:3;
+              if(pair===5&&i===1)rank=7;
+              if(!o||state[i].broken||o[0]!==state[1-i].me||o[1]!==rank||o[2]!==secret||!o[8].includes('Vale do Trigo')||!o[7]||o[4].includes('undefined')||secret&&pair!==5&&(!o[4].includes('Rei do Eclipse')||!o[4].includes('SSS+')))throw Error('modelo ou posto '+JSON.stringify(state));
+             }
+             await proof(pair);
+             await both((p,i)=>p.evaluate(i=>{player.x=i?1009:1031;player.y=i?576:524},i));
+             await both((p,i)=>p.waitForFunction(i=>{let ok=false;party294.draw(o=>{ok=Math.abs(o.x-(i?1031:1009))<5});return ok},i,{timeout:16000}));
+             console.log('CASO ponte nos dois sentidos',JSON.stringify(await check()));
+             if(pair===4){
+              await page.evaluate(()=>enter27(1,985,550));await guest.waitForFunction(()=>{let n=0;party294.draw(()=>n++);return !n},null,{timeout:16000});
+              await page.evaluate(()=>enter27(0,985,550));await guest.waitForFunction(()=>{let n=0;party294.draw(()=>n++);return n===1},null,{timeout:16000});console.log('CASO troca de vila e retorno confirmados')
+             }
+            }
+           }catch(e){for(let p of people)console.log('DIAG',await p.evaluate(()=>[document.title,document.querySelector('#status291')?.textContent,document.querySelector('#partyList')?.textContent,document.querySelector('#count291')?.textContent]));throw e}finally{await second.close()}
+           }catch(e){failed++;console.log('FALHOU',r,e.stack.slice(0,470));console.log('FOTO9:'+(await page.screenshot({type:'jpeg',quality:53}).catch(()=>Buffer.alloc(0))).toString('base64'))}
+           finally{await page.close()}
+           }
+           await browser.close();if(failed)process.exitCode=1
+          })().catch(e=>{console.error(e);process.exit(1)})
+          JS
