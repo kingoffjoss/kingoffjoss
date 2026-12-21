@@ -1,0 +1,164 @@
+name: Validar voo e guilda no endereço permanente V29.34
+on:
+  push:
+    branches: [testes/partida-v297]
+    paths: [.github/workflows/publico2934.yml]
+permissions:
+  contents: read
+jobs:
+  chromium:
+    strategy:
+      fail-fast: false
+      matrix:
+        pair: [470,471,472,473,474,475,476,477,478,440]
+    env:
+      PAIR: ${{ matrix.pair }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: a8b897debfe44e22eebd85e3559de0f5b4542c89
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /versao.json
+            /jogar.html
+            /reinos295.html
+            /reinos2922.html
+            /reinos2925.html
+            /reinos2927.html
+            /reinos2928.html
+            /reinos2929.html
+            /reinos2930.html
+            /reinos2931.html
+            /reinos2932.html
+            /reinos2933.html
+            /reinos2934.html
+      - name: Preparar navegador
+        run: |
+          npm install --no-save playwright@1.56.1
+          google-chrome --version
+      - name: Verificar Asas e patentes no Chrome
+        run: |
+          mkdir evidencias
+          for file in reinos2934.html jogar.html versao.json; do
+            for n in {1..24}; do
+              curl -fsSL "https://kingoffjoss.github.io/kingoffjoss/$file?confirmacao=2934-$n" -o /tmp/arquivo && cmp -s "$file" /tmp/arquivo && break
+              sleep 5
+            done
+            cmp "$file" /tmp/arquivo
+          done
+          echo "PARTIDA conteúdo publicado confirmado"
+          node <<'JS'
+          const {chromium}=require('playwright');
+          
+          (async()=>{
+           const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
+           let failed=0;
+           const pair=Number(process.env.PAIR);for(let r=pair%6;r<pair%6+1;r++){
+           const page=await browser.newPage({viewport:{width:1080,height:720}});
+           page.setDefaultTimeout(55000);
+           page.on('pageerror',e=>{console.log('ERRO',e.stack.slice(0,350));failed++});page.on('console',e=>{if(e.type()==='error'||e.type()==='warning'&&/recupera|falha|Error|ReferenceError/i.test(e.text()))console.log('ERRO',e.text().slice(0,260))});
+           page.on('dialog',d=>d.type()==='confirm'?d.accept():d.dismiss());
+           try{
+           await page.goto('https://kingoffjoss.github.io/kingoffjoss/jogar.html');
+           await page.waitForSelector('#folk296');
+           const shot=async i=>console.log('FOTO'+i+':'+(await page.screenshot({type:'jpeg',quality:76})).toString('base64'));
+           const wait=async (n=2)=>{let t=await page.evaluate(()=>kingdoms22.diagnose().draws);await page.waitForFunction(([t,n])=>kingdoms22.diagnose().draws>=t+n||kingdoms22.diagnose().broken,[t,n]);if(await page.evaluate(()=>kingdoms22.diagnose().broken))throw Error('3D')};
+           const start=async (name,cls,race,sex='Masculino')=>{await page.evaluate(([name,cls,race,sex])=>{let f=document.querySelector('#birth');f.elements[0].value=name;document.querySelector('#sex13').value=sex;document.querySelector('#folk296').value=String(race);document.querySelector('#class299').value=cls;f.requestSubmit()},[name,cls,race,sex]);await page.waitForFunction(()=>running&&!isPaused()&&kingdoms22.diagnose().lastZone.startsWith('playhome0'));};
+           page.setDefaultTimeout(55000);
+           const log=async()=>console.log('PARTIDA estado',await page.evaluate(()=>[document.title,player.name,player.rank,player.destiny.r,player.order334?.grade,player.hp,player.maxMp,player.spells.length,kingdoms22.diagnose().broken].join(' / ')));
+           const reload=async()=>{await page.evaluate(()=>{saveGame();running=false});await page.reload({waitUntil:'commit'});await page.waitForSelector('#continue1811');await page.click('#continue1811');await page.waitForFunction(()=>running&&!isPaused());await wait(1)};
+           const near=async()=>page.evaluate(()=>{let n=VILLAGE_NPCS.find(n=>n.id==='valeria');if(!n||!order334.home())throw Error('Praça '+[!!n,coast295,!!atlas27,atSea299()]);player.x=n.x;player.y=n.y+20});
+           const join=async()=>{await near();await page.click('#guild291');await page.click('#register334',{timeout:9000});await page.click('#back291');await wait(1)};
+           if(pair===470){
+            await page.selectOption('#folk296','7');await page.selectOption('#class299','mage');await page.selectOption('#training334','8');await page.selectOption('#skin334','76452f');await wait(2);await shot(4700);
+            await start('Nara','mage',7);await wait(1);await log();await shot(4701);
+            console.log('PARTIDA iniciante',await page.evaluate(()=>{let p=player;if(!order334.waiting()||p.spells.length||p.mp||p.maxMp||p.equippedWeapon.kind!=='scythe'||p.style326.skin!=='76452f'||p.weapons.length!==1||order334.measure()||!waypoint24)throw Error('início '+JSON.stringify([p.equippedWeapon.kind,p.style326,p.weapons.length,waypoint24]));power299();class10();useClassSkill();promoteRank();return [p.baseRank,p.order334.grade,waypoint24.label]}));
+            await reload();await log();await page.evaluate(()=>{if(!order334.waiting()||player.maxMp||player.spells.length||player.weapons.length!==1)throw Error('save inicial')});
+            await near();await page.evaluate(()=>openNpcModal(VILLAGE_NPCS.find(n=>n.id==='valeria')));await page.click('#clerk334',{timeout:7000});await shot(4702);
+            await page.click('#register334',{timeout:8000});await shot(4703);await page.click('#back291');await log();
+            let record=await page.evaluate(()=>{let p=player,s=p.order334;if(!s.measured||s.grade>4||s.grade<0||!p.mp||p.spells.length<2||order334.measure()||p.id!=='mage')throw Error('avaliação');return JSON.stringify([s,p.maxHp,p.maxMp,p.spells])});
+            await reload();await log();await page.evaluate(record=>{let p=player;if(record!==JSON.stringify([p.order334,p.maxHp,p.maxMp,p.spells]))throw Error('mudou medição')},record)
+           }else if(pair===471){
+            await start('Eli','kaelen',3);await wait(1);await join();await log();
+            console.log('PARTIDA mérito',await page.evaluate(()=>{
+            let p=player,s=p.order334;p.level=999;let first=s.grade;promoteRank();if(first!==s.grade||order334.promote())throw Error('automático');
+            for(let i=first;i<8;i++){s.pg=10000;if(order334.promote())throw Error('faltou prova');
+            for(let j=0;j<110;j++)order334.earn({isBoss:j<12});for(let j=0;j<9;j++)evolve333.complete333();
+            if(!order334.promote()||s.grade!==i+1)throw Error('promoção '+JSON.stringify(s))}
+            if(s.grade!==8||p.baseRank!=='SSS+'||p.spells.length<11||order334.promote())throw Error('máximo');return [first,s.grade,s.merit,p.baseRank,p.spells.length]}));await page.click('#guild291');await shot(4710);await page.click('#showcard334',{timeout:8000});await page.waitForSelector('#badge334[data-grade="SSS+"]',{timeout:6000});await shot(4711)
+           }else if(pair===472){
+            let url=page.url();await page.goto(url.replace('jogar.html','reinos2933.html'));await page.waitForSelector('#folk296');await start('Cora','ranger',2,'Feminino');let old=await page.evaluate(()=>{player.gold=890;saveGame();return [player.baseRank,player.maxMp,player.spells.length].join()});await page.goto(url);await page.waitForSelector('#continue1811');await page.click('#continue1811');await page.waitForFunction(()=>running);await wait(1);
+            await log();await page.evaluate(old=>{if(!player.order334?.veteran||player.gold!==890||[player.baseRank,player.maxMp,player.spells.length].join()!==old)throw Error('migração '+old)},old)
+           }else if(pair>=473&&pair<=475){
+            const r=[2,7,8][pair-473];
+            await start('Lua',['ranger','paladin','assassin'][pair-473],r,r!==8?'Feminino':'Masculino');await wait(1);await join();await log();
+            await page.evaluate(()=>{player.invuln=60;pc17().stamina=100});
+            await page.keyboard.press('Space');await page.keyboard.press('Space');await wait(3);
+            console.log('PARTIDA voo',await page.evaluate(()=>{let c=pc17();if(!wings334.active()||!(c.stamina<100)||!(high15()>0))throw Error('decolagem '+[wings334.active(),c.stamina,high15(),c.air15]);return [high15(),c.stamina,wings334.info().skill]}));await shot(pair*10);
+            await page.keyboard.press('Space');await page.waitForFunction(()=>!wings334.active()&&!wings334.height());
+            console.log('PARTIDA aéreo',await page.evaluate(()=>{
+             startArenaMatch();player.invuln=999;pc17().stamina=100;let e=enemies[0];e.hp=e.maxHp=900000;e.x=player.x;e.y=player.y-25;
+             jump15();jump15();for(let i=0;i<15;i++)wings334.tick(.03);
+             player.attackCd=0;doAttack();let hp=e.hp,mp=player.mp;
+             if(hp>=900000||!wings334.active())throw Error('ataque '+[hp,player.attackCd,wings334.active(),player.aimAngle]);
+             power299();for(let i=0;i<10;i++)wings334.tick(.03);let st=ec17(e).effects;
+             if(mp===player.mp||!(e.hp<hp)||!(player.destiny.r===2?st.freeze:player.destiny.r===7?pc17().barrier:st.burn))throw Error('poder '+[e.hp,hp,mp,player.mp,Object.keys(st)]);
+             let once=player.mp;if(wings334.active())power299();if(player.mp!==once)throw Error('recarga');
+             return [900000-hp,hp-e.hp,Object.keys(st),mp-once,wings334.active()]
+            }));await wait(1);await shot(pair*10+1);
+            await page.evaluate(()=>{pc17().stamina=.12;for(let i=0;i<20;i++)wings334.tick(.04);if(wings334.active()||wings334.height()||kingdoms22.diagnose().broken)throw Error('pouso')});await log()
+           }else if(pair===476){
+            await start('Terra','kaelen',1);await wait(1);
+            await page.evaluate(()=>{jump15();jump15();wings334.toggle();if(wings334.active()||!pc17().air15)throw Error('orc voador')});await join();
+            await page.keyboard.press('F9');await page.waitForSelector('#evo333[open]');await shot(4760);await log()
+           }else if(pair===477){
+            await page.evaluate(()=>{let f=document.querySelector('#birth'),field=f.elements[0];field.value='1635';field.dispatchEvent(new Event('input',{bubbles:true}));f.requestSubmit()});await page.waitForFunction(()=>running&&crowned14()&&unlockedBiomes===20);if(await page.locator('[data-go=resume]').isVisible())await page.click('[data-go=resume]');await page.waitForFunction(()=>!isPaused());await wait(1);
+            await page.click('#guild291');await page.click('#showcard334',{timeout:8000});await shot(4770);await page.evaluate(()=>{if(order334.state().grade!==8||player.spells.length<11||order334.waiting())throw Error('rei')});await log()
+           }else if(pair===478){
+            await start('Serafina','mage',7,'Feminino');await wait(1);await join();
+            await page.click('#guild291');await page.click('#showcard334',{timeout:9000});
+            const card=async()=>page.evaluate(()=>{let c=document.getElementById('badge334');if(!c?.dataset.issued||c.dataset.grade!==player.baseRank||c.toDataURL().length<35000)throw Error('cartão inválido');return c.dataset.issued});
+            let id=await card();await shot(4780);
+            const [download]=await Promise.all([page.waitForEvent('download',{timeout:12000}),page.click('#png334')]);if(await download.failure()||!download.suggestedFilename().includes(id))throw Error('png');
+            await page.click('#return334');await page.click('#back291');await reload();await page.keyboard.press('i');await page.click('#tab-guild',{timeout:9000});await page.click('#badgeInv334',{timeout:9000});if(id!==await card())throw Error('id alterado');await shot(4781);console.log('PARTIDA cartão · emissão, arquivo PNG, inventário e save verificados')
+           }else if(pair===440){
+            page.removeAllListeners('dialog');page.on('dialog',d=>d.accept());const ready=async()=>{await page.waitForSelector('#profile332');if(!page.url().includes('jogar.html')||!(await page.title()).includes('29.34'))throw Error('endereço ou versão '+await page.title())};
+            await ready();await page.evaluate(()=>history.replaceState(null,'',location.pathname));
+            const reload=async()=>{await page.evaluate(async()=>{running=false;await vault332.finish()});await page.reload({waitUntil:'commit'});await ready()};
+            const login=async(i,create=false,invalid=false)=>{
+            await page.click('#profile332');
+            if(create)await page.click('#new332');
+            await page.fill('#email332','jogador'+i+'@example.test');
+            const key='Aventura-demo-'+i+'-teste';
+            await page.fill('#pass332',invalid?'propositalmente-invalida':key);
+            if(create)await page.fill('#check332',key);
+            if(create&&i===1)await shot(4401);
+            await page.click('#submit332');
+            if(invalid){await page.waitForFunction(()=>document.getElementById('error332').textContent.includes('incorretos'));await page.click('#cancel332');return}
+            await page.waitForFunction(()=>!document.querySelector('#login332').open&&window.vault332.signed)
+            };
+            await shot(4400);
+            for(let i=1;i<=2;i++){
+             await login(i,true);if(await page.evaluate(()=>!!readSave()))throw Error('save alheio');
+             await start('Heroi'+i,'kaelen',i);
+             await page.evaluate(async i=>{player.gold=4100+i;saveGame();await window.vault332.finish();if(localStorage.getItem(SAVE_KEY))throw Error('dados do perfil no save público')},i);
+             await reload();
+             if(await page.evaluate(()=>!!readSave()))throw Error('convidado recebeu save privado');
+            }
+            await login(1,false,true);console.log('PARTIDA senha incorreta rejeitada');
+            for(let i of [1,2]){
+             await login(i);await page.click('#continue1811');await page.waitForFunction(()=>running&&!!player);
+             let state=await page.evaluate(()=>[player.name,player.gold]);if(state[0]!=='Heroi'+i||state[1]!==4100+i)throw Error('mistura de contas '+state);
+             console.log('PARTIDA perfil recuperado',state);await reload()
+            }
+            console.log('PARTIDA link permanente',page.url())
+           }
+           }catch(e){failed++;console.log('FALHOU',r,e.stack.slice(0,470));console.log('FOTO9:'+(await page.screenshot({type:'jpeg',quality:53}).catch(()=>Buffer.alloc(0))).toString('base64'))}
+           finally{await page.close()}
+           }
+           await browser.close();if(failed)process.exitCode=1
+          })().catch(e=>{console.error(e);process.exit(1)})
+          JS
