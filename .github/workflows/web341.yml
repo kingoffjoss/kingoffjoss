@@ -1,0 +1,25 @@
+name: Validar configuração pública do app Web
+on:
+  push:
+    branches: [testes/partida-v297]
+    paths: [.github/workflows/web341.yml]
+permissions:
+  contents: read
+jobs:
+  config:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Verificar configuração pública do Firebase Hosting
+        run: |
+          node <<'JS'
+          async function run(){
+            const id='reinosdeambar-e0a51';
+            const res=await fetch('https://'+id+'.firebaseapp.com/__/firebase/init.json',{redirect:'error',signal:AbortSignal.timeout(15000)});
+            console.log('CASO app Web HTTP',res.status);
+            if(!res.ok)return;
+            const {projectId,appId,apiKey}=await res.json();
+            if(projectId===id&&appId&&apiKey)console.log('CASO Firebase Web',JSON.stringify({projectId,appId,apiKey}))
+          }
+          run().catch(()=>console.log('CASO configuração Web indisponível'))
+          JS
