@@ -1,0 +1,89 @@
+name: Validar Resgate em grupo V29.31
+on:
+  push:
+    branches: [testes/partida-v297]
+    paths: [.github/workflows/tres2931.yml]
+permissions:
+  contents: read
+jobs:
+  chromium:
+    strategy:
+      fail-fast: false
+      matrix:
+        pair: [439]
+    env:
+      PAIR: ${{ matrix.pair }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /reinos295.html
+            /reinos2922.html
+            /reinos2925.html
+            /reinos2927.html
+            /reinos2928.html
+            /reinos2929.html
+            /reinos2930.html
+            /reinos2931.html
+      - name: Preparar navegador
+        run: |
+          npm install --no-save playwright@1.56.1
+          google-chrome --version
+      - name: Verificar Resgate em grupo no Chrome
+        run: |
+          mkdir evidencias
+          python3 -m http.server 8080 --bind 127.0.0.1 &
+          node <<'JS'
+          const {chromium}=require('playwright');
+          
+          (async()=>{
+           const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
+           let failed=0;
+           const pair=Number(process.env.PAIR);for(let r=pair%6;r<pair%6+1;r++){
+           const page=await browser.newPage({viewport:{width:1080,height:720}});
+           page.setDefaultTimeout(55000);
+           page.on('pageerror',e=>{console.log('ERRO',e.stack.slice(0,350));failed++});page.on('console',e=>{if(e.type()==='error'||e.type()==='warning'&&/recupera|falha|Error|ReferenceError/i.test(e.text()))console.log('ERRO',e.text().slice(0,260))});
+           page.on('dialog',d=>d.type()==='confirm'?d.accept():d.dismiss());
+           try{
+           await page.goto('http://127.0.0.1:8080/reinos2931.html'+(pair>=350&&pair<=354||pair>=370?'?v=2931&portal=21':''));
+           await page.waitForSelector('#folk296');
+           const shot=async i=>console.log('FOTO'+i+':'+(await page.screenshot({type:'jpeg',quality:76})).toString('base64'));
+           const wait=async (n=2)=>{let t=await page.evaluate(()=>kingdoms22.diagnose().draws);await page.waitForFunction(([t,n])=>kingdoms22.diagnose().draws>=t+n||kingdoms22.diagnose().broken,[t,n]);if(await page.evaluate(()=>kingdoms22.diagnose().broken))throw Error('3D')};
+           const start=async (name,cls,race,sex='Masculino')=>{await page.evaluate(([name,cls,race,sex])=>{let f=document.querySelector('#birth');f.elements[0].value=name;document.querySelector('#sex13').value=sex;document.querySelector('#folk296').value=String(race);document.querySelector('#class299').value=cls;f.requestSubmit()},[name,cls,race,sex]);await page.waitForFunction(()=>running&&!isPaused()&&kingdoms22.diagnose().lastZone.startsWith('playhome0'));};
+           if(pair===439){
+            const ps=[page,await browser.newPage({viewport:{width:836,height:590}}),await browser.newPage({viewport:{width:836,height:590}})];
+            const w=(p,fn)=>p.waitForFunction(fn,null,{polling:220,timeout:125000});
+            try{
+            await Promise.all(ps.map(async(p,i)=>{
+            if(i){p.setDefaultTimeout(110000);p.on('pageerror',e=>{failed++;console.log('ERRO',e.message.slice(0,200))});await p.goto(page.url());await p.waitForSelector('#folk296',{state:'attached'})}
+            await p.evaluate(i=>{let f=document.querySelector('#birth');f.elements[0].value=['Ciro','Igor','Iris'][i];document.querySelector('#class299').value='kaelen';document.querySelector('#folk296').value='1';f.requestSubmit()},i);
+            await w(p,()=>running&&!isPaused()&&inVillage);await p.evaluate(()=>document.querySelector('#group294').click())
+            }));
+            await page.evaluate(()=>document.querySelector('#make291').click());await w(page,()=>document.querySelector('#code291').textContent.length>0);
+            let code=await page.textContent('#code291');
+            for(let p of ps.slice(1))await p.evaluate(k=>{document.querySelector('#room291').value=k;document.querySelector('#join291').click()},code);
+            await Promise.all(ps.map(p=>w(p,()=>document.querySelector('#count291').textContent.startsWith('3 /'))));
+            await page.evaluate(()=>document.querySelector('#invite330').click());
+            for(let p of ps.slice(1)){await w(p,()=>!document.querySelector('#accept330').disabled);await p.evaluate(()=>document.querySelector('#accept330').click())}
+            await w(page,()=>!document.querySelector('#launch330').disabled);await page.evaluate(()=>document.querySelector('#launch330').click());
+            await Promise.all(ps.map(async(p,i)=>{await w(p,()=>{let n=0;party294.draw(()=>n++);return party294.here330()&&n===2});await p.evaluate(()=>{player.lives327=3;player.invuln=999;saveGame()})}));
+            let fallen=ps[1],friends=[ps[0],ps[2]];
+            await fallen.evaluate(()=>{player.invuln=0;receiveDamage17(1e7,0,0)});
+            await Promise.all(friends.map(p=>w(p,()=>!!document.querySelector('#rescueBar331 button:enabled'))));
+            await Promise.all(friends.map(p=>p.evaluate(()=>document.querySelector('#rescueBar331 button').click())));
+            await w(fallen,()=>!death328&&player.hp>0);await page.waitForTimeout(5000);
+            let lives=await Promise.all(ps.map(p=>p.evaluate(()=>player.lives327)));
+            console.log('PARTIDA três jogadores, duas ofertas e uma doação',lives);
+            if(lives[1]!==3||lives[0]+lives[2]!==5)throw Error('pagamento duplicado')
+            }finally{for(let p of ps.slice(1))await p.close()}
+           }
+           }catch(e){failed++;console.log('FALHOU',r,e.stack.slice(0,470));console.log('FOTO9:'+(await page.screenshot({type:'jpeg',quality:53}).catch(()=>Buffer.alloc(0))).toString('base64'))}
+           finally{await page.close()}
+           }
+           await browser.close();if(failed)process.exitCode=1
+          })().catch(e=>{console.error(e);process.exit(1)})
+          JS
