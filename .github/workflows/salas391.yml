@@ -1,0 +1,198 @@
+name: Validar invasões e vinte jogadores V29.39.1
+on:
+  push:
+    branches: [testes/partida-v297]
+    paths: [.github/workflows/salas391.yml, reinos29391.html]
+permissions:
+  contents: read
+jobs:
+  chromium:
+    strategy:
+      fail-fast: false
+      matrix:
+        pair: [3,6,20]
+    env:
+      PAIR: ${{ matrix.pair }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 19
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /versao.json
+            /jogar.html
+            /reinos295.html
+            /reinos2922.html
+            /reinos2925.html
+            /reinos2927.html
+            /reinos2928.html
+            /reinos2929.html
+            /reinos2930.html
+            /reinos2931.html
+            /reinos2932.html
+            /reinos2933.html
+            /reinos2934.html
+            /reinos29351.html
+            /reinos2936.html
+            /reinos2937.html
+            /reinos2938.html
+            /reinos29391.html
+      - name: Preparar navegador
+        run: |
+          npm install --no-save playwright@1.56.1 peer@1.0.2 peerjs@1.5.5
+          google-chrome --version
+      - name: Verificar salas e batalhas no Chrome
+        run: |
+          mkdir evidencias
+          if [ "$PAIR" = 20 ]; then node_modules/.bin/peerjs --port 9082 --path /net --host 127.0.0.1 & fi
+          python3 -m http.server 8080 --bind 127.0.0.1 &
+          node <<'JS'
+          const {chromium}=require('playwright');
+          
+          (async()=>{
+           const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows']});
+           let failed=0;
+           const pair=Number(process.env.PAIR);for(let r=pair%6;r<pair%6+1;r++){
+           const original=browser.newPage.bind(browser);browser.newPage=async opts=>{const p=await original(opts);if(pair!==2)await p.addInitScript(()=>{let raf=requestAnimationFrame.bind(window);window.requestAnimationFrame=f=>{if(f.name==='loop'){window.tickTest339=f;return 1}return raf(f)}});return p};const page=await browser.newPage({viewport:{width:970,height:690}});
+           page.setDefaultTimeout(120000);
+           page.on('pageerror',e=>{console.log('ERRO',e.stack.slice(0,350));failed++});page.on('console',e=>{if(e.type()==='error'||e.type()==='warning'&&/recupera|falha|Error|ReferenceError/i.test(e.text()))console.log('ERRO',e.text().slice(0,260))});
+           page.on('dialog',d=>d.type()==='confirm'?d.accept():d.dismiss());
+           try{
+           await page.goto(pair===1?'http://127.0.0.1:8080/reinos2938.html':'http://127.0.0.1:8080/reinos29391.html');await page.waitForSelector('#folk296',{state:'attached'});
+           const N=pair,local=N===20;
+           let clients=[page],err=[];
+           async function prep(p,i){
+            p.setDefaultTimeout(120000);
+            if(i){p.on('dialog',x=>x.accept());p.on('pageerror',e=>{err.push(e.message);console.log('ERRO',i,e.stack.slice(0,265))});await p.goto(page.url(),{waitUntil:'commit'});await p.waitForSelector('#folk296',{state:'attached'})}
+            if(i===1&&N===3){
+             await p.addScriptTag({path:'node_modules/peerjs/dist/peerjs.min.js'});
+             await p.evaluate(()=>{let connect=Peer.prototype.connect;window.tries339=0;Peer.prototype.connect=function(...args){if(++window.tries339===1)return {open:false,on:()=>{}};return connect.apply(this,args)}})
+            }
+            if(local){
+             await p.addScriptTag({path:'node_modules/peerjs/dist/peerjs.min.js'});
+             await p.evaluate(()=>{let Base=window.Peer;window.Peer=class extends Base{constructor(id){super(id,{host:'127.0.0.1',port:9082,path:'/net',secure:false,config:{iceServers:[]}})}}})
+            }
+            await p.evaluate(i=>{let f=document.querySelector('#birth'),input=f.elements[0];input.value=!i?'1635':'Heroi'+i;input.dispatchEvent(new Event('input',{bubbles:true}));if(i){document.querySelector('#folk296').value=String(i%9);document.querySelector('#class299').value='assassin'}f.requestSubmit()},i);
+            await p.waitForFunction(()=>running&&inVillage&&!isPaused(),null,{polling:130});
+            await p.evaluate(i=>{
+             if(crowned14()!==!i)throw Error('personagem');
+             if(i){let n=VILLAGE_NPCS.find(n=>n.id==='valeria');player.x=n.x;player.y=n.y+20;order334.measure()}else order334.state();
+             player.invuln=999;watch322().delay=200+i;document.getElementById('group294').click();
+             window.inspect339=()=>{let team=[];party294.draw((o,x,y,id,m,title)=>team.push([o.name,o.r,o.eclipse317]));let q=watch322().raid;return {title:document.title,me:player.name,team,q:q?[q.key339,q.i,q.stage,q.wave,q.hp]:[],count:document.getElementById('count291')?.textContent,world:enemies.filter(e=>e.hp>0).map(e=>[e.partyId,e.hp,e.maxHp,Math.round(e.x),Math.round(e.y)]),wins:watch322().wins,log:player.loot330?.slice(0,1).map(a=>[a.mine,a.total])}}
+            },i)
+           }
+           const until=(p,fn,arg=null,timeout=45000)=>p.waitForFunction(fn,arg,{timeout,polling:180});
+           const all=fn=>Promise.all(clients.map(fn));
+           const stats=()=>all(p=>p.evaluate(()=>inspect339()));
+           const delay=n=>page.waitForTimeout(n);
+           try{
+            await prep(page,0);console.log("CASO abertura",await page.title());
+            for(let i=1;i<N;i+=3){
+             let batch=await Promise.all(Array.from({length:Math.min(N-i,3)},()=>browser.newPage({viewport:{width:850,height:620}})));
+             clients.push(...batch);await Promise.all(batch.map((p,j)=>prep(p,i+j)));console.log('CASO carregados',clients.length)
+            }
+            await page.evaluate(()=>document.querySelector('#make291').click());
+            await until(page,()=>document.querySelector('#code291').textContent.length>1);
+            const id=await page.textContent('#code291');
+            for(let i=1;i<N;i+=4){
+             await Promise.all(clients.slice(i,i+4).map(p=>p.evaluate(id=>{document.querySelector('#room291').value=id;document.querySelector('#join291').click()},id)));
+             await delay(830)
+            }
+            await all(p=>until(p,n=>inspect339().team.length===n-1&&inspect339().count.startsWith(n+' / 20'),N,108000));
+            await all((p,i)=>until(p,([i,n])=>{let s=inspect339();return new Set([s.me,...s.team.map(t=>t[0])]).size===n&&(!i||s.team.some(o=>o[0]==='Kingoffjoss'&&o[1]===8&&o[2]))},[i,N],30000));const st=await stats();if(st.some((s,i)=>new Set([s.me,...s.team.map(t=>t[0])]).size!==N||i&&!s.team.some(o=>o[0]==='Kingoffjoss'&&o[1]===8&&o[2])))throw Error('equipe incompleta');
+            if(N===3){let attempts=await clients[1].evaluate(()=>window.tries339);if(!(attempts>1))throw Error('sem reconexão');console.log('CASO entrada automática após interrupção simulada',attempts)}
+            console.log('CASO equipe completa',N,'Kingoffjoss +',N-1,'convidados',st.map(a=>a.team.length));
+           if(N===20){
+            let limit=await clients[1].evaluate(id=>new Promise(resolve=>{
+             let extra=new Peer();let timer=setTimeout(()=>{extra.destroy();resolve('timeout')},25000);
+             extra.on('open',()=>{let c=extra.connect('ambar29-'+id,{reliable:true});c.on('data',v=>{clearTimeout(timer);extra.destroy();resolve(v)})})
+            }),id);
+            if(limit!=='full')throw Error('limite '+JSON.stringify(limit));console.log('CASO 21º jogador recusado corretamente')
+            }
+            if(N===2){
+             await all(p=>p.evaluate(()=>document.getElementById('back291').click()));
+             await page.evaluate(()=>{watch322().next=[0];bell322()});await until(clients[1],()=>watch322().raid?.stage==='alarm');
+             await page.evaluate(()=>{respond322();watch322().raid.rest=.02});await until(clients[1],()=>watch322().raid?.live339);
+             await clients[1].evaluate(()=>respond322());
+             await all(p=>until(p,()=>enemies.some(e=>e.invader322&&e.partyId)&&!kingdoms22.diagnose().broken,null,115000));
+             await delay(1800);
+             for(let [i,p] of clients.entries()){
+              let z=await p.evaluate(()=>[kingdoms22.diagnose().broken,kingdoms22.diagnose().draws,inspect339().q,inspect339().world.map(e=>e[0])]);
+              if(z[0]||!z[1])throw Error('render '+z);console.log('CASO renderização 3D',i,JSON.stringify(z));console.log('FOTO'+(90+i)+':'+(await p.screenshot({type:'jpeg',quality:70})).toString('base64'))
+             }
+            }else if(N===3){
+             await all(p=>p.evaluate(()=>document.getElementById('back291').click()));
+             await Promise.all(clients.slice(1).map(p=>p.evaluate(()=>openWild323(-9,800,550))));
+             await Promise.all(clients.slice(1).map(p=>until(p,()=>enemies.length&&enemies.every(e=>e.partyId))));
+             await delay(1350);
+             let a=await stats();if(JSON.stringify(a[1].world)!==JSON.stringify(a[2].world)||a[0].world.length)throw Error('floresta '+JSON.stringify(a));
+             let hp=a[1].world[0][1],id=a[1].world[0][0];
+             await clients[2].evaluate(()=>damageEnemy(enemies[0],7));
+             await Promise.all(clients.slice(1).map(p=>until(p,([id,hp])=>enemies.some(e=>e.partyId===id&&e.hp<hp),[id,hp],12000)));
+             console.log('CASO dano na floresta sem anfitrião',hp,(await stats())[1].world[0][1]);
+             await page.evaluate(()=>openWild323(-9,800,550));await delay(1950);
+             let b=await stats();if(new Set(b.map(x=>JSON.stringify(x.world))).size!==1)throw Error('mudança de liderança '+JSON.stringify(b));
+             if(b[0].world[0][1]===b[0].world[0][2])throw Error('monstro curado');console.log('CASO encontro com anfitrião na floresta, vida preservada',b[0].world[0]);
+             await all(p=>p.evaluate(()=>{changeBiome('village');document.querySelector('#group294').click()}));
+             await page.evaluate(()=>{document.querySelector('#pick330').value='0';document.querySelector('#invite330').click()});
+             await Promise.all(clients.slice(1).map(async p=>{await until(p,()=>!document.querySelector('#accept330').hidden);await p.evaluate(()=>document.querySelector('#accept330').click())}));
+             await until(page,()=>!document.querySelector('#launch330').disabled);await page.evaluate(()=>document.querySelector('#launch330').click());
+             await all(p=>until(p,()=>party294.here330()&&dungeonMode.room===1));
+             await page.evaluate(()=>{let g=trail24.groups[0];player.x=g.at.x;player.y=g.at.y;if(!enemies.some(e=>e.hp>0))advance24()});
+             await all(p=>until(p,()=>enemies.some(e=>e.partyId)));await delay(820);
+             let c=await stats();if(new Set(c.map(x=>JSON.stringify(x.world))).size!==1)throw Error('masmorra '+JSON.stringify(c));
+             console.log('CASO masmorra compartilhada',JSON.stringify(c[1].world));
+            }else{
+            await all(p=>p.evaluate(()=>{document.getElementById('back291').click()}));
+            await page.evaluate(()=>{let w=watch322();w.next=[0];bell322()});
+            await all(p=>until(p,()=>watch322().raid?.stage==='alarm'&&watch322().raid.i===0));
+            const alarms=await stats();if(new Set(alarms.map(s=>s.q.join())).size!==1)throw Error('alertas');
+            console.log('CASO alarme igual',alarms[0].q);
+            await Promise.all(clients.slice(1,-1).map(p=>p.evaluate(()=>respond322())));
+            await page.evaluate(()=>respond322());
+            await until(clients.at(-1),()=>watch322().raid?.live339);
+            await clients.at(-1).evaluate(()=>respond322());
+            await all(p=>until(p,n=>defending322()&&inspect339().team.length===n-1,N));
+            for(let k=1;k<=3;k++){
+             await page.evaluate(()=>{wave322(6)});
+             await all(p=>until(p,k=>watch322().raid?.wave===k&&enemies.some(e=>e.hp>0),k));
+             await delay(530);
+             let before=await stats();if(new Set(before.map(s=>JSON.stringify(s.world))).size!==1)throw Error('ondas inconsistentes '+JSON.stringify(before.slice(0,2)));
+             console.log('CASO onda',k,JSON.stringify(before[0].world));
+             if(k===1){
+              await page.evaluate(()=>{let e=enemies.find(e=>e.ram322);e.x=614;e.y=550;e.press322=.02;siege322(e,ec17(e),.05)});
+              await all(p=>until(p,()=>watch322().raid?.hp===92&&enemies.some(e=>e.x===614)));
+              console.log('CASO fonte sincronizada em',N,'telas')
+             }
+             if(k===3){
+              await all(p=>p.evaluate(()=>{let e=enemies.find(e=>e.isBoss);damageEnemy(e,5)}));
+              await delay(2200);
+              let a=await stats();if(new Set(a.map(s=>JSON.stringify(s.world))).size!==1)throw Error('vida do chefe');
+              console.log('CASO chefe atingido',a[0].world)
+             }
+             await page.evaluate(()=>{for(let e of enemies.filter(e=>e.hp>0).sort((a,b)=>Number(a.isBoss)-Number(b.isBoss)))for(let i=0;i<20&&e.hp>0;i++)damageEnemy(e,9999999)});
+             await all(p=>until(p,()=>!enemies.some(e=>e.hp>0),null,15000));
+            }
+            let end=await stats();console.log('CASO dano individual',end.map(s=>s.log));
+            if(!end.every(s=>s.log?.[0][0]>0)||new Set(end.map(s=>s.log?.[0][1])).size!==1)throw Error('crédito');
+            await page.evaluate(()=>wave322(.1));await all(p=>until(p,()=>!watch322().raid&&watch322().wins===1,null,17000));
+            console.log('CASO vitória em',N,'clientes');
+            if(N===6){
+             await page.evaluate(()=>{window.tickTest339?.(performance.now())});await delay(850);
+             let render=await page.evaluate(()=>[kingdoms22.diagnose().broken,kingdoms22.diagnose().draws,inspect339().team.length]);console.log('CASO cena da equipe',render);if(render[0])throw Error('3D');
+             console.log('FOTO60:'+(await page.screenshot({type:'jpeg',quality:76})).toString('base64'))
+            }
+            }
+            if(err.length)throw Error(err.join());
+           } catch(e){
+            let info=await stats().catch(()=>[]);for(let [i,o] of info.entries())console.log('DIAG',i,o.me,JSON.stringify(o.team),o.count,o.q,o.world.slice(0,1),await clients[i].evaluate(()=>document.querySelector('#status291')?.textContent));
+            throw e
+           } finally{await Promise.all(clients.slice(1).map(p=>p.close()))}
+           }catch(e){failed++;console.log('FALHOU',r,e.stack.slice(0,470));console.log('FOTO9:'+(await page.screenshot({type:'jpeg',quality:53}).catch(()=>Buffer.alloc(0))).toString('base64'))}
+           finally{await page.close()}
+           }
+           await browser.close();if(failed)process.exitCode=1
+          })().catch(e=>{console.error(e);process.exit(1)})
+          JS
