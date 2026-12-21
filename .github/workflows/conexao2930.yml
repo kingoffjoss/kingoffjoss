@@ -1,0 +1,30 @@
+name: Validar conexão de teste 29.30
+on:
+  push:
+    branches: [testes/partida-v297]
+    paths: [.github/workflows/conexao2930.yml]
+permissions:
+  contents: read
+jobs:
+  chromium:
+    name: chromium (435)
+    runs-on: ubuntu-24.04
+    steps:
+      - run: |
+          npm install --no-save playwright@1.56.1
+          curl -fsSL 'https://cdn.jsdelivr.net/npm/mqtt@5.10.3/dist/mqtt.min.js' -o mqtt.min.js
+          openssl dgst -sha384 -binary mqtt.min.js | openssl base64 -A
+          echo
+          node <<'JS'
+          const { chromium }=require('playwright');
+          (async()=>{
+           let browser=await chromium.launch({channel:'chrome'}),p=await browser.newPage();
+           await p.addScriptTag({path:'mqtt.min.js'});
+           console.log('PARTIDA',await p.evaluate(async()=>Promise.all(['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'].map(url=>new Promise(resolve=>{
+            let c=mqtt.connect(url,{reconnectPeriod:0,connectTimeout:10000});
+            let end=m=>{c.end(true);resolve([url,m])};setTimeout(()=>end('timeout'),13000);
+            c.on('error',e=>end(e.message));c.on('connect',()=>end('conectado'))
+           })))));
+           await browser.close()
+          })();
+          JS
