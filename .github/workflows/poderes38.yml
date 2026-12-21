@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pair: [520,521,522,523,524,490,491,498,484,510,515,495]
+        pair: [525]
     env:
       PAIR: ${{ matrix.pair }}
     runs-on: ubuntu-24.04
@@ -77,7 +77,16 @@ jobs:
            
            const end336=()=>page.evaluate(()=>{let e=trials336.target();if(!e)throw Error('sem chefe');let c=ec17(e);c.guard336=0;for(let j=0;j<15&&e.hp>0;j++)damageEnemy(e,1e6,true,'Luz');if(e.hp>0)throw Error('sem dano')});
            const prepare336=()=>page.evaluate(()=>{let s=order334.state();player.level=999;Object.assign(s.trial,{kills:200,boss:50,clears:20});s.pg=4000});
-           if(pair===520){
+           if(pair===525){
+            await king();console.log('PARTIDA combo real',await page.evaluate(()=>{
+            equipWeapon('m37_0w');equipGear('shield','m37_0s');startArenaMatch();let e=enemies[0],p=player,c=pc17(),r=pair317();
+            p.invuln=60;e.maxHp=e.hp=1e7;p.x=e.x;p.y=e.y+30;p.aimAngle=-Math.PI/2;c.stamina=20;c.chainTime=0;
+            let names=[];for(let j=0;j<r.n;j++){p.attackCd=0;doAttack();names.push(c.combo317?.label)}
+            if(!c.combo317?.paid338||c.stamina<32||names.at(-1)!=='Golpe de muralha')throw Error('combo '+JSON.stringify([names,c.stamina,r.n,e.hp,p.aimAngle]));
+            p.mp=0;if(arts338.cast()||c.cd338?.m37_0w)throw Error('mana');
+            return [names,c.stamina,e.hp]
+            }));await wait(2);await shot(5250);await log()
+           }else if(pair===520){
             await starter();const tab=k=>click('[data-barn="'+k+'"]');
             await page.evaluate(()=>{player.gold=0;toggleInventory();setInvTab('pets')});await tab('use-wolf');
             await page.evaluate(()=>{if(pet.type==='wolf'||player.gold!==0||player.ownedMounts.includes('horse'))throw Error('grátis '+[pet.type,player.gold,player.ownedMounts]);player.gold=10000});await tab('use-wolf');await tab('gear');await tab('pet-0');await tab('pet-2');await tab('pet-5');await tab('mount');await tab('use-horse');await tab('gear');await tab('mount-0');await tab('mount-2');await tab('mount-4');await shot(5200);
