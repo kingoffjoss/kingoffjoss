@@ -57,6 +57,12 @@ jobs:
       - name: Atualizar apenas o PDF da versão publicada
         run: |
           if git diff --quiet -- manual-reinos-de-ambar.pdf; then exit 0; fi
+          # Cada alteração dos dados inicia outra execução. Ela publicará o PDF mais novo.
+          git fetch --no-tags --depth=1 origin "$GITHUB_REF_NAME"
+          if ! git diff --quiet HEAD FETCH_HEAD -- versao.json manual-ambar.json manual-pdf.mjs .github/workflows/manual-do-jogador.yml; then
+            echo 'A edição mudou durante a geração. A próxima execução atualizará o PDF.'
+            exit 0
+          fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -- manual-reinos-de-ambar.pdf
