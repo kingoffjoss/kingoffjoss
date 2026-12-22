@@ -13,13 +13,13 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-          ref: ce9cde21cd3d8f4375f10fa6c4d43d3ef148d451
+          ref: b9691c2f960220daa371798650c8f04ee66b2159
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /manual-reinos-de-ambar.pdf
       - name: Validar páginas, imagens e limites de impressão
         run: |
-          true
+          curl -fsSL https://kingoffjoss.github.io/kingoffjoss/manual-reinos-de-ambar.pdf?release=2944 -o /tmp/leitor.pdf && cmp /tmp/leitor.pdf manual-reinos-de-ambar.pdf
           python -m pip install --quiet pymupdf
           python - <<'PY'
           import pymupdf as pdf,base64
