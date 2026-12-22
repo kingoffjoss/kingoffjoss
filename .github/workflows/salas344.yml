@@ -26,7 +26,7 @@ jobs:
       - name: Verificar navegação da torre no Chrome
         run: |
           mkdir evidencias
-          curl -fsSL "https://raw.githubusercontent.com/kingoffjoss/kingoffjoss/9bebd5a527475f11de837c3678aef9acd4b7fee5/reinos2944.html" -o /tmp/testar.html
+          curl -fsSL "https://raw.githubusercontent.com/kingoffjoss/kingoffjoss/ebf344b1233b17461000b54b9553ed5663b0638b/reinos2944.html" -o /tmp/testar.html
           cat > teste.cjs <<'JS'
           const {chromium}=require('playwright');
           
@@ -56,12 +56,29 @@ jobs:
            const check=(v,k)=>{if(!v)throw Error(k);console.log('CASO '+k)};
            const state=async label=>console.log('CASO',label,await evaluate(()=>[document.activeElement?.dataset?.go,document.getElementById('dest13').open,player.gold]));
            await evaluate(()=>{tickTest339(performance.now());openInterior20('gate13')});await tap(0);await wait(()=>document.getElementById('dest13').open);await snap(3);
-           await press('ArrowRight');await press('Enter');await state('entra');await tap(0);await wait(()=>document.querySelector('#dest13 [data-go=offer]'));await snap(4);
+           const checks=await evaluate(()=>{
+            let saved=player.gold;player.gold=4000;
+            let results=[];
+            for(let i=0;i<12;i++){
+             const dest=k=>document.querySelector('#dest13 [data-go="'+k+'"]');
+             dest('t'+i).click();interior20.y=115;interactInterior20();
+             for(let j=0;j<5;j++)dest('offer').click();
+             if(!dest('offer').disabled||player.destiny.a[i]!==5)throw Error('limite '+i);
+             if(player.temple344!==i)dest('bless').click();
+             if(!blessing344().includes('18%'))throw Error('bênção '+i);
+             results.push(names13[i]);dest('back').click();interior20.y=115;interactInterior20()
+            }
+            if(player.gold!==1000)throw Error('preço');
+            player.gold=saved;player.destiny.a.fill(0);delete player.temple344;
+            document.querySelector('#dest13').close();interactInterior20();return results.length
+           });
+           console.log('CASO '+checks+' santuários, 60 oferendas, limite, custo e trocas de bênçãos');
+           await press('ArrowRight');await press('Enter');await state('entra');await tap(0);await wait(()=>document.querySelector('#dest13 [data-go=offer]'));
            await tap(0);await state('oferta');check(await evaluate(()=>player.temple344===1&&player.gold===100),'Brasa, uma oferenda');
            await tap(1);await tap(1);
            await evaluate(()=>{openInterior20('gate13');interior20.y=116;interactInterior20()});
-           await page.evaluate(()=>document.querySelector('#dest13 [data-go="0"]').click());await snap(5);await press('Enter');check(await evaluate(()=>dungeonMode?.id===0),'primeira masmorra');
-           await evaluate(()=>{tickTest339(performance.now())});await page.waitForTimeout(700);await snap(6);
+           await page.evaluate(()=>document.querySelector('#dest13 [data-go="0"]').click());await press('Enter');check(await evaluate(()=>dungeonMode?.id===0),'primeira masmorra');
+           await evaluate(()=>{tickTest339(performance.now())});await page.waitForTimeout(700);
            check(await evaluate(()=>{pc17().stamina=20;advanceDungeon();let once=pc17().stamina;roomGift344();return once>20&&pc17().stamina===once}),'bênção por sala sem duplicar');
            const stats=await evaluate(()=>{
             let good=[];
