@@ -1,0 +1,68 @@
+name: Conferir referências do manual fichas344
+on:
+  push:
+    branches: [testes/partida-v297]
+    paths: [.github/workflows/fichas344.yml]
+permissions:
+  contents: read
+jobs:
+  chromium:
+    strategy:
+      fail-fast: false
+      matrix:
+        pair: [1]
+    env:
+      PAIR: ${{ matrix.pair }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 19
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Preparar navegador
+        run: |
+          npm install --no-save playwright@1.56.1
+          google-chrome --version
+      - name: Conferir conteúdo da edição pública no Chrome
+        run: |
+          mkdir evidencias
+          cat > teste.cjs <<'JS'
+          const {chromium}=require('playwright');
+          
+          (async()=>{
+           const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows']});
+           let failed=0;
+           const pair=Number(process.env.PAIR);for(let r=pair%6;r<pair%6+1;r++){
+           const original=browser.newPage.bind(browser);browser.newPage=async opts=>{const p=await original(opts);await p.addInitScript(()=>{let raf=requestAnimationFrame.bind(window);window.requestAnimationFrame=f=>{if(f.name==='loop'){window.tickTest339=f;return 1}return raf(f)}});return p};const page=await browser.newPage({viewport:{width:970,height:690}});
+           page.setDefaultTimeout(120000);
+           page.on('pageerror',e=>{console.log('ERRO',e.stack.slice(0,350));failed++});page.on('console',e=>{if(/^(CASO|DIAG)/.test(e.text()))console.log(e.text().slice(0,380));else if(e.type()==='error'||e.type()==='warning'&&/recupera|falha|Error|ReferenceError/i.test(e.text()))console.log('ERRO',e.text().slice(0,260))});
+           page.on('dialog',d=>d.type()==='confirm'?d.accept():d.dismiss());
+           try{
+           await page.goto('https://kingoffjoss.github.io/kingoffjoss/jogar.html');await page.waitForSelector('#folk296',{state:'attached',timeout:55000});
+           await page.evaluate(name=>{let f=document.querySelector('#birth'),input=f.elements[0];input.value=name;input.dispatchEvent(new Event('input',{bubbles:true}));if(name!=='1635'){document.querySelector('#folk296').value='1';document.querySelector('#class299').value='mage'}f.requestSubmit()},'Lira');
+           await page.waitForFunction(()=>running&&!!player,null,{polling:150,timeout:35000});
+           const data=await page.evaluate(()=>{
+            const all=Array.from(document.scripts,s=>s.textContent).sort((a,b)=>b.length-a.length)[0].split('\n');
+            const values={};
+            for(let key of 'BIOMES CLASS_IDS RACES SPELLS WEAPONS DUNGEONS PETS MOUNTS VILLAGE_NPCS GEM_CATALOG professions333 traits296 classes299 towns27 ports295 order334 jobs340 powers299 trials336 guild335 pals319 tribes24 races13 powers10 folk296 names13 keys13 traits13 tint13 virtues13 foes344 stable338 wings334 vocations326 relics327 sites316 tiles316 relic337 arts338 bonds338 pets319 petPower28 mountData18 realms323 regions27 boss27 islands299 evolve333 enemies299 heroes17 maps340 names13 cards351 jobs340'.split(' ')){
+             try{let v=eval(key);let data=JSON.stringify(typeof v==='function'?v.toString():v,(k,x)=>typeof x==='function'?'fn':x);if(data)values[key]=data.length>18000?data.slice(0,2100):JSON.parse(data)}catch{}
+            }
+            for(let id of ['folk296','class299','sex13','level','help-box','birth']){const e=document.getElementById(id);if(e)values[id]=e.textContent.replace(/\s+/g,' ').slice(0,2500)}
+            let useful=all.filter(l=>l.length<3000&&!l.includes('base64')&&(/\S/.test(l)));
+            return [values,useful]
+           });
+           for(const [k,v] of Object.entries(data[0]))console.log('INFO '+JSON.stringify([k,v]));
+           console.log('CASO linhas',data[1].length);
+           for(let i=0;i<data[1].length;i++){
+            const l=data[1][i];if(!l.trim()||l.includes('data:image'))continue;
+            if(/\b(function |class |let |const |return |if\s*\(|case |else |for\s*\(|window\.|document\.|addEventListener|player\.)|\[|\{/.test(l)&&!/^(\s*)(box|cyl|oval|panel|panel3|beam|tri|tuft320|push|pop|jewel10|ctx\.|c\.|g\.|l\.|gl\.|vec3|uniform |float |[.#]|<path )/.test(l)){
+            console.log('L '+i+' '+l.trim().slice(0,1200))
+            }
+           }
+           }catch(e){failed++;console.log('FALHOU',r,e.stack.slice(0,470));console.log('FOTO9:'+(await page.screenshot({type:'jpeg',quality:53}).catch(()=>Buffer.alloc(0))).toString('base64'))}
+           finally{await page.close()}
+           }
+           await browser.close();if(failed)process.exitCode=1
+          })().catch(e=>{console.error(e);process.exit(1)})
+          JS
+          node teste.cjs
