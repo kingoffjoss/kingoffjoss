@@ -27,7 +27,7 @@ jobs:
         run: |
           mkdir evidencias
           for file in manual-reinos-de-ambar.pdf manual-ambar.json versao.json manual-pdf.mjs reinos2945.html; do
-            curl -fsSL --retry 3 "https://raw.githubusercontent.com/kingoffjoss/kingoffjoss/09816f5ad7e591c1fc653de33ee3dd62f4bae257/$file?leitor=345" -o "$file"
+            curl -fsSL --retry 3 "https://raw.githubusercontent.com/kingoffjoss/kingoffjoss/be53f7ffbddff85ab04ef45f33776e92b2909a48/$file?leitor=345" -o "$file"
           done
           cat > teste.cjs <<'JS'
           const {chromium}=require('playwright');
@@ -43,16 +43,90 @@ jobs:
            try{
            for(let [f,t] of Object.entries({'versao.json':'application/json','manual-ambar.json':'application/json','manual-pdf.mjs':'text/javascript','reinos2945.html':'text/html'}))await page.route('**/'+f+'*',r=>r.fulfill({path:f,contentType:t}));
            await page.goto('https://kingoffjoss.github.io/kingoffjoss/jogar.html');await page.waitForSelector('#folk296',{state:'attached',timeout:55000});
-           await page.waitForTimeout(2000);console.log("FOTO1:"+(await page.screenshot({type:"jpeg",quality:66})).toString("base64"));
+           const assert=require('node:assert/strict');
+           const get=fn=>page.evaluate(fn),key=x=>page.keyboard.press(x);
+           const shot=async n=>console.log('FOTO'+n+':'+(await page.screenshot({type:'jpeg',quality:66})).toString('base64'));
+           const id=()=>get(()=>document.activeElement.id);
+           const opened=()=>get(()=>document.querySelector('#manual345').open);
+           const ready=()=>page.waitForSelector('#pages345 [data-chapter]',{state:'attached',timeout:8000});
+           page.setDefaultTimeout(7000);
+           await page.waitForSelector('#readHome345');await page.waitForTimeout(1500);await shot(1);
+           console.log('CASO Abertura',await get(()=>[document.title,document.querySelector('#build328')?.innerText,document.querySelector('#readHome345').getBoundingClientRect().y]));
+           await page.focus('#readHome345');await key('Enter');await ready();
+           assert(await opened());assert.equal(await page.locator('#pages345 [data-chapter]').count(),61)
+           await page.fill('#find345','pocao');await key('Enter');
+           assert.match(await page.innerText('#manual345 article'),/poção/i);await key('Escape');assert(!(await opened()));assert.equal(await id(),'readHome345');
+           console.log('CASO Teclado, busca e retorno ao início');
+           await page.click('#readHome345');await page.click('#clear345');await page.click('#news345');await shot(2);
+           assert.match(await page.innerText('#manual345 article'),/Novidades da V29.45/);
+           let [download]=await Promise.all([page.waitForEvent('download'),page.click('#pdf345')]);
+           let fs=require('node:fs');let bytes=fs.readFileSync(await download.path());console.log('CASO PDF',bytes.length,download.suggestedFilename());assert(bytes.equals(fs.readFileSync('manual-reinos-de-ambar.pdf')));
+           await page.evaluate(()=>{for(const b of document.querySelectorAll('#pages345 button')){b.click();if(document.querySelector('#manual345 article h3')?.textContent!==b.textContent||document.querySelector('#manual345 article').innerText.length<400)throw Error(b.innerText)}});
+           console.log('CASO 61 capítulos completos');
+           await page.click('#pages345 [data-chapter="5"]');await page.setViewportSize({width:390,height:780});await shot(3)
+           assert(await get(()=>{let e=document.querySelector('#manual345 article');return e.scrollWidth<=e.clientWidth+1}));
+           await page.click('#index345');await page.click('#pages345 [data-chapter="1"]');await page.click('#close345');await page.setViewportSize({width:1152,height:768});
+           console.log('CASO índice e leitura em tela pequena');
+           await get(()=>{
+            const gp={id:'Xbox Standard',mapping:'standard',connected:true,index:0,axes:[0,0,0,0],buttons:Array.from({length:17},()=>({value:0,pressed:false,touched:false}))};
+            Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>[gp]});
+            window.poll343=(btn=-1,ay=0,ax=0)=>{gp.axes[0]=ax;gp.axes[1]=ay;gp.buttons.forEach((b,k)=>{b.pressed=b.touched=k===btn;b.value=Number(b.pressed)});pad23.poll(.016)};
+            poll343();poll343();poll343()
+           });
+           const tap=k=>page.evaluate(k=>{poll343(k);poll343()},k);
+           
+           await page.focus('#readHome345');await tap(0);assert(await opened());await tap(1);assert(!await opened());
+           console.log('CASO A e B no início');
+           
            await page.evaluate(name=>{let f=document.querySelector('#birth'),input=f.elements[0];input.value=name;input.dispatchEvent(new Event('input',{bubbles:true}));if(name!=='1635'){document.querySelector('#folk296').value='1';document.querySelector('#class299').value='mage'}f.requestSubmit()},'Lira');
            await page.waitForFunction(()=>running&&!!player,null,{polling:150,timeout:35000});
-           console.log('CASO OK');
-           const report=await page.evaluate(()=>{
-            const s=Array.from(document.scripts,s=>s.textContent).sort((a,b)=>b.length-a.length)[0];
-            const info={};for(let code of ['scale242','gainXp','startArenaMatch','spawnWave','boost330','changeBiome','start299','spawnDungeonRoom','gameOver','send322','openManual','spawnEndlessWave','update','tickEnemies17']){try{info[code]=eval(code).toString()}catch{}}
-            info.patches=s.split('\n').filter(x=>x.length<11000&&/e\.level\b|\.level\+gap|\.base242|e\.hp.*maxHp.*b[.]hp|actorRead339|s\.actors\.slice|return \[e\.partyId|function pack339|function actor339|title=e\?.XXI|[\s.]scale242\(|\btrials336\.enter|enemies=\[|boss330|!e\.lord326\)tag|boss.*level|\.level\+3\W/.test(x)).map(x=>x.slice(0,1100)); info.pause=document.querySelector('#pause-overlay').outerHTML.slice(0,2000);return info
+           
+           await get(()=>{tickTest339(performance.now());togglePause()});await shot(4);
+           const state=()=>get(()=>[player.x,player.y,player.hp,player.gold,player.level,paused,running]);
+           let prior=await state();assert(prior[5]);
+           await page.focus('#readPause345');await tap(0);assert(await opened());await tap(5);await shot(5);
+           assert.equal(await page.innerText('#manual345 article h3'),'Criação e aparência');
+           await tap(4);await tap(14);await tap(13);await tap(0);
+           assert.equal(await page.innerText('#manual345 article h3'),'Criação e aparência');
+           await tap(2);assert.equal(await id(),'find345');await tap(0);assert(await get(()=>document.querySelectorAll('dialog[open]').length===2));await tap(1);await page.waitForTimeout(100);assert(await opened())
+           await tap(1);assert(!await opened());await page.waitForTimeout(80);
+           assert.deepEqual(await state(),prior);console.log('CASO Controle, pesquisa, abas e retorno à pausa');
+           await page.focus('#readPause345');await key('Enter');assert(await opened());await key('PageDown');await key('Escape');assert(!await opened());assert.deepEqual(await state(),prior);
+           await key('Escape');assert(!(await state())[5]);assert((await state())[6]);console.log('CASO Teclado e volta à partida preservados');
+           
+           await get(()=>{
+            const check=(ok,msg)=>{if(!ok)throw Error(msg)};
+            const verify=(name,needBoss=false)=>{
+             let live=enemies.filter(e=>e.hp>0);
+             check(live.length>0&&(!needBoss||live.some(e=>e.isBoss)),name+' sem inimigos '+live.map(e=>e.name));
+             for(let e of live)check(e.level===player.level+(e.isBoss?6:4)&&e.hp<=e.maxHp&&e.dmg>0,name+' '+e.name+' nv '+e.level+' HP '+e.hp+' / '+e.maxHp);
+             console.log('CASO '+name+' · nv '+player.level+' / '+[...new Set(live.map(e=>e.level))].join(','))
+            };
+            const commands=[...document.scripts].map(e=>e.textContent).join(' ');
+            for(let s of ['shared345(e,r[38])','anchor345:player.level','shared345(e,s.anchor345','fieldLevel345();','window.manualPad345?.(edge,right)'])check(commands.includes(s),'trecho '+s);
+            const ready=()=>{enemies=[];inVillage=true;dungeonMode=null;trail24=null;arenaMode=endlessMode=false;coast295=0;atlas27=null;quest299=null};
+            const wave=()=>{let z=trail24,g=z.groups[z.step];Object.assign(player,g.at);advance24()};
+            startDungeon(0);wave();verify('Cripta');
+            let e=enemies[0];e.hp=Math.floor(e.maxHp*.43);let ratio=e.hp/e.maxHp,h=e.maxHp,d=e.dmg;let fall=enemies.at(-1);if(e!==fall)fall.hp=0;
+            gainXp(player.xpNeed);verify('Subida em luta');
+            check(e.hp/e.maxHp<=ratio+.00001&&e.hp/e.maxHp>=ratio-.02&&e.maxHp>h&&e.dmg>d,'proporção de vida');
+            if(e!==fall)check(fall.hp===0,'reviveu');
+            let stable=[e.hp,e.maxHp,e.dmg].join();for(let i=0;i<120;i++)fieldLevel345();check(stable===[e.hp,e.maxHp,e.dmg].join(),'efeito acumulado');
+            ready();unlockedBiomes=20;player.level=20;player.xp=0;player.xpNeed=2000
+            for(let i=0;i<DUNGEONS.length;i++){
+             ready();startDungeon(i);dungeonMode.room=DUNGEONS[i].rooms;spawnDungeonRoom();
+             let idx=trail24.groups.findIndex(g=>g.mobs.some(e=>e.isBoss));check(idx>=0,'chefe ausente '+i)
+             trail24.step=idx;wave();verify(DUNGEONS[i].name,true);
+            }
+            ready();startArenaMatch();fieldLevel345();verify('Guardião da Arena',true)
+            ready();spawnEndlessWave();fieldLevel345();verify('Infinito',true)
+            ready();send322({wave:2,i:0});verify('Defesa da vila',true)
+            ready();sail295(2,true);lord299(quest299);verify('Jade',true)
+            ready();Object.assign(player,{x:hall324.x,y:hall324.y});challenge326();verify('Portal 21',true);
+            let king=enemies.find(e=>e.lord326);king.hp=king.maxHp/2;ascend326(king);check(king.form326===2,'forma 2');gainXp(player.xpNeed);verify('Segunda forma',true);
+            check(king.hp===king.maxHp/2,'transição da vida')
+            ready();player.level=999;spawnWave(true);for(let e of enemies)scale242(e);verify('Limite',true)
            });
-           for(let [k,v] of Object.entries(report)){if(k==='patches')for(let p of v)console.log('SRC '+JSON.stringify(p));else console.log('ITEM '+JSON.stringify([k,v]))}
            }catch(e){failed++;console.log('FALHOU',r,e.stack.slice(0,470));console.log('FOTO9:'+(await page.screenshot({type:'jpeg',quality:53}).catch(()=>Buffer.alloc(0))).toString('base64'))}
            finally{await page.close()}
            }
