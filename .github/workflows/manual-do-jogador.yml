@@ -1,0 +1,64 @@
+name: Atualizar o manual do jogador
+on:
+  push:
+    branches: [main, gh-pages]
+    paths: [versao.json, manual-ambar.json, manual-pdf.mjs, .github/workflows/manual-do-jogador.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: manual-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  manual:
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/gh-pages'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /versao.json
+            /manual-ambar.json
+            /manual-pdf.mjs
+            /manual-reinos-de-ambar.pdf
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Gerar o mesmo PDF do leitor
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs'
+          import { edition, buildPDF } from './manual-pdf.mjs'
+          const read = path => JSON.parse(fs.readFileSync(path,'utf8'))
+          const modelo = edition(read('manual-ambar.json'), read('versao.json'))
+          const pdf = buildPDF(modelo)
+          fs.writeFileSync('manual-reinos-de-ambar.pdf', pdf, 'ascii')
+          console.log(modelo.version, modelo.chapters.length, 'capítulos')
+          JS
+      - name: Verificar PDF, índice e margens
+        run: |
+          python -m pip install --quiet pymupdf
+          python - <<'PY'
+          import pymupdf as pdf
+          import json
+          d=pdf.open('manual-reinos-de-ambar.pdf')
+          assert len(d)==len(json.load(open('manual-ambar.json'))['capitulos'])+3
+          assert len(d.get_toc())==len(d) and not d.is_repaired
+          assert sorted(a['page'] for a in d[1].get_links() if 'page' in a)==list(range(2,len(d)))
+          for i,p in enumerate(d):
+              if i>1: assert any(a.get('page')==1 for a in p.get_links())
+              assert all(x not in p.get_text().lower() for x in ['conta secreta','personagem secreto','@gmail','undefined','kingoffjoss'])
+              for x,y,r,b,*_ in p.get_text('words'):
+                  assert x>=36 and r<=556 and not (i and b>781 and y<786), (i+1,x,y,r,b)
+          print('Manual conferido',len(d),'páginas')
+          PY
+      - name: Atualizar apenas o PDF da versão publicada
+        run: |
+          if git diff --quiet -- manual-reinos-de-ambar.pdf; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- manual-reinos-de-ambar.pdf
+          git commit -m "Atualizar PDF do manual do jogador" -- manual-reinos-de-ambar.pdf
+          git push origin "HEAD:refs/heads/$GITHUB_REF_NAME"
