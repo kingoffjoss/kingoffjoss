@@ -1,4 +1,4 @@
-name: Validar manual na abertura e na pausa V29.45
+name: Validar manual na abertura e na pausa V29.45 no Pages
 on:
   push:
     branches: [testes/partida-v297]
@@ -26,8 +26,12 @@ jobs:
       - name: Testar manual e retorno ao jogo no Chrome
         run: |
           mkdir evidencias
-          for file in manual-reinos-de-ambar.pdf manual-ambar.json versao.json manual-pdf.mjs reinos2945.html; do
-            curl -fsSL --retry 3 "https://raw.githubusercontent.com/kingoffjoss/kingoffjoss/be53f7ffbddff85ab04ef45f33776e92b2909a48/$file?leitor=345" -o "$file"
+          for n in {1..36}; do
+            if curl -fsSL "https://kingoffjoss.github.io/kingoffjoss/versao.json?leitor=345-$n" | grep -q reinos2945; then break; fi
+            sleep 5
+          done
+          for file in manual-reinos-de-ambar.pdf ; do
+            curl -fsSL --retry 3 "https://kingoffjoss.github.io/kingoffjoss/$file?leitor=345" -o "$file"
           done
           cat > teste.cjs <<'JS'
           const {chromium}=require('playwright');
@@ -41,7 +45,6 @@ jobs:
            page.on('pageerror',e=>{console.log('ERRO',e.stack.slice(0,350));failed++});page.on('console',e=>{if(/^(CASO|DIAG)/.test(e.text()))console.log(e.text().slice(0,380));else if(e.type()==='error'||e.type()==='warning'&&/recupera|falha|Error|ReferenceError/i.test(e.text()))console.log('ERRO',e.text().slice(0,260))});
            page.on('dialog',d=>d.type()==='confirm'?d.accept():d.dismiss());
            try{
-           for(let [f,t] of Object.entries({'versao.json':'application/json','manual-ambar.json':'application/json','manual-pdf.mjs':'text/javascript','reinos2945.html':'text/html'}))await page.route('**/'+f+'*',r=>r.fulfill({path:f,contentType:t}));
            await page.goto('https://kingoffjoss.github.io/kingoffjoss/jogar.html');await page.waitForSelector('#folk296',{state:'attached',timeout:55000});
            const assert=require('node:assert/strict');
            const get=fn=>page.evaluate(fn),key=x=>page.keyboard.press(x);
@@ -125,6 +128,11 @@ jobs:
             ready();Object.assign(player,{x:hall324.x,y:hall324.y});challenge326();verify('Portal 21',true);
             let king=enemies.find(e=>e.lord326);king.hp=king.maxHp/2;ascend326(king);check(king.form326===2,'forma 2');gainXp(player.xpNeed);verify('Segunda forma',true);
             check(king.hp===king.maxHp/2,'transição da vida')
+            ready();changeBiome('village');player.order334.measured=true;player.order334.grade=8
+            for(let i=0;i<8;i++){
+             let npc=VILLAGE_NPCS.find(e=>e.id==='valeria');player.x=npc.x;player.y=npc.y;
+             openInterior20('valeria');check(trials336.enter(i,false,true),'treino do mestre '+i);fieldLevel345();verify('Mestre '+i,true);trials336.finish(enemies[0],false)
+            }
             ready();player.level=999;spawnWave(true);for(let e of enemies)scale242(e);verify('Limite',true)
            });
            }catch(e){failed++;console.log('FALHOU',r,e.stack.slice(0,470));console.log('FOTO9:'+(await page.screenshot({type:'jpeg',quality:53}).catch(()=>Buffer.alloc(0))).toString('base64'))}
