@@ -815,7 +815,7 @@
     [
       "Personagem",
       "Atributos e vigor",
-      "Heróis, monstros e chefes têm limite de nível 999. No Bosque da Alvorada, indicado para níveis 1 a 10, os monstros vão de 10 a 15 e o guardião de 15 a 20. Acima da faixa, os inimigos continuam acompanhando o herói. No teto, a vida e o dano mantêm o desafio. Consulte as faixas no mapa.",
+      "Heróis, monstros e chefes têm limite de nível 999. No Bosque da Alvorada, indicado para níveis 1 a 10, os monstros vão de 10 a 15 e o guardião de 15 a 20. Acima da faixa, os inimigos continuam acompanhando o herói. No teto, a vida e o dano mantêm o desafio. Consulte as faixas no mapa. O dano leva em conta o nível do inimigo, o tipo de golpe e a defesa do alvo. Por nível, some à recompensa original 6 XP por monstro, 10 por elite e 24 por chefe ou guardião. Combos e bônus podem aumentar esse valor. Em grupo, a parcela depende do dano causado. Treinos e invocações sem recompensa ficam de fora. Os balões sobre os moradores trazem dicas. Os inimigos reagem ao combate e os chefes mudam de fala quando perdem vida.",
       [
         [
           "T",
