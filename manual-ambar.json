@@ -4489,7 +4489,7 @@
         [
           "P",
           "2   •   Escolha o sentido da transferência",
-          "Para depositar, consulte a mochila e escolha Guardar. Para trazer uma peça de volta, consulte o conteúdo do baú e escolha Retirar. Leia a origem da lista antes de confirmar."
+          "Para depositar, consulte a mochila e escolha Guardar. Para trazer uma peça de volta, consulte o conteúdo do baú e escolha Retirar. Para guardar uma gema em uso, remova-a na aba Gemas do inventário. A remoção pode custar ouro."
         ],
         [
           "T",
@@ -4541,12 +4541,12 @@
         [
           "P",
           "1   •   Crie a sala",
-          "Com a partida aberta, selecione Grupo e Criar sala. Copie o código e compartilhe com os amigos. Os convidados abrem Grupo, colam o código no campo da sala e pressionam Entrar. Confiram os nomes na lista."
+          "Com a partida aberta, abra Grupo e selecione Criar sala automática. Copie o código completo e compartilhe com seus amigos. Os convidados abrem Grupo, colam o código no campo da sala e pressionam Entrar. Confiram os nomes na lista."
         ],
         [
           "P",
           "2   •   Se a conexão direta falhar",
-          "O anfitrião pode abrir uma sala Entre redes · Beta. Compartilhe o novo código com o prefixo R-. O serviço de testes pode oscilar. Mantenha a aba do anfitrião aberta e evite publicar o código ou enviar dados pessoais no bate-papo."
+          "Com um código A-, aguarde a troca automática para Entre redes. Também é possível criar uma sala Entre redes com código R-. Mantenha a aba do anfitrião aberta e compartilhe o código apenas com os convidados."
         ],
         [
           "P",
