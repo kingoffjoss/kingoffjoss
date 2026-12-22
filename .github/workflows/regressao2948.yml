@@ -1,0 +1,391 @@
+name: V29.48 • Regressão de inventário, combate e grupo
+on:
+  push:
+    branches: [testes/partida-v297]
+    paths: [.github/workflows/regressao2948.yml]
+permissions:
+  contents: read
+jobs:
+  grupo:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14
+    env:
+      PAIR: 1
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validar no Chrome
+        run: |
+          npm install --no-save playwright@1.56.1 express@4.21.2 peer@1.0.2 peerjs@1.5.5
+          google-chrome --version
+          curl -fsSL --retry 3 https://raw.githubusercontent.com/kingoffjoss/kingoffjoss/b4223a893d0ab75f0aaa87e732a0c939f85112d5/reinos2948.html -o game.html
+          cat > teste.cjs <<'JS'
+          const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('fs');
+          const {ExpressPeerServer}=require('peer'),express=require('express'),http=require('node:http');
+          const pause=t=>new Promise(r=>setTimeout(r,t));
+          const N=20,base='http://127.0.0.1:9000/kingoffjoss/',origin='https://kingoffjoss.github.io/kingoffjoss/',cache=new Map();
+          let compiled;const pages=[],errors=[];
+          async function asset(r){
+           const name=r.request().url().split('?')[0].slice(base.length);
+           if(compiled&&name==='reinos2948.html')return r.fulfill({contentType:'text/html; charset=utf-8',body:compiled});if(!cache.has(name))cache.set(name,(async()=>{
+            if(name==='reinos2948.html'&&fs.existsSync('game.html'))return {contentType:'text/html; charset=utf-8',body:fs.readFileSync('game.html')};
+            let res=await fetch(origin+name+'?qa='+Date.now());return {contentType:res.headers.get('content-type')||'application/octet-stream',body:Buffer.from(await res.arrayBuffer()),status:res.status}
+           })());
+           return r.fulfill(await cache.get(name))
+          }
+          const all=(f,arg)=>Promise.all(pages.map(p=>p.evaluate(f,arg)));
+          const click=(p,id)=>p.evaluate(id=>{let b=document.getElementById(id);if(!b||b.disabled)throw Error('indisponível '+id);b.click()},id);
+          async function until(label,f){
+           for(let i=0;i<90;i++){if(await f())return;await pause(330)}
+           console.log('DIAG',label,JSON.stringify(await all(()=>['status291','count291','hint330','readyCount330'].map(id=>document.getElementById(id)?.textContent))).slice(0,480));throw Error(label)
+          }
+          (async()=>{
+           const app=express(),srv=http.createServer(app);
+           app.use('/peer',ExpressPeerServer(srv,{path:'/',allow_discovery:false}));
+           app.use('/kingoffjoss/',(req,res)=>{
+            if(!/^\/[\w./-]+$/.test(req.path)||req.path.includes('..'))return res.sendStatus(404);
+            asset({request:()=>({url:()=>base+req.path.slice(1)}),fulfill:o=>res.status(o.status||200).set('Content-Type',o.contentType).send(o.body)}).catch(err=>{console.log('ERRO',err.message);res.sendStatus(500)})
+           });
+           await new Promise(ok=>srv.listen(9000,'127.0.0.1',ok));
+           const browser=await chromium.launch({channel:'chrome',args:['--disable-webgl','--disable-dev-shm-usage','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows']});
+           const prepare=async i=>{
+            const page=pages[i]=await browser.newPage({viewport:{width:720,height:500},deviceScaleFactor:.5});
+            page.on('pageerror',e=>{if(errors.length<4)console.log('ERRO',i,e.stack.slice(0,420));errors.push(e.message)});
+            page.on('console',e=>{if(/^DIAG/.test(e.text())&&i===0)console.log(e.text().slice(0,210))});
+            page.on('dialog',d=>d.type()==='confirm'?d.accept():d.dismiss());
+            await page.addInitScript(()=>{const write=Document.prototype.write;Document.prototype.write=function(...args){if(args[0]?.includes("function actorRead339")&&args[0].length>7000000)window.htmlTest=args[0];return write.apply(this,args)};let raf=requestAnimationFrame.bind(window);window.requestAnimationFrame=f=>f.name==='loop'?1:raf(f)});
+            page.on('console',e=>{if(i===0&&/WebSocket|peerjs|ws:\/\//i.test(e.text()))console.log('DIAG',e.text().split('?')[0].slice(0,150))})
+            await page.goto(base+'reinos2948.html',{waitUntil:'domcontentloaded',timeout:90000});
+            await page.waitForSelector('#folk296',{state:'attached',timeout:55000});
+            if(!i){compiled=await page.evaluate(()=>window.htmlTest);console.log("CASO HTML compilado",compiled?.length)}
+            await page.addScriptTag({path:'node_modules/peerjs/dist/peerjs.min.js'});
+            await page.evaluate(()=>{window.Peer=class extends window.Peer{constructor(id){super(id||{host:'127.0.0.1',port:9000,path:'/peer',secure:false,debug:2,config:{iceServers:[]}},id?{host:'127.0.0.1',port:9000,path:'/peer',secure:false,config:{iceServers:[]}}:undefined)}}});
+            await page.evaluate(name=>{let f=document.querySelector('#birth'),input=f.elements[0];input.value=name;input.dispatchEvent(new Event('input',{bubbles:true}));{document.querySelector('#folk296').value='1';document.querySelector('#class299').value='mage'}f.requestSubmit()},'Lira'+i);
+          await page.waitForFunction(()=>running&&!!player,null,{polling:150,timeout:35000});
+          
+            await page.evaluate(i=>{player.level=i?i+1:20;player.xp=0;player.xpNeed=player.level*100;player.invuln=999;document.getElementById('group294').click()},i);
+           };
+           await prepare(0);const h=pages[0];await click(h,'make291');await until('criar',()=>h.evaluate(()=>document.querySelector('#code291').textContent.length===8));
+           console.log('CASO sala criada');
+           for(let i=1;i<N;i+=4){await Promise.all(Array.from({length:Math.min(4,N-i)},(_,j)=>prepare(i+j)));console.log('CASO clientes prontos',pages.length)}
+           const guests=pages.slice(1);
+           let code=await h.evaluate(()=>document.querySelector('#code291').textContent);
+           for(let i=0;i<N-1;i+=4){
+            await Promise.all(guests.slice(i,i+4).map(p=>p.evaluate(code=>{document.querySelector('#room291').value=code;document.querySelector('#join291').click()},code)));
+            await until('entrar '+i,()=>h.evaluate(n=>parseInt(document.querySelector('#count291').textContent)>=n,Math.min(N,i+5)))
+           }
+           console.log('CASO conexões WebRTC',await h.evaluate(()=>document.querySelector('#count291').textContent));
+           await h.evaluate(()=>document.querySelector('#pick330').value='0');await click(h,'invite330');
+           await until('convite',async()=>(await all(()=>!document.querySelector('#accept330').hidden&&!document.querySelector('#accept330').disabled)).slice(1).every(Boolean));
+           await Promise.all(guests.map(p=>click(p,'accept330')));
+           await until('prontos',()=>h.evaluate(()=>!document.querySelector('#launch330').disabled));
+           await click(h,'launch330');await until('expedição',async()=>(await all(()=>!!window.party294.here330())).every(Boolean));
+           console.log('CASO masmorra',await h.evaluate(()=>[dungeonMode,DUNGEONS[0].name,trail24.groups.map(g=>g.mobs.length)]));await pause(1800);
+          
+          await all(()=>{player.hp=Math.ceil(player.maxHp*.25);player.invuln=0;player.order334.measured=true;player.order334.grade=8;player.maxMp=player.mp=300;pc17().stamina=100});
+          await pause(1100);
+          let heal=()=>{let r=row20("HB-1201");progress20().tech=r[0];if(!useTechnique20())throw Error("cura recusada "+[r[3],isPaused(),player.level,need20(r)])};
+          await guests[0].evaluate(heal);
+          await until("cura do convidado",async()=>(await all(()=>player.hp/player.maxHp>.33)).every(Boolean));
+          console.log('CASO cura do convidado chegou aos 20');
+          await h.evaluate(heal);
+          await until("cura do anfitrião",async()=>(await all(()=>player.hp/player.maxHp>.45)).every(Boolean));
+          console.log('CASO cura do anfitrião chegou aos 20');await all(()=>player.invuln=999)
+          
+           const spawn=()=>h.evaluate(()=>{let z=trail24;Object.assign(player,z.groups[z.step].at);advance24();fieldLevel345()});
+           const read=()=>all(()=>enemies.filter(e=>e.hp>0).map(e=>[e.partyId,e.isBoss?1:0,e.level,e.hp,e.maxHp,e.skin322]));
+           const same=async(label,lv,boss=false)=>{
+            let states;
+            try{await until(label,async()=>{states=await read();return states[0].length&&states.every(s=>JSON.stringify(s)===JSON.stringify(states[0]))})}
+            catch(e){console.log('DIAG',JSON.stringify(states.slice(0,3)));throw e}
+            const s=states[0];assert(s.every(a=>a[2]===lv+(a[1]?6:4)&&a[3]>0&&a[3]<=a[4]));if(boss)assert(s.some(a=>a[1]));
+            console.log('CASO',label,states.length,JSON.stringify(s));return s
+           };
+           await spawn();await h.evaluate(()=>{for(let i=0;i<14;i++)tickEnemies17(.016)});let a=await same('início',20);
+           const hit=async id=>{const diffs=await all(id=>{let e=enemies.find(o=>o.partyId===id);const hp=e.hp;if(party294.guest330())party294.damage(e,3);else damageEnemy(e,3);return hp-e.hp},id);await until('dano de 20',()=>h.evaluate(([id,loss])=>party294.threats346(enemies.find(e=>e.partyId===id)).filter(a=>a[1]>0).length===20,[id,diffs[0]]));await pause(900);console.log('CASO contribuições únicas',await h.evaluate(id=>party294.threats346(enemies.find(e=>e.partyId===id)).filter(a=>a[1]>0).length,id))};
+           await guests[0].evaluate(()=>gainXp(player.xpNeed));await pause(590);await same('nível do convidado mudou',20);
+           await hit(a[0][0]);let b=await same('golpes',20);assert(b[0][3]<=a[0][3]-57);
+           await h.evaluate(()=>gainXp(player.xpNeed));let c=await same('nível',21);assert(c[0][4]>b[0][4]&&c[0][3]/c[0][4]<=b[0][3]/b[0][4]+.00001);
+           for(let i=1;i<await h.evaluate(()=>DUNGEONS[0].rooms);i++){
+            await h.evaluate(()=>{enemies=[];trail24.step=trail24.groups.length;trail24.active=false;trail24.seal=null;party294.floor330()});
+            await until('sala '+i,async()=>(await all(()=>dungeonMode.room)).every(x=>x===i+1));await pause(700)
+           }
+           await h.evaluate(()=>{trail24.step=trail24.groups.findIndex(g=>g.mobs.some(e=>e.isBoss))});await spawn();
+           let d=(await same('chefe',21,true)).find(a=>a[1]);await hit(d[0]);let e=(await same('chefe ferido',21,true)).find(a=>a[1]);assert(e[3]<=d[3]-57);
+           await h.evaluate(()=>{let e=enemies.find(e=>e.isBoss);e.teleCd=0;for(let i=0;i<30;i++)tickEnemies17(.016)});
+           await until('marcas em grupo',async()=>{let lists=await all(()=>bossTelegraphs.map(b=>[b.x,b.y,b.r,b.net330]));return lists[0].length>0&&lists.every(s=>JSON.stringify(s)===JSON.stringify(lists[0]))});
+           console.log('CASO marcas iguais em 20 sessões',await h.evaluate(()=>bossTelegraphs.length));
+           await h.evaluate(()=>gainXp(player.xpNeed));await same('chefe nível 28',22,true);
+          
+           const pact=async(p,label)=>{
+            const before=await h.evaluate(()=>enemies.find(e=>e.isBoss).hp);
+            const status=await p.evaluate(()=>{
+             let e=enemies.find(q=>q.isBoss);
+             Object.assign(player,{x:e.x+22,y:e.y,job340:'warlock',hp:50,maxHp:900,mp:200,cd10:0});
+             class10();return [player.mp,player.hp,!!player.effect340]
+            });
+            assert.equal(status[0],183);assert(status[2]);
+            await until('vida restaurada '+label,()=>p.evaluate(()=>player.hp>50));
+            const after=await h.evaluate(()=>enemies.find(e=>e.isBoss).hp);
+            const got=await p.evaluate(()=>player.hp-50);
+            assert(before>after);assert.equal(got,Math.round((before-after)*.17));
+            console.log('CASO Pacto sepulcral',label,before-after,got);
+           };
+           await pact(guests[0],'convidado');await pact(h,'anfitrião');await same('após drenagem',22,true);
+           await Promise.all(guests.map(p=>p.evaluate(()=>{let e=enemies.find(e=>e.isBoss);party294.damage(e,Math.ceil(e.maxHp/16))})));
+           await until('vitória',async()=>(await read()).every(s=>s.length===0));await pause(1200);
+           assert((await read()).every(s=>s.length===0));console.log('CASO derrota do chefe persistiu em todas as sessões');
+           assert.equal(errors.length,0);await browser.close();process.exit(0)
+          })().catch(e=>{console.error('FALHOU',e.stack.slice(0,880));process.exit(1)})
+          JS
+          node teste.cjs
+  catalogo:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14
+    env:
+      PAIR: 1
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validar no Chrome
+        run: |
+          npm install --no-save playwright@1.56.1
+          google-chrome --version
+          mkdir evidencias
+          curl -fsSL "https://raw.githubusercontent.com/kingoffjoss/kingoffjoss/b4223a893d0ab75f0aaa87e732a0c939f85112d5/reinos2948.html" -o /tmp/testar.html
+          cat > teste.cjs <<'JS'
+          const {chromium}=require('playwright');
+          
+          (async()=>{
+           const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows']});
+           let failed=0;
+           const pair=Number(process.env.PAIR);for(let r=pair%6;r<pair%6+1;r++){
+           const original=browser.newPage.bind(browser);browser.newPage=async opts=>{const p=await original(opts);await p.addInitScript(()=>{let raf=requestAnimationFrame.bind(window);window.requestAnimationFrame=f=>{if(f.name==='loop'){window.tickTest339=f;return 1}return raf(f)}});return p};const page=await browser.newPage({viewport:{width:970,height:690}});
+           page.setDefaultTimeout(120000);
+           page.on('pageerror',e=>{console.log('ERRO',e.stack.slice(0,350));failed++});page.on('console',e=>{if(/^(CASO|DIAG)/.test(e.text()))console.log(e.text().slice(0,380));else if(e.type()==='error'||e.type()==='warning'&&/recupera|falha|Error|ReferenceError/i.test(e.text()))console.log('ERRO',e.text().slice(0,260))});
+           page.on('dialog',d=>d.type()==='confirm'?d.accept():d.dismiss());
+           try{
+           await page.route('**/reinos2948.html',route=>route.fulfill({path:'/tmp/testar.html',contentType:'text/html'}));
+           await page.addInitScript(()=>{let prev=Document.prototype.write;Document.prototype.write=function(...args){if(args[0]?.includes("function actorRead339")&&args[0].length>7000000)args[0]=args[0].replace("function node(b,i){","window.readTreeQA={groups,headers,all,node,data};function node(b,i){");return prev.apply(this,args)}});
+           await page.goto('https://kingoffjoss.github.io/kingoffjoss/reinos2948.html');await page.waitForSelector('#folk296',{state:'attached',timeout:55000});
+           await page.evaluate(name=>{let f=document.querySelector('#birth'),input=f.elements[0];input.value=name;input.dispatchEvent(new Event('input',{bubbles:true}));{document.querySelector('#folk296').value='1';document.querySelector('#class299').value='mage'}f.requestSubmit()},'Lira');
+           await page.waitForFunction(()=>running&&!!player,null,{polling:150,timeout:35000});
+           
+           const test=await page.evaluate(()=>{
+            const out={},check=(ok,m)=>{if(!ok)throw Error(m)},t=(key,f)=>{try{out[key]=f()??'ok'}catch(e){out[key]='FALHOU '+e.stack.slice(0,260)}};
+            let p=player;p.order334.measured=true;p.order334.grade=8;p.level=999;p.maxMp=p.mp=500;p.maxHp=p.hp=750;p.gold=20000000;
+            t('cadastros',()=>{
+             let seen=new Set(),n=0,counts={};
+             for(let r of CATALOG25){
+              let id=r[0];check(!seen.has(id)&&row20(id)===r,id);seen.add(id);
+              if(id.startsWith('EQ')){
+               let q=catalogueGear20(r),w=q.item;counts[q.type]=(counts[q.type]||0)+1;
+               check(q.type==='weapon'?w.dmg>0&&w.range>0&&hands15(w)>0:q.type==='cloth'?w.slot>=0&&w.slot<7&&wardrobe320[w.id]===w:true,id+' item');
+               check(w.cost===Number(r[6])&&(r[2]!=='SSS+'||w.cost===720000),id+' preço')
+              }else if(id.startsWith('IT'))check(!!it347[r[3]],id);
+              else if(id.startsWith('MS')){let e=contract347({},r);check(e.isBoss===r[1].includes('[BOSS]')&&e.level===p.level+(e.isBoss?6:4)&&e.dmg>0&&e.hp>0&&e.hp===e.maxHp&&!!e.kind,id);n++}
+              else check(plan347(r).mode&&plan347(r).cost===Number(r[6]),id+' custo')
+             }return [seen.size,n,counts]});
+            t('venda',()=>{let g=p.gold;p.gold=100;acquireCatalog20('EQ-05010');check(p.gold===100&&!p.owned320.includes(5049),'barato');p.gold=g;acquireCatalog20('EQ-05010');check(g-p.gold===720000,'preço SSS+')});
+            t('trajes',()=>{
+             for(let i=0;i<6;i++)acquireCatalog20('EQ-'+String(5001+500*i).padStart(5,'0'));
+             let want=[5040,7540,5540,6040,6540,5,7040];check(want.every((v,i)=>p.worn320[i]===v),'slots '+p.worn320);
+             let values=[p.maxHp,p.maxMp];refreshGearStats();check(values.join()===[p.maxHp,p.maxMp].join(),'duplicação');
+             toggleInventory();chooseCategory20b('cloth',6);check(document.querySelector('#suit320_6')&&document.querySelector('#inv-content').textContent.includes('Botas'),'sem botas');closeMenus();return want
+            });
+            t('migração e baú',()=>{
+             const legacy=n=>({id:'cat_EQ-'+n,catalogId:'EQ-'+n,name:'Legado',def:8,hp:45,rank:'E'});
+             p.armors=[legacy('05002')];p.equippedArmor=p.armors[0];p.vault328={armors:[legacy('07002')]};p.safe327={armors:['cat_EQ-05002'],equippedArmor:'cat_EQ-05002',wear:p.worn320.slice(),owned320:[]};check(saveGame(),'salvar');
+             continueSavedGame();p=player;check(p.worn320[0]===5041&&p.vault328.owned320.includes(7041)&&!p.equippedArmor&&p.safe327.wear[0]===5041,'migração '+JSON.stringify([p.worn320,p.vault328.owned320,p.safe327?.wear]));
+             let gold=p.gold;acquireCatalog20('EQ-07002');check(gold===p.gold&&!p.owned320.includes(7041),'duplicou baú');
+             check(saveGame(),'salvar 2');continueSavedGame();p=player;check(p.worn320[0]===5041&&p.worn320[6]===7040&&p.owned320.filter(i=>i===5041).length===1,'persistência')
+            });
+            t('ficha',()=>{
+             p.statPoints=7;let a=[p.maxHp,p.maxMp,p.stats.int,p.stats.def,p.statPoints];addStatPoint('def');addStatPoint('int');
+             let r=queryCatalog25('','IT').find(q=>q[3]==='Orbe de Reset');check(consume347(r),'orbe');check(a.join()===[p.maxHp,p.maxMp,p.stats.int,p.stats.def,p.statPoints].join(),'atributos');check(!consume347(r),'duplicação')
+            });
+            t('itens',()=>{
+             let reps=new Map(queryCatalog25('','IT').map(r=>[r[3],r]));
+             let v=progress20();let herb=p.mats.herb;
+             for(let [k,r] of reps){let id=r[0];v.relics[id]=1;pc17().effects.poison={time:2};pc17().stamina=35;p.hp=100;p.mp=1;
+              if(k==='Orbe de Reset'){p.statPoints=3;addStatPoint('agi')}
+              if(k==='Chave de Dungeon'){let q={x:p.x,y:p.y,i:0};p.trailChests24??={};trail24={seed:50,chests:[q],walls:[]}}
+              if(k==='Bomba / Armadilha'){enemies=[{x:p.x+25,y:p.y,r:25,hp:1e6,maxHp:1e6,dmg:10,kind:'wolf',name:'Lobo'}];fieldLevel345()}
+              check(useRelic20(id)===true&&v.relics[id]===0,k);
+              check(p.mats.herb===herb,'erva '+k);
+              if(k==='Chave de Dungeon'){check(trail24.chests[0].open,'chave');trail24=null}
+              if(k==='Bomba / Armadilha'){check(enemies[0].hp<enemies[0].maxHp&&ec17(enemies[0]).effects.stagger,'bomba');enemies=[]}
+             }
+             return reps.size
+            });
+            t('combate',()=>{
+            trail24=null;inVillage=true;closeMenus();startArenaMatch();let e=enemies[0];e.hp=e.maxHp=1e6;e.x=p.x+50;e.y=p.y;
+            let c=pc17(),v=progress20(),n=0,h=0,a=0;
+            for(let r of CATALOG25){
+             if(!/^(MG|HB)-/.test(r[0]))continue;
+             let id=r[0],m=plan347(r);p.mp=400;p.hp=100;c.stamina=100;TECH_COOL20.delete(p);v.tech=id;delete p.familiar347;projectiles=[];particles=[];floatTexts=[];slashArcs=[];e.hp=e.maxHp;p.aimAngle=0;p.x=e.x-50;p.y=e.y;
+             check(useTechnique20()===true,id+' ativação');check((m.mag?400-p.mp:100-c.stamina)===m.cost,id+' recurso');
+             if(m.mode==='Cura'){check(p.hp>100&&e.hp===e.maxHp,id+' cura');h++}
+             if(m.mode==='Invocação'){check(p.familiar347&&e.hp<e.maxHp,id+' invocar');tick347(14);check(!p.familiar347,id+' tempo');a++}
+             if(n%100===0)catalogDetail25(id);n++
+            }
+            return [n,h,a]
+            });
+            t('árvore',()=>{
+            const {groups,node,data}=readTreeQA;data();let names=new Set(),bads=0,n=0;
+            for(let b of groups.flat())for(let i=0;i<1000;i++){let q=node(b,i);if(!q.name||!q.desc||/undefined|NaN/.test(q.name+q.desc))bads++;n++;names.add(q.name)}
+            check(bads===0,'falhas '+bads);return [n,names.size,bads]
+            });
+            t('modelos',()=>{
+             let old=graphics15;let rows=queryCatalog25('','MS');for(let i=0;i<25;i++){
+              let e=enemies[0];contract347(e,rows[i*200]);Object.assign(e,{x:p.x,y:p.y-85});tickEnemies17(.02);draw();check(graphics15===old,'render '+i)
+             }return [25,old]
+            });
+            return out
+           });
+           console.log("DATA "+JSON.stringify(test));if(JSON.stringify(test).includes('FALHOU'))throw Error("invariantes da V29.48");
+           
+           }catch(e){failed++;console.log('FALHOU',r,e.stack.slice(0,470));console.log('FOTO9:'+(await page.screenshot({type:'jpeg',quality:53}).catch(()=>Buffer.alloc(0))).toString('base64'))}
+           finally{await page.close()}
+           }
+           await browser.close();if(failed)process.exitCode=1
+          })().catch(e=>{console.error(e);process.exit(1)})
+          JS
+          node teste.cjs
+  classes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14
+    env:
+      PAIR: 2
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validar no Chrome
+        run: |
+          npm install --no-save playwright@1.56.1
+          google-chrome --version
+          mkdir evidencias
+          curl -fsSL "https://raw.githubusercontent.com/kingoffjoss/kingoffjoss/b4223a893d0ab75f0aaa87e732a0c939f85112d5/reinos2948.html" -o /tmp/testar.html
+          cat > teste.cjs <<'JS'
+          const {chromium}=require('playwright');
+          
+          (async()=>{
+           const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows']});
+           let failed=0;
+           const pair=Number(process.env.PAIR);for(let r=pair%6;r<pair%6+1;r++){
+           const original=browser.newPage.bind(browser);browser.newPage=async opts=>{const p=await original(opts);await p.addInitScript(()=>{let raf=requestAnimationFrame.bind(window);window.requestAnimationFrame=f=>{if(f.name==='loop'){window.tickTest339=f;return 1}return raf(f)}});return p};const page=await browser.newPage({viewport:{width:970,height:690}});
+           page.setDefaultTimeout(120000);
+           page.on('pageerror',e=>{console.log('ERRO',e.stack.slice(0,350));failed++});page.on('console',e=>{if(/^(CASO|DIAG)/.test(e.text()))console.log(e.text().slice(0,380));else if(e.type()==='error'||e.type()==='warning'&&/recupera|falha|Error|ReferenceError/i.test(e.text()))console.log('ERRO',e.text().slice(0,260))});
+           page.on('dialog',d=>d.type()==='confirm'?d.accept():d.dismiss());
+           try{
+           await page.route('**/reinos2948.html',route=>route.fulfill({path:'/tmp/testar.html',contentType:'text/html'}));
+           await page.addInitScript(()=>{let prev=Document.prototype.write;Document.prototype.write=function(...args){if(args[0]?.includes("function actorRead339")&&args[0].length>7000000)args[0]=args[0].replace("function node(b,i){","window.readTreeQA={groups,headers,all,node,data};function node(b,i){");return prev.apply(this,args)}});
+           await page.goto('https://kingoffjoss.github.io/kingoffjoss/reinos2948.html');await page.waitForSelector('#folk296',{state:'attached',timeout:55000});
+           await page.evaluate(name=>{let f=document.querySelector('#birth'),input=f.elements[0];input.value=name;input.dispatchEvent(new Event('input',{bubbles:true}));{document.querySelector('#folk296').value='1';document.querySelector('#class299').value='mage'}f.requestSubmit()},'Lira');
+           await page.waitForFunction(()=>running&&!!player,null,{polling:150,timeout:35000});
+           
+           const result=await page.evaluate(()=>{
+           const out={},agg=(a,fn)=>{let v={};for(let e of a){let k=fn(e);v[k]=(v[k]||0)+1}return v};
+           const run=(name,f)=>{try{out[name]=f()}catch(e){out[name]='ERRO '+e.stack.slice(0,280)}};
+           player.level=999;player.order334.measured=true;player.order334.grade=8;player.gold=999999;player.maxHp=900;player.hp=860;player.maxMp=900;player.mp=850;
+           run('guild',()=>[agg(guild335.list,e=>e.mode),guild335.list.filter(q=>!Number.isFinite(q.pg+q.xp)||!q.title||(!q.goals&&!q.mode)).length]);
+           run('classes',()=>{let comb=new Set(),bad=[],badEQ=[],ids=new Set(),n=0;let p=player,old=[p.id,p.job340,p.destiny.r];for(let j of jobs340.table){
+           p.job340=j.key;p.id=CLASS_IDS[j.base];let cl=readTreeQA.all(1)[0];for(let r=0;r<9;r++){p.destiny.r=r;let b=readTreeQA.all(2)[0];comb.add(b.id);n++;if(!cl||!b||!b.paths||b.paths.length!==10)bad.push(j.key)}
+           for(let i of j.weapons){let w=WEAPON_CATALOG.find(w=>w.id==='w'+i);if(!w||!canEquip(w))badEQ.push([j.m,i,w?.name]);ids.add(p.id+'_'+i)}
+           }
+           [p.id,p.job340,p.destiny.r]=old;return [n,comb.size,bad,badEQ,ids.size]});
+           run('prices',()=>{let a=queryCatalog25('','EQ'),r=a.filter(r=>r[2]==='SSS+');let item=r.find(r=>r[3].startsWith('Elmo')),g=player.gold;acquireCatalog20(item[0]);return [item[0],g-player.gold,r.filter(r=>catalogueGear20(r).item.cost===50).length,new Set(a.map(r=>{let q=catalogueGear20(r);let {name,id,catalogId,cost,color,accent,desc,...x}=q.item;return JSON.stringify(x)})).size]});
+           run('extra',()=>{let a=[...WEAPON_CATALOG,...relics320,...royal318,...relics327,...relic337.sets.flatMap(r=>r.items.filter(i=>i.kind)),...CLASS_IDS.map((id,i)=>relic10(i))];for(let place=0;place<borough325.length;place++)for(let tier=0;tier<2;tier++)a.push(...offerings325({place,shop325:0},tier).filter(o=>o.kind==='weapon').map(o=>o.item));return [a.length,new Set(a.map(x=>x.id)).size,new Set(a.map(x=>x.name)).size,agg(a,x=>x.kind),a.filter(x=>!Number.isFinite(x.dmg+x.range)||!x.id||!x.kind).map(x=>x.id),Object.keys(CHEST_TIERS),Object.keys(moves317)]});
+           run('relics',()=>{let v=progress20();return queryCatalog25('','IT').filter(r=>/Chave|Runa|Amuleto|Bomba|Relíquia|Orbe/.test(r[3])).length});
+           run('contract',()=>{let r=queryCatalog25('','MS')[0];acquireCatalog20(r[0]);fieldLevel345();return [r[0],r[1],r[6],enemies[0].isBoss,enemies[0].level,enemies[0].kind,enemies[0].maxHp]});
+           run('alltech',()=>{let e=enemies[0],c=pc17(),v=progress20(),arr=[],bad=[];Object.assign(e,{x:player.x+14,y:player.y,maxHp:300000,hp:300000});
+           for(let r of CATALOG25){if(!/^(MG|HB)/.test(r[0]))continue;let flag=r[0].slice(0,2);c.stamina=100;player.mp=777;player.hp=310;player.invuln=c.barrier=0;let x=player.x,y=player.y;TECH_COOL20.delete(player);v.tech=r[0];projectiles=[];particles=[];slashArcs=[];floatTexts=[];e.hp=300000;try{let ok=useTechnique20();let mode=projectiles.length?'projétil':c.barrier?'barreira':x!==player.x||y!==player.y?'deslocamento':e.hp<300000?'dano':'outro';if(!ok||!Number.isFinite(e.hp+player.mp+c.stamina))bad.push(r[0]);arr.push([flag,mode,r[3],e.hp<300000,player.hp-310]);}catch(err){if(bad.length<10)bad.push([r[0],err.message])}player.x=x;player.y=y}
+           return [arr.length,bad.slice(0,5),agg(arr,q=>q[0]+q[1]),agg(arr.filter(q=>/Cura|Invoc/.test(q[2])),q=>q.slice(2).join('/'))]});
+           run('grim',()=>{player.spells=SPELL_CATALOG.slice();let out=[];for(let [i,s] of player.spells.entries()){player.mp=700;player.hp=150;player.equippedSpells=[i,-1,-1];player.spellCds=[0,0,0];projectiles=[];let e=enemies[0];e.hp=e.maxHp;Object.assign(e,{x:player.x+30,y:player.y});try{castEquippedSpell(0);out.push([s.id,s.mana,700-player.mp,player.spellCds[0]])}catch(err){out.push([s.id,err.message])}}return out});
+           run('rituals',()=>[rites344.length,emblems344.length,grid340.length,caves340.length,BIOMES.length,borough325.length,ports295.length,sites316.length,islands299.length]);
+           run('health',()=>{let n=0,fail=[];for(let i=0;i<20;i++){for(let j=1;j<=10;j++){try{inVillage=true;enemies=[];arenaMode=endlessMode=false;dungeonMode=trail24=atlas27=quest299=null;coast295=0;unlockedBiomes=20;changeBiome(i);biomeStage=j;spawnWave(true);fieldLevel345();let ok=enemies.every(e=>Number.isFinite(e.hp+e.maxHp+e.dmg+e.x+e.y)&&e.level===999+(e.isBoss?6:4));if(!ok)fail.push([i,j]);else if(enemies.length)n++}catch(e){fail.push([i,j,e.message])}}}return [n,fail.length,fail.slice(0,2)]});
+           return out});
+           for(let l of JSON.stringify(result).match(/.{1,4100}/gu))console.log('DATA '+l);
+           console.log("CASO",Object.keys(result))
+           
+           }catch(e){failed++;console.log('FALHOU',r,e.stack.slice(0,470));console.log('FOTO9:'+(await page.screenshot({type:'jpeg',quality:53}).catch(()=>Buffer.alloc(0))).toString('base64'))}
+           finally{await page.close()}
+           }
+           await browser.close();if(failed)process.exitCode=1
+          })().catch(e=>{console.error(e);process.exit(1)})
+          JS
+          node teste.cjs
+  auditoria:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14
+    env:
+      PAIR: 1
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validar no Chrome
+        run: |
+          npm install --no-save playwright@1.56.1
+          google-chrome --version
+          mkdir evidencias
+          curl -fsSL "https://raw.githubusercontent.com/kingoffjoss/kingoffjoss/b4223a893d0ab75f0aaa87e732a0c939f85112d5/reinos2948.html" -o /tmp/testar.html
+          cat > teste.cjs <<'JS'
+          const {chromium}=require('playwright');
+          
+          (async()=>{
+           const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows']});
+           let failed=0;
+           const pair=Number(process.env.PAIR);for(let r=pair%6;r<pair%6+1;r++){
+           const original=browser.newPage.bind(browser);browser.newPage=async opts=>{const p=await original(opts);await p.addInitScript(()=>{let raf=requestAnimationFrame.bind(window);window.requestAnimationFrame=f=>{if(f.name==='loop'){window.tickTest339=f;return 1}return raf(f)}});return p};const page=await browser.newPage({viewport:{width:970,height:690}});
+           page.setDefaultTimeout(120000);
+           page.on('pageerror',e=>{console.log('ERRO',e.stack.slice(0,350));failed++});page.on('console',e=>{if(/^(CASO|DIAG)/.test(e.text()))console.log(e.text().slice(0,380));else if(e.type()==='error'||e.type()==='warning'&&/recupera|falha|Error|ReferenceError/i.test(e.text()))console.log('ERRO',e.text().slice(0,260))});
+           page.on('dialog',d=>d.type()==='confirm'?d.accept():d.dismiss());
+           try{
+           await page.route('**/reinos2948.html',route=>route.fulfill({path:'/tmp/testar.html',contentType:'text/html'}));
+           await page.addInitScript(()=>{let prev=Document.prototype.write;Document.prototype.write=function(...args){if(args[0]?.includes("function actorRead339")&&args[0].length>7000000)args[0]=args[0].replace("function node(b,i){","window.readTreeQA={groups,headers,all,node,data};function node(b,i){");return prev.apply(this,args)}});
+           await page.goto('https://kingoffjoss.github.io/kingoffjoss/reinos2948.html');await page.waitForSelector('#folk296',{state:'attached',timeout:55000});
+          async function regress(p){
+          const result=await p.evaluate(async()=>{
+          const out={},check=(label,ok,d)=>out[label]=[!!ok,d];
+          const f=document.querySelector('#birth');f.elements[0].value='Nara';document.querySelector('#class299').selectedIndex=1;document.querySelector('#folk296').selectedIndex=1;f.requestSubmit();
+          const v=VILLAGE_NPCS.find(n=>n.id==='valeria');player.x=v.x;player.y=v.y;
+          check('guilda',player.mp===0&&order334.measure()&&player.spells.length>0,player.rank);player.gold=2500;
+          for(let i=0;i<2;i++){
+           let o=stalls325().find(x=>x.shop325===i),h=homes326().find(shelter327);
+           function enter(u){player.x=u.x;player.y=u.y;Object.assign(interior20,{active:true,npc:u,x:210,y:140})}
+           let stock=()=>offerings325(o,0)[0],item=stock().item,k=i?'owned320':'weapons',id=item.id;
+           enter(o);let a=purchase325(o,stock()),paid=player.gold;enter(h);let dep=move328(false,k,i?id:player.weapons.find(w=>w.id===id));enter(o);let again=purchase325(o,stock());interior20.active=false;saveGame();continueSavedGame();
+           check('depósito '+i,a==='ok'&&dep&&!again&&player.gold===paid&&player.vault328[k].filter(t=>uid327(t)===id).length===1&&!player[k].some(t=>uid327(t)===id),[paid,player.gold])
+          }
+          for(let [id,kind,slot] of [['EQ-08501','accessory','equippedAccessory'],['EQ-08001','shield','equippedShield']]){
+           acquireCatalog20(id);let name='cat_'+id,had=player[slot]?.id===name,gold=player.gold,mp=player.maxMp;
+           let box=document.createElement('div');document.body.append(box);bagState14.tab=kind;stashUI14(box);
+           let btn=[...box.querySelectorAll('article')].find(x=>x.innerText.includes(row20(id)[1]))?.querySelector('button');btn?.click();box.remove();
+           let off=player[slot]==null&&(kind!=='accessory'||player.maxMp===mp-10);
+           inVillage=false;equipGear(kind,name);inVillage=true;
+           check('remover '+kind,had&&off&&player[slot]?.id===name&&player.gold===gold,[had,off,player[slot]?.id])
+          }
+          startArenaMatch();let e=enemies[0];fieldLevel345();player.aimAngle=0;player.hp=100;e.x=player.x-35;e.y=player.y;progress20().tech='HB-0081';
+          let hp=e.hp;useTechnique20();check('erro sem cura',player.hp===100&&hp===e.hp&&pc17().stamina===90,player.hp);
+          saveGame();continueSavedGame();let restored=pc17().stamina,cd=TECH_COOL20.get(player)-animTime;useTechnique20();check('recarga',restored===90&&cd>3.4&&pc17().stamina===90,[restored,cd]);
+          animTime+=4;e=enemies[0];e.x=player.x+35;e.y=player.y;player.aimAngle=0;let before=player.hp;useTechnique20();check('acerto com cura',player.hp>before&&e.hp<hp,player.hp);
+          changeBiome('village');let set=new Set(player.weapons.map(w=>w.id));
+          while(set.size<7200){let w=normalizeWeapon(generateProceduralWeapon('A'));if(set.has(w.id))continue;set.add(w.id);player.weapons.push(w)}
+          let ok=saveGame(),raw=readSave();
+          try{check('backup',ok&&raw.length>1500000&&sanitizeSave(raw).player.weapons.length===7200,raw.length)}catch(e){check('backup',false,e.message)}
+          if(out.backup[0]){
+           const file=new File([raw],'jornada.json');let confirm=pad23.confirm24;try{pad23.confirm24=async()=>true;player.weapons.length=1;saveGame();await importSave({target:{files:[file]}});check('importação',player.weapons.length===7200&&new Set(player.weapons.map(x=>x.id)).size===7200,player.weapons.length)}finally{pad23.confirm24=confirm}
+          }
+          return out});console.log('CASO',JSON.stringify(result));if(Object.values(result).some(([ok])=>!ok))throw Error('Falha na regressão')
+          }
+          await regress(page); }catch(e){failed++;console.log('FALHOU',r,e.stack.slice(0,470));console.log('FOTO9:'+(await page.screenshot({type:'jpeg',quality:53}).catch(()=>Buffer.alloc(0))).toString('base64'))}
+           finally{await page.close()}
+           }
+           await browser.close();if(failed)process.exitCode=1
+          })().catch(e=>{console.error(e);process.exit(1)})
+          JS
+          node teste.cjs
