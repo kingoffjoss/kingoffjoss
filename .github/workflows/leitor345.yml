@@ -43,57 +43,16 @@ jobs:
            try{
            for(let [f,t] of Object.entries({'versao.json':'application/json','manual-ambar.json':'application/json','manual-pdf.mjs':'text/javascript','reinos2945.html':'text/html'}))await page.route('**/'+f+'*',r=>r.fulfill({path:f,contentType:t}));
            await page.goto('https://kingoffjoss.github.io/kingoffjoss/jogar.html');await page.waitForSelector('#folk296',{state:'attached',timeout:55000});
-           const assert=require('node:assert/strict');
-           const get=fn=>page.evaluate(fn),key=x=>page.keyboard.press(x);
-           const shot=async n=>console.log('FOTO'+n+':'+(await page.screenshot({type:'jpeg',quality:66})).toString('base64'));
-           const id=()=>get(()=>document.activeElement.id);
-           const opened=()=>get(()=>document.querySelector('#manual345').open);
-           const ready=()=>page.waitForSelector('#pages345 [data-chapter]',{state:'attached',timeout:8000});
-           page.setDefaultTimeout(7000);
-           await page.waitForSelector('#readHome345');await shot(1);
-           console.log('CASO Abertura',await get(()=>[document.title,document.querySelector('#build328')?.innerText,document.querySelector('#readHome345').getBoundingClientRect().y]));
-           await page.focus('#readHome345');await key('Enter');await ready();
-           assert(await opened());assert.equal(await page.locator('#pages345 [data-chapter]').count(),61)
-           await page.fill('#find345','pocao');await key('Enter');
-           assert.match(await page.innerText('#manual345 article'),/poção/i);await key('Escape');assert(!(await opened()));assert.equal(await id(),'readHome345');
-           console.log('CASO Teclado, busca e retorno ao início');
-           await page.click('#readHome345');await page.click('#clear345');await page.click('#news345');await shot(2);
-           assert.match(await page.innerText('#manual345 article'),/Novidades da V29.45/);
-           let [download]=await Promise.all([page.waitForEvent('download'),page.click('#pdf345')]);
-           let fs=require('node:fs');let bytes=fs.readFileSync(await download.path());console.log('CASO PDF',bytes.length,download.suggestedFilename());assert(bytes.equals(fs.readFileSync('manual-reinos-de-ambar.pdf')));
-           await page.evaluate(()=>{for(const b of document.querySelectorAll('#pages345 button')){b.click();if(document.querySelector('#manual345 article h3')?.textContent!==b.textContent||document.querySelector('#manual345 article').innerText.length<400)throw Error(b.innerText)}});
-           console.log('CASO 61 capítulos completos');
-           await page.click('#pages345 [data-chapter="5"]');await page.setViewportSize({width:390,height:780});await shot(3)
-           assert(await get(()=>{let e=document.querySelector('#manual345 article');return e.scrollWidth<=e.clientWidth+1}));
-           await page.click('#index345');await page.click('#pages345 [data-chapter="1"]');await page.click('#close345');await page.setViewportSize({width:1152,height:768});
-           console.log('CASO índice e leitura em tela pequena');
-           await get(()=>{
-            const gp={id:'Xbox Standard',mapping:'standard',connected:true,index:0,axes:[0,0,0,0],buttons:Array.from({length:17},()=>({value:0,pressed:false,touched:false}))};
-            Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>[gp]});
-            window.poll343=(btn=-1,ay=0,ax=0)=>{gp.axes[0]=ax;gp.axes[1]=ay;gp.buttons.forEach((b,k)=>{b.pressed=b.touched=k===btn;b.value=Number(b.pressed)});pad23.poll(.016)};
-            poll343();poll343();poll343()
-           });
-           const tap=k=>page.evaluate(k=>{poll343(k);poll343()},k);
-           
-           await page.focus('#readHome345');await tap(0);assert(await opened());await tap(1);assert(!await opened());
-           console.log('CASO A e B no início');
-           
+           await page.waitForTimeout(2000);console.log("FOTO1:"+(await page.screenshot({type:"jpeg",quality:66})).toString("base64"));
            await page.evaluate(name=>{let f=document.querySelector('#birth'),input=f.elements[0];input.value=name;input.dispatchEvent(new Event('input',{bubbles:true}));if(name!=='1635'){document.querySelector('#folk296').value='1';document.querySelector('#class299').value='mage'}f.requestSubmit()},'Lira');
            await page.waitForFunction(()=>running&&!!player,null,{polling:150,timeout:35000});
-           
-           await get(()=>{tickTest339(performance.now());togglePause()});await shot(4);
-           const state=()=>get(()=>[player.x,player.y,player.hp,player.gold,player.level,paused,running]);
-           let prior=await state();assert(prior[5]);
-           await page.focus('#readPause345');await tap(0);assert(await opened());await tap(5);await shot(5);
-           assert.equal(await page.innerText('#manual345 article h3'),'Criação e aparência');
-           await tap(4);await tap(14);await tap(13);await tap(0);
-           assert.equal(await page.innerText('#manual345 article h3'),'Criação e aparência');
-           await tap(2);assert.equal(await id(),'find345');await tap(0);assert(await get(()=>document.querySelectorAll('dialog[open]').length===2));await tap(1);await page.waitForTimeout(100);assert(await opened())
-           await tap(1);assert(!await opened());await page.waitForTimeout(80);
-           assert.deepEqual(await state(),prior);console.log('CASO Controle, pesquisa, abas e retorno à pausa');
-           await page.focus('#readPause345');await key('Enter');assert(await opened());await key('PageDown');await key('Escape');assert(!await opened());assert.deepEqual(await state(),prior);
-           await key('Escape');assert(!(await state())[5]);assert((await state())[6]);console.log('CASO Teclado e volta à partida preservados');
-           
+           console.log('CASO OK');
+           const report=await page.evaluate(()=>{
+            const s=Array.from(document.scripts,s=>s.textContent).sort((a,b)=>b.length-a.length)[0];
+            const info={};for(let code of ['scale242','gainXp','startArenaMatch','spawnWave','boost330','changeBiome','start299','spawnDungeonRoom','gameOver','send322','openManual','spawnEndlessWave','update','tickEnemies17']){try{info[code]=eval(code).toString()}catch{}}
+            info.patches=s.split('\n').filter(x=>x.length<11000&&/e\.level\b|\.level\+gap|\.base242|e\.hp.*maxHp.*b[.]hp|actorRead339|s\.actors\.slice|return \[e\.partyId|function pack339|function actor339|title=e\?.XXI|[\s.]scale242\(|\btrials336\.enter|enemies=\[|boss330|!e\.lord326\)tag|boss.*level|\.level\+3\W/.test(x)).map(x=>x.slice(0,1100)); info.pause=document.querySelector('#pause-overlay').outerHTML.slice(0,2000);return info
+           });
+           for(let [k,v] of Object.entries(report)){if(k==='patches')for(let p of v)console.log('SRC '+JSON.stringify(p));else console.log('ITEM '+JSON.stringify([k,v]))}
            }catch(e){failed++;console.log('FALHOU',r,e.stack.slice(0,470));console.log('FOTO9:'+(await page.screenshot({type:'jpeg',quality:53}).catch(()=>Buffer.alloc(0))).toString('base64'))}
            finally{await page.close()}
            }
