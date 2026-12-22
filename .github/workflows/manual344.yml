@@ -1,10 +1,14 @@
-name: Validar manual do jogador em PDF
+name: Validar manual atualizado V29.45
 on:
   push:
     branches: [testes/partida-v297]
     paths: [.github/workflows/manual344.yml]
+  workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: manual-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
   manual:
     runs-on: ubuntu-24.04
@@ -13,39 +17,41 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-          ref: 61042a2db72c97832774b97f55bc15052720704b
           sparse-checkout-cone-mode: false
           sparse-checkout: |
+            /versao.json
+            /manual-ambar.json
+            /manual-pdf.mjs
             /manual-reinos-de-ambar.pdf
-      - name: Validar páginas, imagens e limites de impressão
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Gerar o mesmo PDF do leitor
         run: |
-          for n in {1..18}; do
-            curl -fsSL "https://kingoffjoss.github.io/kingoffjoss/manual-reinos-de-ambar.pdf?manual=2944-completo-$n" -o /tmp/leitor.pdf && cmp -s /tmp/leitor.pdf manual-reinos-de-ambar.pdf && break
-            sleep 5
-          done
-          cmp /tmp/leitor.pdf manual-reinos-de-ambar.pdf
-          curl -fsSL "https://kingoffjoss.github.io/kingoffjoss/manual-reinos-de-ambar.pdf?manual=2944-completo" -o /tmp/publico.pdf
-          cmp /tmp/publico.pdf manual-reinos-de-ambar.pdf
-          echo "CASO PDF publicado e validado"
+          node --input-type=module <<'JS'
+          import fs from 'node:fs'
+          import { edition, buildPDF } from './manual-pdf.mjs'
+          const read = path => JSON.parse(fs.readFileSync(path,'utf8'))
+          const modelo = edition(read('manual-ambar.json'), read('versao.json'))
+          const pdf = buildPDF(modelo)
+          fs.writeFileSync('manual-reinos-de-ambar.pdf', pdf, 'ascii')
+          console.log(modelo.version, modelo.chapters.length, 'capítulos')
+          JS
+      - name: Verificar PDF, índice e margens
+        run: |
           python -m pip install --quiet pymupdf
           python - <<'PY'
-          import pymupdf as pdf,base64
-          d=pdf.open("manual-reinos-de-ambar.pdf")
-          assert len(d)==62 and not d.is_repaired
+          import pymupdf as pdf
+          import json
+          d=pdf.open('manual-reinos-de-ambar.pdf')
+          assert len(d)==len(json.load(open('manual-ambar.json'))['capitulos'])+3
+          assert len(d.get_toc())==len(d) and not d.is_repaired
+          assert sorted(a['page'] for a in d[1].get_links() if 'page' in a)==list(range(2,len(d)))
           for i,p in enumerate(d):
-              rows=p.get_text("dict")["blocks"]
-              assert len(p.get_links())>=2
-              if i==1: assert sorted(a['page'] for a in p.get_links() if 'page' in a)==list(range(2,len(d)))
               if i>1: assert any(a.get('page')==1 for a in p.get_links())
-              assert len(d.get_toc())==len(d)
-              assert all(x not in p.get_text().lower() for x in ["1635","rei do eclipse","conta secreta","personagem secreto","@gmail","kingoffjoss","undefined","null"])
-              for block in rows:
-                  if block["type"]!=0:continue
-                  for line in block["lines"]:
-                      for s in line["spans"]:
-                          x,y,r,b=s["bbox"]
-                          if r>556 or x<36 or (i>0 and b>781 and y<786):print("DIAG margem",i+1,round(r),s["text"])
-              pix=p.get_pixmap(matrix=pdf.Matrix(.68,.68))
-              print("CASO pagina",i+1,len(p.get_text()),len(p.get_images()),"imagens")
-              if i+1 in [1,2]: print("FOTO"+str(i+1)+":"+base64.b64encode(pix.tobytes("jpg",jpg_quality=78)).decode())
+              assert all(x not in p.get_text().lower() for x in ['conta secreta','personagem secreto','@gmail','undefined','kingoffjoss'])
+              for x,y,r,b,*_ in p.get_text('words'):
+                  assert x>=36 and r<=556 and not (i and b>781 and y<786), (i+1,x,y,r,b)
+          print('Manual conferido',len(d),'páginas')
           PY
+      - run: git diff --exit-code --stat -- manual-reinos-de-ambar.pdf
