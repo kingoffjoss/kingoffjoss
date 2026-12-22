@@ -1,0 +1,128 @@
+name: Auditoria V29.51 em redes distintas
+on:
+  push:
+    branches: [testes/partida-v297]
+    paths: [.github/workflows/redes2951.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  vinte:
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [auto]
+        role: [host, g1, g2, g3, g4, g5, g6, g7, g8, g9, g10, g11, g12, g13, g14, g15, g16, g17, g18, g19]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    env:
+      ROLE: ${{ matrix.role }}
+      MODE: ${{ matrix.mode }}
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Testar o jogo publicado com 20 máquinas
+        run: |
+          npm install --no-save playwright@1.56.1 @actions/artifact@2.2.2
+          curl -4 -fsSL --retry 2 https://api.ipify.org -o ip || curl -4 -fsSL https://checkip.amazonaws.com -o ip
+          cat > net.cjs <<'JS'
+          const {chromium}=require('playwright'), fs=require('node:fs'),assert=require('node:assert/strict'),{createHash}=require('node:crypto');
+          const artifact=require('@actions/artifact').default;
+          const {ROLE,MODE,GITHUB_RUN_ID,GITHUB_RUN_ATTEMPT}=process.env,host=ROLE==='host',relay=MODE==='relay';
+          const name=MODE+'-sala-'+GITHUB_RUN_ATTEMPT;
+          const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+          let browser,p,errors=0;
+          async function check(label,fn,ms=38000){
+           let t=Date.now();
+           while(Date.now()-t<ms){if(await p.evaluate(fn)){console.log('CASO',label,Date.now()-t);return}await sleep(230)}
+           console.log('DIAG',label,await p.evaluate(()=>['status291','count291','hint330','readyCount330'].map(id=>document.getElementById(id)?.textContent?.slice(0,140))),await state());throw Error(label)
+          }
+          const state=()=>p.evaluate(()=>[dungeonMode?.room,player.level,player.hp,enemies.filter(e=>e.hp>0).map(e=>[e.partyId,e.level,e.hp,e.maxHp])]);
+          const click=id=>p.evaluate(id=>{let b=document.getElementById(id);if(!b||b.disabled)throw Error('botão indisponível '+id);b.click()},id);
+          module.exports=(async()=>{
+           const ip=fs.readFileSync('ip','utf8').trim();assert(/^\d+\.\d+\.\d+\.\d+$/.test(ip));
+           const net=createHash('sha256').update(GITHUB_RUN_ID+ip.slice(0,ip.lastIndexOf('.'))).digest('hex');
+           browser=await chromium.launch({channel:'chrome',args:['--disable-webgl','--disable-background-timer-throttling']});
+          console.log('REDE',net.slice(0,12));console.log('SAIDA',createHash('sha256').update(GITHUB_RUN_ID+ip).digest('hex').slice(0,12));const pages=[],size=1;
+           const prepare=async index=>{ const p=await browser.newPage({viewport:{width:1080,height:720}});
+           p.on('pageerror',e=>{errors++;console.log('ERRO',e.message.slice(0,130))});
+           p.on('dialog',d=>d.type()==='confirm'?d.accept():d.dismiss());
+           p.on('websocket',ws=>{console.log('DIAG websocket',new URL(ws.url()).host);ws.on('socketerror',()=>console.log('DIAG falha websocket'))});
+           p.on('requestfailed',req=>console.log('DIAG',new URL(req.url()).host,req.failure().errorText));
+           await p.addInitScript(()=>{let raf=requestAnimationFrame.bind(window);window.requestAnimationFrame=f=>f.name==='loop'?1:raf(f)});
+           await p.goto('https://kingoffjoss.github.io/kingoffjoss/jogar.html');
+           await p.waitForSelector('#folk296',{state:'attached',timeout:65000});
+           assert.match(await p.title(),/V29\.51/);
+           await p.evaluate(([host,index])=>{let f=document.querySelector('#birth');f.elements[0].value=host?'Nara':'Eloi'+index;document.querySelector('#folk296').value='1';document.querySelector('#class299').value='mage';f.requestSubmit()},[host,index]);
+           await p.waitForFunction(()=>running&&!!player,null,{polling:250});
+           await p.evaluate(host=>{player.level=host?20:19;player.xp=0;player.xpNeed=player.level*100;player.invuln=999;document.getElementById('group294').click()},host);
+          
+           pages.push(p);return p};
+           p=await prepare(host?0:Number(ROLE.slice(1)));
+           const all=(f,a)=>Promise.all(pages.map(page=>page.evaluate(f,a)));
+           const until=async(label,f,ms=68000)=>{let t=Date.now();while(Date.now()-t<ms){if((await all(f)).every(Boolean)){console.log('CASO',label,pages.length);return}await sleep(400)}console.log('DIAG efeitos',JSON.stringify(await all(()=>[enemies[0]?.hp,!!trail24?.traps?.[0]?.disarmed340,enemies[0]?Object.keys(ec17(enemies[0]).effects):[]])));console.log('DIAG',label,JSON.stringify(await all(()=>[document.getElementById('status291')?.textContent,document.getElementById('count291')?.textContent,dungeonMode?.room])));throw Error(label)};
+            if(host){
+            await click(relay?'relay330':'make291');
+            await check('criar',()=>[8,34,43].includes(document.querySelector('#code291').textContent.length),55000);
+            let code=await p.innerText('#code291');
+            fs.writeFileSync('sala.json',JSON.stringify({code,net}));
+            await artifact.uploadArtifact(name,['sala.json'],process.cwd(),{retentionDays:1});
+           }else{
+            await Promise.all(Array.from({length:size-1},(_,k)=>prepare(k+1)));let a;
+            for(let j=0;j<38&&!a;j++){a=(await artifact.listArtifacts()).artifacts.find(f=>f.name===name);if(!a)await sleep(3000)}
+            if(!a)throw Error('não recebeu sala do anfitrião');
+            await artifact.downloadArtifact(a.id,{path:process.cwd()});
+            const room=JSON.parse(fs.readFileSync('sala.json'));console.log('CASO sub-rede diferente da do líder',room.net!==net);
+            
+          
+            await sleep(Number(ROLE.slice(1))*550);for(let page of pages){await page.fill('#room291',room.code);await page.evaluate(()=>document.getElementById('join291').click());await sleep(1600)}
+           }
+           await until('sala completa',()=>parseInt(document.getElementById('count291').textContent)===20,178000);
+           console.log('CASO transporte',await all(()=>document.getElementById('status291').textContent.slice(-18)));if(host){await p.evaluate(()=>document.querySelector('#pick330').value='0');await click('invite330');await check('prontos',()=>!document.querySelector('#launch330').disabled);await click('launch330')}
+           else{await until('convites',()=>!document.querySelector('#accept330').hidden&&!document.querySelector('#accept330').disabled);await all(()=>document.querySelector('#accept330').click())}
+           await until('masmorra',()=>!!party294.here330());
+           console.log('CASO vagas',JSON.stringify(await all(()=>party294.seat351)));
+           await all(()=>{player.hp=45;player.invuln=999});
+           if(host){await sleep(6500);await p.evaluate(()=>{party294.aid347(12)})}
+           else {await until('cura recebida',()=>player.hp===45+Math.round(player.maxHp*.12));console.log('CASO cura',JSON.stringify(await all(()=>player.hp)))}
+           
+           const spawn=()=>p.evaluate(()=>{let z=trail24;Object.assign(player,z.groups[z.step].at);advance24();fieldLevel345()});
+           const stage=async boss=>{
+            if(host){await sleep(3800);if(boss)await p.evaluate(()=>trail24.step=trail24.groups.findIndex(g=>g.mobs.some(e=>e.isBoss)));await spawn()}
+            await until('alvo',boss?()=>enemies.some(e=>e.isBoss&&e.level===27&&e.partyId):()=>enemies.some(e=>e.hp>0&&e.level===24&&e.partyId));
+            await all(boss=>{let e=boss?enemies.find(e=>e.isBoss):enemies[0];if(party294.guest330())party294.damage(e,3);else damageEnemy(e,3)},boss);
+            if(host)await check('20 contribuições',boss?()=>party294.threats346(enemies.find(e=>e.isBoss)).filter(x=>x[1]>0).length===20:()=>party294.threats346(enemies[0]).filter(x=>x[1]>0).length===20);
+            console.log('CASO ataques',JSON.stringify(await all(()=>[dungeonMode.room,trail24.step,enemies[0]?.partyId,enemies[0]?.hp,party294.guest330()])));await until('dano coletivo',()=>enemies.some(e=>e.maxHp-e.hp>=58));
+            await sleep(2000);console.log('CASO vida do alvo',JSON.stringify(await all(boss=>{let e=boss?enemies.find(e=>e.isBoss):enemies[0];return [e.level,e.hp,e.maxHp]},boss)));
+           };
+           await stage(false);
+           await sleep(3500);if(ROLE==='g1')await p.evaluate(()=>{let e=enemies[0];Object.assign(player,{x:e.x,y:e.y});pc17().stamina=100;for(let mode of ['Veneno','Prisão','Atordoamento'])activate347(CATALOG25.find(r=>r[0].startsWith('HB-')&&plan347(r).mode===mode))});
+           if(ROLE==='g2')await p.evaluate(()=>{let o=trail24.traps[0];Object.assign(player,{x:o.x,y:o.y,disarm340:5});pulse316(trail24,.02)});
+           await until('efeitos e desarme',()=>{let v=ec17(enemies[0]).effects;return !!(v.poison&&v.freeze&&v.stagger&&trail24.traps[0].disarmed340)});
+           if(host){await sleep(8700);await p.evaluate(()=>{for(let i=0;i<50;i++)tickEnemies17(.02)})}
+           await until('veneno do aliado',()=>{let v=ec17(enemies[0]).effects;return v.poison?.time<2&&!v.stagger&&v.poison?.source350>0});
+           console.log('CASO veneno',JSON.stringify(await all(()=>[enemies[0].hp,ec17(enemies[0]).effects.poison.time])));
+           if(host){await sleep(4700);await p.evaluate(()=>gainXp(player.xpNeed))}
+           await until('subida de nível',()=>enemies.some(e=>e.level===25&&e.hp<e.maxHp));
+           for(let i=1;i<await p.evaluate(()=>DUNGEONS[0].rooms);i++){
+            if(host){await sleep(4900);await p.evaluate(()=>{enemies=[];trail24.step=trail24.groups.length;trail24.active=false;trail24.seal=null;party294.floor330()})}
+            await Promise.all(pages.map(q=>q.waitForFunction(n=>dungeonMode.room===n,i+1,{polling:350,timeout:35000})))
+           }
+           await stage(true);await sleep(4500);
+           if(ROLE==='g1')await p.evaluate(()=>{let e=enemies.find(e=>e.isBoss);Object.assign(player,{x:e.x,y:e.y,job340:'mage',mp:300,cd10:0});player.order334.measured=true;player.order334.grade=8;class10()});
+           await until('queimadura compartilhada',()=>ec17(enemies.find(e=>e.isBoss)).effects.burn?.source350>0);
+           if(host){await sleep(7200);await p.evaluate(()=>{for(let i=0;i<50;i++)tickEnemies17(.02)})}
+           await until('dano periódico',()=>ec17(enemies.find(e=>e.isBoss)).effects.burn?.time<2.01);
+           console.log('CASO pós-fogo',JSON.stringify(await all(()=>{let e=enemies.find(e=>e.isBoss);return [e.hp,ec17(e).effects.burn.time]})));
+           if(host){await sleep(7200);await p.evaluate(()=>{let e=enemies.find(e=>e.isBoss);for(let i=0;i<8&&e.hp>0;i++)damageEnemy(e,e.maxHp*.26)})}
+           await until('chefe derrotado',()=>!enemies.some(e=>e.isBoss&&e.hp>0));await sleep(host?9600:4900);
+           assert.equal(errors,0);console.log('CASO fim',pages.length)
+          })().catch(e=>{console.log('FALHOU',e.stack.slice(0,290));process.exitCode=1}).finally(async()=>{if(browser)await browser.close()})
+          JS
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            await require('./net.cjs')
+            if (process.exitCode) core.setFailed('Verifique o diagnóstico da sessão')
+
