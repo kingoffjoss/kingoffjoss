@@ -1,17 +1,17 @@
 {
-  "arquivo": "reinos2955.html",
+  "arquivo": "reinos2956.html",
   "novidades": [
     [
-      "Bosque da Alvorada",
-      "Para heróis de nível 1 a 10, os monstros vão do 10 ao 15 e o guardião do 15 ao 20. O mapa indica a faixa recomendada e os níveis dos inimigos nas rotas."
+      "Experiência por nível",
+      "Cada nível do inimigo rende 6 XP extras para monstros comuns, 10 para elites e 24 para chefes. O ganho aparece em verde após a vitória. Em grupo, a recompensa acompanha a participação de cada jogador no dano."
     ],
     [
-      "Inimigos em evolução",
-      "Fora da faixa inicial, os monstros ficam pelo menos 5 níveis acima do herói e os chefes 10, até o limite de 999. A vida e o dano continuam crescendo perto do limite."
+      "Golpes de acordo com o nível",
+      "O nível exibido agora entra no cálculo de dano. A defesa e a esquiva continuam importantes. Para quem entra cedo em regiões avançadas, há um limite no dano dos ataques básicos."
     ],
     [
-      "Combate em grupo",
-      "O jogador de maior nível na área compartilhada define a dificuldade. Os inimigos feridos mantêm a proporção de vida ao evoluir."
+      "Vozes de Âmbar",
+      "Aproxime-se dos moradores para ouvir histórias e conselhos. Nas batalhas, monstros e chefes reagem a ferimentos e mudanças de fase com falas em balões."
     ]
   ]
 }
