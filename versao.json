@@ -1,25 +1,25 @@
 {
-  "arquivo": "reinos2945.html",
+  "arquivo": "reinos2946.html",
   "novidades": [
     [
-      "O manual dentro do jogo",
-      "Escolha Manual do jogador no menu inicial ou abra a pausa com Esc ou Menu durante a partida. Fechar o leitor devolve você ao menu de origem. Se estiver em uma partida, selecione Continuar para retomar."
+      "Atenção à mira",
+      "Arqueiros e outros atiradores de masmorra antecipam sua corrida. Espere o início do disparo e mude de direção. Se você bloquear a rota de fuga, eles podem escapar pela lateral."
     ],
     [
-      "Encontre um assunto",
-      "Digite um nome ou uma palavra na busca. Você pode escrever sem acentos. Por exemplo, “pocao” localiza os capítulos que mencionam poção. Selecione um resultado para ler e use Limpar para recuperar o índice completo."
+      "Ataques em sequência",
+      "Dois combatentes próximos podem alternar golpes contra o mesmo alvo. Depois do primeiro ataque, confira se o segundo inimigo já prepara o próximo."
     ],
     [
-      "Teclado e controle",
-      "Com o índice em foco, use as setas para escolher e Enter para abrir. No controle, use o direcional ou o analógico esquerdo e A. LB e RB percorrem os capítulos. O analógico direito rola o texto. Esc ou B fecha o leitor."
+      "Ruptura e Interceptação",
+      "A partir da segunda fase, o guardião pode atacar ao redor de si ou marcar o caminho que você percorre. Na terceira, procure uma segunda marca antes de voltar."
     ],
     [
-      "Nível dos inimigos",
-      "Monstros comuns e elites ficam quatro níveis acima de você. Chefes ficam seis níveis acima. No nível 20, enfrente monstros de nível 24 e chefes de nível 26. Ao subir de nível, as criaturas vivas acompanham você sem recuperar a porcentagem de vida perdida."
+      "Quem está na mira",
+      "Na masmorra em grupo, distância e dano influenciam a escolha do alvo. O anfitrião continua como referência para o nível de todos os inimigos. Monstros ficam quatro níveis acima e chefes, seis."
     ],
     [
-      "Partidas em grupo",
-      "Para manter uma única barra de vida, o nível de referência é o do anfitrião da masmorra ou de quem coordena a área compartilhada. O grupo continua jogando enquanto você lê o manual. Consulte-o em um lugar seguro."
+      "Vida compartilhada",
+      "Todos os golpes atingem a mesma barra. A sala descarta atualizações antigas para que um pacote atrasado não desfaça o dano já exibido. Abra Grupo na vila e escolha Entrar juntos quando todos estiverem prontos."
     ]
   ]
 }
