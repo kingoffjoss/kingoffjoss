@@ -1,25 +1,25 @@
 {
-  "arquivo": "reinos2945.html",
+  "arquivo": "reinos2951.html",
   "novidades": [
     [
-      "O manual dentro do jogo",
-      "Escolha Manual do jogador no menu inicial ou abra a pausa com Esc ou Menu durante a partida. Fechar o leitor devolve você ao menu de origem. Se estiver em uma partida, selecione Continuar para retomar."
+      "Grupo online",
+      "Use Criar sala automática e compartilhe o código inteiro. Se a conexão direta demorar, o convidado tenta entrar por Entre redes na mesma sala."
     ],
     [
-      "Encontre um assunto",
-      "Digite um nome ou uma palavra na busca. Você pode escrever sem acentos. Por exemplo, “pocao” localiza os capítulos que mencionam poção. Selecione um resultado para ler e use Limpar para recuperar o índice completo."
+      "Combate em grupo",
+      "Veneno, congelamento e atordoamento acompanham os golpes dos aliados. As armadilhas desarmadas permanecem inativas para o grupo na sala."
     ],
     [
-      "Teclado e controle",
-      "Com o índice em foco, use as setas para escolher e Enter para abrir. No controle, use o direcional ou o analógico esquerdo e A. LB e RB percorrem os capítulos. O analógico direito rola o texto. Esc ou B fecha o leitor."
+      "Proteção",
+      "O pergaminho protege também contra o dano contínuo de veneno e queimadura. O antídoto preserva o tempo maior de proteção."
     ],
     [
-      "Nível dos inimigos",
-      "Monstros comuns e elites ficam quatro níveis acima de você. Chefes ficam seis níveis acima. No nível 20, enfrente monstros de nível 24 e chefes de nível 26. Ao subir de nível, as criaturas vivas acompanham você sem recuperar a porcentagem de vida perdida."
+      "Gemas",
+      "Antes de guardar uma gema em uso, abra a aba Gemas do inventário e remova a gema do equipamento."
     ],
     [
-      "Partidas em grupo",
-      "Para manter uma única barra de vida, o nível de referência é o do anfitrião da masmorra ou de quem coordena a área compartilhada. O grupo continua jogando enquanto você lê o manual. Consulte-o em um lugar seguro."
+      "Alquimia",
+      "Se a vida e a mana estiverem cheias, a comida não gasta recursos. O elixir exige mana faltando. Use a bomba ao alcance de um inimigo vivo."
     ]
   ]
 }
