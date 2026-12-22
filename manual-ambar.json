@@ -815,7 +815,7 @@
     [
       "Personagem",
       "Atributos e vigor",
-      "O limite do herói é 999. Nesse nível, monstros chegam a 1.003 e chefes a 1.005.",
+      "Heróis, monstros e chefes têm limite de nível 999. No Bosque da Alvorada, indicado para níveis 1 a 10, os monstros vão de 10 a 15 e o guardião de 15 a 20. Acima da faixa, os inimigos continuam acompanhando o herói. No teto, a vida e o dano mantêm o desafio. Consulte as faixas no mapa.",
       [
         [
           "T",
@@ -4573,7 +4573,7 @@
         [
           "P",
           "Distribua a equipe",
-          "Na masmorra, os monstros ficam quatro níveis acima do anfitrião e os chefes, seis. A vida máxima acompanha o grupo. Os inimigos podem mudar de alvo conforme a distância e o dano de cada jogador. Se atrair o chefe, deixe espaço para os aliados escaparem das marcas."
+          "Nas salas compartilhadas, vale o maior nível dos jogadores presentes na área. O inimigo mantém o maior nível já alcançado no combate, mesmo se o aliado sair. A vida máxima acompanha o grupo. Os inimigos podem mudar de alvo conforme a distância e o dano de cada jogador. Se atrair o chefe, deixe espaço para os aliados escaparem das marcas."
         ],
         [
           "T",
