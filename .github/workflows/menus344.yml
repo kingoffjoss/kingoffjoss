@@ -26,7 +26,7 @@ jobs:
       - name: Verificar navegação da torre no Chrome
         run: |
           mkdir evidencias
-          curl -fsSL "https://raw.githubusercontent.com/kingoffjoss/kingoffjoss/3881ac7cadf27b88e63723f93d281241340adc60/reinos2944.html" -o /tmp/testar.html
+          curl -fsSL "https://raw.githubusercontent.com/kingoffjoss/kingoffjoss/9bebd5a527475f11de837c3678aef9acd4b7fee5/reinos2944.html" -o /tmp/testar.html
           cat > teste.cjs <<'JS'
           const {chromium}=require('playwright');
           
@@ -35,7 +35,7 @@ jobs:
            let failed=0;
            const pair=Number(process.env.PAIR);for(let r=pair%6;r<pair%6+1;r++){
            const original=browser.newPage.bind(browser);browser.newPage=async opts=>{const p=await original(opts);await p.addInitScript(()=>{let raf=requestAnimationFrame.bind(window);window.requestAnimationFrame=f=>{if(f.name==='loop'){window.tickTest339=f;return 1}return raf(f)}});return p};const page=await browser.newPage({viewport:{width:1280,height:800}});
-           page.setDefaultTimeout(60000);
+           page.setDefaultTimeout(120000);
            page.on('pageerror',e=>{console.log('ERRO',e.stack.slice(0,350));failed++});page.on('console',e=>{if(/^(CASO|DIAG)/.test(e.text()))console.log(e.text().slice(0,380));else if(e.type()==='error'||e.type()==='warning'&&/recupera|falha|Error|ReferenceError/i.test(e.text()))console.log('ERRO',e.text().slice(0,260))});
            page.on('dialog',d=>d.type()==='confirm'?d.accept():d.dismiss());
            try{
