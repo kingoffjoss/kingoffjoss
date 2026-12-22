@@ -1,4 +1,4 @@
-name: Validar grupo de 20 no Chrome
+name: Validar 20 jogadores até a derrota do chefe
 on:
   push:
     branches: [testes/partida-v297]
@@ -23,10 +23,9 @@ jobs:
         run: |
           npm install --no-save playwright@1.56.1 express@4.21.2 peer@1.0.2 peerjs@1.5.5
           google-chrome --version
-      - name: Verificar ataques e encontros no Chrome
+      - name: Verificar vida, níveis, marcas e derrota no Chrome
         run: |
           curl -fsSL --retry 3 https://raw.githubusercontent.com/kingoffjoss/kingoffjoss/7828abf6bbc32172f6e3478e5b8a6249e4555c36/reinos2946.html -o game.html
-          curl -fsSL "https://raw.githubusercontent.com/kingoffjoss/kingoffjoss/7828abf6bbc32172f6e3478e5b8a6249e4555c36/reinos2946.html" -o /tmp/testar.html
           cat > teste.cjs <<'JS'
           const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('fs');
           const {ExpressPeerServer}=require('peer'),express=require('express'),http=require('node:http');
@@ -100,6 +99,7 @@ jobs:
            };
            await spawn();await h.evaluate(()=>{for(let i=0;i<14;i++)tickEnemies17(.016)});let a=await same('início',20);
            const hit=async id=>{const diffs=await all(id=>{let e=enemies.find(o=>o.partyId===id);const hp=e.hp;if(party294.guest330())party294.damage(e,3);else damageEnemy(e,3);return hp-e.hp},id);await until('dano de 20',()=>h.evaluate(([id,loss])=>party294.threats346(enemies.find(e=>e.partyId===id)).filter(a=>a[1]>0).length===20,[id,diffs[0]]));await pause(900);console.log('CASO contribuições únicas',await h.evaluate(id=>party294.threats346(enemies.find(e=>e.partyId===id)).filter(a=>a[1]>0).length,id))};
+           await guests[0].evaluate(()=>gainXp(player.xpNeed));await pause(590);await same('nível do convidado mudou',20);
            await hit(a[0][0]);let b=await same('golpes',20);assert(b[0][3]<=a[0][3]-57);
            await h.evaluate(()=>gainXp(player.xpNeed));let c=await same('nível',21);assert(c[0][4]>b[0][4]&&c[0][3]/c[0][4]<=b[0][3]/b[0][4]+.00001);
            for(let i=1;i<await h.evaluate(()=>DUNGEONS[0].rooms);i++){
@@ -108,6 +108,13 @@ jobs:
            }
            await h.evaluate(()=>{trail24.step=trail24.groups.findIndex(g=>g.mobs.some(e=>e.isBoss))});await spawn();
            let d=(await same('chefe',21,true)).find(a=>a[1]);await hit(d[0]);let e=(await same('chefe ferido',21,true)).find(a=>a[1]);assert(e[3]<=d[3]-57);
+           await h.evaluate(()=>{let e=enemies.find(e=>e.isBoss);e.teleCd=0;for(let i=0;i<30;i++)tickEnemies17(.016)});
+           await until('marcas em grupo',async()=>{let lists=await all(()=>bossTelegraphs.map(b=>[b.x,b.y,b.r,b.net330]));return lists[0].length>0&&lists.every(s=>JSON.stringify(s)===JSON.stringify(lists[0]))});
+           console.log('CASO marcas iguais em 20 sessões',await h.evaluate(()=>bossTelegraphs.length));
+           await h.evaluate(()=>gainXp(player.xpNeed));await same('chefe nível 28',22,true);
+           await Promise.all(guests.map(p=>p.evaluate(()=>{let e=enemies.find(e=>e.isBoss);party294.damage(e,Math.ceil(e.maxHp/16))})));
+           await until('vitória',async()=>(await read()).every(s=>s.length===0));await pause(1200);
+           assert((await read()).every(s=>s.length===0));console.log('CASO derrota do chefe persistiu em todas as sessões');
            assert.equal(errors.length,0);await browser.close();process.exit(0)
           })().catch(e=>{console.error('FALHOU',e.stack.slice(0,880));process.exit(1)})
           JS
