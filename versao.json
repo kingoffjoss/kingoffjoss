@@ -1,25 +1,25 @@
 {
-  "arquivo": "reinos2948.html",
+  "arquivo": "reinos2949.html",
   "novidades": [
     [
-      "Compras e baú",
-      "A loja bloqueia a compra de uma peça que você já guardou no baú da casa ou da hospedaria. Retire a peça para voltar a usá-la."
+      "Baús e fusão",
+      "Armas guardadas contam como suas. O baú clássico prioriza as que faltam. Nos baús por categoria, uma repetida rende ouro. A fusão também considera o baú pessoal."
     ],
     [
-      "Escudos e acessórios",
-      "Em Inventário, abra Equipamento e use Remover. Você pode voltar a equipar as peças do catálogo que carrega mesmo fora da vila."
+      "Forja",
+      "Para refinar, equipe uma arma ou manopla. Os punhos temporários que aparecem após uma derrota não gastam ouro nem minério na forja."
     ],
     [
-      "Combate",
-      "Corte Vampírica só recupera vida quando causa dano. Pacto Sepulcral recupera 17% do dano efetivo também para convidados. Todos no grupo devem usar a V29.48."
+      "Equipamentos",
+      "Trocar peças muda os limites de vida e mana. A troca não recupera pontos gastos. Se o novo limite for menor, os pontos atuais ficam limitados a ele."
     ],
     [
-      "Retomar a partida",
-      "O save conserva o vigor e o tempo de recarga restante da técnica T. Saves anteriores seguem compatíveis."
+      "Continuar a partida",
+      "A técnica C e a pancada de escudo mantêm a recarga restante. A barreira e os efeitos de combate, como veneno, queimadura e congelamento, continuam pelo tempo que faltava ao salvar."
     ],
     [
-      "Backup local",
-      "Você pode exportar e restaurar coleções com mais de 5.000 armas. O arquivo pode conter até 12 milhões de caracteres. A restauração também precisa de espaço no navegador para manter a cópia anterior."
+      "Poção de vida",
+      "O número verde mostra quantos pontos de vida a poção realmente recuperou."
     ]
   ]
 }
