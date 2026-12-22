@@ -1,0 +1,108 @@
+name: Validar aventuras e navegação jogar344
+on:
+  push:
+    branches: [testes/partida-v297]
+    paths: [.github/workflows/jogar344.yml]
+permissions:
+  contents: read
+jobs:
+  chromium:
+    strategy:
+      fail-fast: false
+      matrix:
+        pair: [1]
+    env:
+      PAIR: ${{ matrix.pair }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 19
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Preparar navegador
+        run: |
+          npm install --no-save playwright@1.56.1
+          google-chrome --version
+      - name: Verificar navegação da torre no Chrome
+        run: |
+          mkdir evidencias
+          for n in {1..36}; do
+            if curl -fsSL "https://kingoffjoss.github.io/kingoffjoss/versao.json?teste=$GITHUB_RUN_ID-$n" | grep -q reinos2944; then break; fi
+            sleep 5
+          done
+          curl -fsSL 'https://raw.githubusercontent.com/kingoffjoss/kingoffjoss/689ad2d96916e1fc453779b0163baa09780ae03e/reinos2944.html' -o /tmp/fonte
+          curl -fsSL "https://kingoffjoss.github.io/kingoffjoss/reinos2944.html?teste=$GITHUB_RUN_ID" -o /tmp/site
+          cmp /tmp/fonte /tmp/site
+          cat > teste.cjs <<'JS'
+          const {chromium}=require('playwright');
+          
+          (async()=>{
+           const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows']});
+           let failed=0;
+           const pair=Number(process.env.PAIR);for(let r=pair%6;r<pair%6+1;r++){
+           const original=browser.newPage.bind(browser);browser.newPage=async opts=>{const p=await original(opts);await p.addInitScript(()=>{let raf=requestAnimationFrame.bind(window);window.requestAnimationFrame=f=>{if(f.name==='loop'){window.tickTest339=f;return 1}return raf(f)}});return p};const page=await browser.newPage({viewport:{width:1280,height:800}});
+           page.setDefaultTimeout(120000);
+           page.on('pageerror',e=>{console.log('ERRO',e.stack.slice(0,350));failed++});page.on('console',e=>{if(/^(CASO|DIAG)/.test(e.text()))console.log(e.text().slice(0,380));else if(e.type()==='error'||e.type()==='warning'&&/recupera|falha|Error|ReferenceError/i.test(e.text()))console.log('ERRO',e.text().slice(0,260))});
+           page.on('dialog',d=>d.type()==='confirm'?d.accept():d.dismiss());
+           try{
+           await page.goto('https://kingoffjoss.github.io/kingoffjoss/jogar.html');await page.waitForSelector('#folk296',{state:'attached',timeout:55000});
+           if(!(await page.title()).includes("V29.44"))throw Error("versão pública");console.log("CASO versão publicada",await page.title());
+           await page.evaluate(name=>{let f=document.querySelector('#birth'),input=f.elements[0];input.value=name;input.dispatchEvent(new Event('input',{bubbles:true}));if(name!=='1635'){document.querySelector('#folk296').value='1';document.querySelector('#class299').value='mage'}f.requestSubmit()},'Lira');
+           await page.waitForFunction(()=>running&&!!player,null,{polling:150,timeout:35000});
+           const evaluate=fn=>page.evaluate(fn),wait=fn=>page.waitForFunction(fn,null,{polling:150,timeout:10500});
+           const press=k=>page.keyboard.press(k);
+           await evaluate(()=>{
+            const gp={id:'Xbox Standard',mapping:'standard',connected:true,index:0,axes:[0,0,0,0],buttons:Array.from({length:17},()=>({value:0,pressed:false,touched:false}))};
+            Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>[gp]});
+            window.poll343=(btn=-1,ay=0,ax=0)=>{gp.axes[0]=ax;gp.axes[1]=ay;gp.buttons.forEach((b,k)=>{b.pressed=b.touched=k===btn;b.value=Number(b.pressed)});pad23.poll(.016)};
+            poll343();poll343();poll343()
+           });
+           const tap=k=>page.evaluate(k=>{poll343(k);poll343()},k);
+           const snap=async n=>console.log('FOTO'+n+':'+(await page.screenshot({type:'jpeg',quality:84})).toString('base64'));
+           const check=(v,k)=>{if(!v)throw Error(k);console.log('CASO '+k)};
+           const state=async label=>console.log('CASO',label,await evaluate(()=>[document.activeElement?.dataset?.go,document.getElementById('dest13').open,player.gold]));
+           await evaluate(()=>{tickTest339(performance.now());openInterior20('gate13')});await tap(0);await wait(()=>document.getElementById('dest13').open);await snap(3);
+           const checks=await evaluate(()=>{
+            let saved=player.gold;player.gold=4000;
+            let results=[];
+            for(let i=0;i<12;i++){
+             const dest=k=>document.querySelector('#dest13 [data-go="'+k+'"]');
+             dest('t'+i).click();interior20.y=115;interactInterior20();
+             for(let j=0;j<5;j++)dest('offer').click();
+             if(!dest('offer').disabled||player.destiny.a[i]!==5)throw Error('limite '+i);
+             if(player.temple344!==i)dest('bless').click();
+             if(!blessing344().includes('18%'))throw Error('bênção '+i);
+             results.push(names13[i]);dest('back').click();interior20.y=115;interactInterior20()
+            }
+            if(player.gold!==1000)throw Error('preço');
+            player.gold=saved;player.destiny.a.fill(0);delete player.temple344;
+            document.querySelector('#dest13').close();interactInterior20();return results.length
+           });
+           console.log('CASO '+checks+' santuários, 60 oferendas, limite, custo e trocas de bênçãos');
+           await press('ArrowRight');await press('Enter');await state('entra');await tap(0);await wait(()=>document.querySelector('#dest13 [data-go=offer]'));
+           await tap(0);await state('oferta');check(await evaluate(()=>player.temple344===1&&player.gold===100),'Brasa, uma oferenda');
+           await tap(1);await tap(1);
+           await evaluate(()=>{openInterior20('gate13');interior20.y=116;interactInterior20()});
+           await page.evaluate(()=>document.querySelector('#dest13 [data-go="0"]').click());await press('Enter');check(await evaluate(()=>dungeonMode?.id===0),'primeira masmorra');
+           await evaluate(()=>{tickTest339(performance.now())});await page.waitForTimeout(700);
+           check(await evaluate(()=>{pc17().stamina=20;advanceDungeon();let once=pc17().stamina;roomGift344();return once>20&&pc17().stamina===once}),'bênção por sala sem duplicar');
+           const stats=await evaluate(()=>{
+            let good=[];
+            for(let i=0;i<8;i++){
+             changeBiome('village');unlockedBiomes=BIOMES.length;openInterior20('gate13');interior20.y=115;interactInterior20();
+             document.querySelector('#dest13 [data-go="'+i+'"]').click();document.querySelector('#dest13 [data-go=begin]').click();
+             let d=DUNGEONS[i],pack=[0,1,2].map(j=>({hp:50,maxHp:50,dmg:10,spd:40}));
+             if(dungeonMode.id!==i)throw Error('destino '+i);pack322(pack,{step:1});if(!pack.some(e=>e.spd>40||e.dmg>10||e.maxHp>60))throw Error('efeito '+i);
+             while(dungeonMode.room<d.rooms)advanceDungeon();
+             const b=[{isBoss:true,hp:100,maxHp:100}];pack322(b,{step:1});
+             good.push(d.rooms+' '+b[0].name)
+            }
+            return good
+           });console.log('CASO oito masmorras',stats.join(' / '));
+           }catch(e){failed++;console.log('FALHOU',r,e.stack.slice(0,470));console.log('FOTO9:'+(await page.screenshot({type:'jpeg',quality:53}).catch(()=>Buffer.alloc(0))).toString('base64'))}
+           finally{await page.close()}
+           }
+           await browser.close();if(failed)process.exitCode=1
+          })().catch(e=>{console.error(e);process.exit(1)})
+          JS
+          node teste.cjs
