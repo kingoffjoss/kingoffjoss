@@ -1,4 +1,4 @@
-name: Validar expedição curta de 3 no Chrome
+name: Validar grupo de 20 no Chrome
 on:
   push:
     branches: [testes/partida-v297]
@@ -21,7 +21,7 @@ jobs:
           node-version: 22
       - name: Preparar navegador
         run: |
-          npm install --no-save playwright@1.56.1 peer@1.0.2 peerjs@1.5.5
+          npm install --no-save playwright@1.56.1 express@4.21.2 peer@1.0.2 peerjs@1.5.5
           google-chrome --version
       - name: Verificar ataques e encontros no Chrome
         run: |
@@ -29,9 +29,9 @@ jobs:
           curl -fsSL "https://raw.githubusercontent.com/kingoffjoss/kingoffjoss/7828abf6bbc32172f6e3478e5b8a6249e4555c36/reinos2946.html" -o /tmp/testar.html
           cat > teste.cjs <<'JS'
           const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('fs');
-          const {PeerServer}=require('peer');
+          const {ExpressPeerServer}=require('peer'),express=require('express'),http=require('node:http');
           const pause=t=>new Promise(r=>setTimeout(r,t));
-          const N=3,base='http://127.0.0.1:8010/kingoffjoss/',origin='https://kingoffjoss.github.io/kingoffjoss/',cache=new Map();
+          const N=20,base='http://127.0.0.1:9000/kingoffjoss/',origin='https://kingoffjoss.github.io/kingoffjoss/',cache=new Map();
           let compiled;const pages=[],errors=[];
           async function asset(r){
            const name=r.request().url().split('?')[0].slice(base.length);
@@ -48,7 +48,13 @@ jobs:
            console.log('DIAG',label,JSON.stringify(await all(()=>['status291','count291','hint330','readyCount330'].map(id=>document.getElementById(id)?.textContent))).slice(0,480));throw Error(label)
           }
           (async()=>{
-           PeerServer({host:'127.0.0.1',port:9000,path:'/peer',allow_discovery:false});
+           const app=express(),srv=http.createServer(app);
+           app.use('/peer',ExpressPeerServer(srv,{path:'/',allow_discovery:false}));
+           app.use('/kingoffjoss/',(req,res)=>{
+            if(!/^\/[\w./-]+$/.test(req.path)||req.path.includes('..'))return res.sendStatus(404);
+            asset({request:()=>({url:()=>base+req.path.slice(1)}),fulfill:o=>res.status(o.status||200).set('Content-Type',o.contentType).send(o.body)}).catch(err=>{console.log('ERRO',err.message);res.sendStatus(500)})
+           });
+           await new Promise(ok=>srv.listen(9000,'127.0.0.1',ok));
            const browser=await chromium.launch({channel:'chrome',args:['--disable-webgl','--disable-dev-shm-usage','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows']});
            const prepare=async i=>{
             const page=pages[i]=await browser.newPage({viewport:{width:720,height:500},deviceScaleFactor:.5});
@@ -56,7 +62,7 @@ jobs:
             page.on('console',e=>{if(/^DIAG/.test(e.text())&&i===0)console.log(e.text().slice(0,210))});
             page.on('dialog',d=>d.type()==='confirm'?d.accept():d.dismiss());
             await page.addInitScript(()=>{const write=Document.prototype.write;Document.prototype.write=function(...args){if(args[0]?.includes("function actorRead339")&&args[0].length>7000000)window.htmlTest=args[0];return write.apply(this,args)};let raf=requestAnimationFrame.bind(window);window.requestAnimationFrame=f=>f.name==='loop'?1:raf(f)});
-            await page.route(base+'**',asset);page.on('console',e=>{if(i===0&&/WebSocket|peerjs|ws:\/\//i.test(e.text()))console.log('DIAG',e.text().slice(0,210))})
+            page.on('console',e=>{if(i===0&&/WebSocket|peerjs|ws:\/\//i.test(e.text()))console.log('DIAG',e.text().split('?')[0].slice(0,150))})
             await page.goto(base+'reinos2946.html',{waitUntil:'domcontentloaded',timeout:90000});
             await page.waitForSelector('#folk296',{state:'attached',timeout:55000});
             if(!i){compiled=await page.evaluate(()=>window.htmlTest);console.log("CASO HTML compilado",compiled?.length)}
@@ -93,15 +99,15 @@ jobs:
             console.log('CASO',label,states.length,JSON.stringify(s));return s
            };
            await spawn();await h.evaluate(()=>{for(let i=0;i<14;i++)tickEnemies17(.016)});let a=await same('início',20);
-           const hit=async id=>{const diffs=await all(id=>{let e=enemies.find(o=>o.partyId===id);const hp=e.hp;if(party294.guest330())party294.damage(e,3);else damageEnemy(e,3);return hp-e.hp},id);await until('dano de 3',()=>h.evaluate(([id,loss])=>party294.threats346(enemies.find(e=>e.partyId===id)).filter(a=>a[1]>0).length===3,[id,diffs[0]]));await pause(900);console.log('CASO contribuições únicas',await h.evaluate(id=>party294.threats346(enemies.find(e=>e.partyId===id)).filter(a=>a[1]>0).length,id))};
-           await hit(a[0][0]);let b=await same('golpes',20);assert(b[0][3]<=a[0][3]-6);
+           const hit=async id=>{const diffs=await all(id=>{let e=enemies.find(o=>o.partyId===id);const hp=e.hp;if(party294.guest330())party294.damage(e,3);else damageEnemy(e,3);return hp-e.hp},id);await until('dano de 20',()=>h.evaluate(([id,loss])=>party294.threats346(enemies.find(e=>e.partyId===id)).filter(a=>a[1]>0).length===20,[id,diffs[0]]));await pause(900);console.log('CASO contribuições únicas',await h.evaluate(id=>party294.threats346(enemies.find(e=>e.partyId===id)).filter(a=>a[1]>0).length,id))};
+           await hit(a[0][0]);let b=await same('golpes',20);assert(b[0][3]<=a[0][3]-57);
            await h.evaluate(()=>gainXp(player.xpNeed));let c=await same('nível',21);assert(c[0][4]>b[0][4]&&c[0][3]/c[0][4]<=b[0][3]/b[0][4]+.00001);
            for(let i=1;i<await h.evaluate(()=>DUNGEONS[0].rooms);i++){
             await h.evaluate(()=>{enemies=[];trail24.step=trail24.groups.length;trail24.active=false;trail24.seal=null;party294.floor330()});
             await until('sala '+i,async()=>(await all(()=>dungeonMode.room)).every(x=>x===i+1));await pause(700)
            }
            await h.evaluate(()=>{trail24.step=trail24.groups.findIndex(g=>g.mobs.some(e=>e.isBoss))});await spawn();
-           let d=(await same('chefe',21,true)).find(a=>a[1]);await hit(d[0]);let e=(await same('chefe ferido',21,true)).find(a=>a[1]);assert(e[3]<=d[3]-6);
+           let d=(await same('chefe',21,true)).find(a=>a[1]);await hit(d[0]);let e=(await same('chefe ferido',21,true)).find(a=>a[1]);assert(e[3]<=d[3]-57);
            assert.equal(errors.length,0);await browser.close();process.exit(0)
           })().catch(e=>{console.error('FALHOU',e.stack.slice(0,880));process.exit(1)})
           JS
