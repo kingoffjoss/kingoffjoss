@@ -1,17 +1,13 @@
 {
-  "arquivo": "reinos2960.html",
+  "arquivo": "reinos2961.html",
   "novidades": [
     [
-      "Guarda-roupa",
-      "Salve até 12 conjuntos com nome por personagem. Abra Meus conjuntos na pausa para provar, ajustar ou vestir."
+      "Abertura e teclado",
+      "O jogo ignora eventos sem tecla identificada, inclusive ao digitar o nome do personagem. Use Continuar Jogo Salvo para retomar a jornada."
     ],
     [
-      "Nove peças independentes",
-      "Use Tirar e Recolocar em Roupas para mudar o visual sem perder as cores nem os bônus."
-    ],
-    [
-      "Manual atualizado",
-      "Consulte as instruções de personalização dentro do jogo ou no PDF."
+      "Meus conjuntos",
+      "Acesse o guarda-roupa pela pausa para vestir uma das 12 combinações por personagem. Em Roupas, use Tirar ou Recolocar para cada peça."
     ]
   ]
 }
