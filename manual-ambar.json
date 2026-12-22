@@ -1929,7 +1929,7 @@
         [
           "P",
           "Um caminho para cada estilo",
-          "Raça, Classe e Fusão ganham experiência em acertos, bloqueios e vitórias. Cada árvore-base apresenta dez ramos com dez etapas de dez nós, totalizando mil posições. A fusão usa a raça e a família da classe. Um Orc com Mago, por exemplo, encontra Xamã e a esquiva Transposição do javali."
+          "As 9 raças e 11 classes formam 99 fusões. Acerte golpes, bloqueie e vença combates para evoluir. Cada árvore reúne dez ramos, cada um com dez etapas de dez nós. As classes mantêm suas famílias e subclasses. A fusão acompanha a classe escolhida."
         ],
         [
           "T",
@@ -2383,8 +2383,8 @@
         2,
         [
           "P",
-          "Cinco categorias, seis peças de traje",
-          "Abra Equipamento. Armas, Trajes, Armaduras, Escudos e Acessórios ocupam categorias próprias. Em Trajes, procure elmo, capa, peitoral, braceletes, calças e camisa. O peitoral do traje e a armadura ocupam espaços diferentes."
+          "Sete peças de traje",
+          "Em Equipamento, abra Trajes para trocar elmo, capa, peitoral, braceletes, calças, camisa e botas. As peças do Catálogo usam esses mesmos espaços. A armadura continua separada do peitoral. Para usar uma peça guardada, retire-a do baú."
         ],
         [
           "P",
@@ -2483,7 +2483,7 @@
         [
           "N",
           "CATÁLOGO GERAL • K",
-          "Pesquise pelo nome ou código e filtre por tipo e rank. Os itens gerados têm valores próprios. Confira a ficha da unidade encontrada. Uma entrada no catálogo não significa que a peça está na mochila."
+          "Busque pelo nome ou código. Selecione a técnica e use T em combate. Confira na ficha o custo em mana ou vigor e o tempo de recarga. Os itens comprados na vila têm um botão Usar. Peças SSS+ do Catálogo custam 720.000 de ouro."
         ]
       ]
     ],
@@ -4108,7 +4108,7 @@
         [
           "P",
           "Use o terreno",
-          "Observe o piso antes de cruzar. Salte as barreiras baixas, ataque objetos com barra de resistência e esquive através das armadilhas de fogo. Monstros terrestres também podem sofrer dano. Atraia os perseguidores, mas não permaneça no alcance da armadilha."
+          "Observe o piso antes de cruzar. Salte as barreiras baixas, ataque objetos com barra de resistência e esquive através das armadilhas de fogo. Monstros terrestres também podem sofrer dano. Atraia os perseguidores, mas não permaneça no alcance da armadilha. Os atiradores antecipam sua corrida e procuram uma saída lateral quando ficam encurralados. Troque de direção depois que eles mirarem. Dois inimigos corpo a corpo podem alternar golpes. Observe o segundo antes de contra-atacar."
         ],
         [
           "T",
@@ -4217,7 +4217,7 @@
         [
           "N",
           "ECONOMIZE UMA ESQUIVA",
-          "Nos padrões em duas partes, tente evitar a primeira marca caminhando. Guarde 20 de vigor para a segunda. Se estiver encurralado, interrompa o combo e procure uma diagonal livre."
+          "A partir da segunda fase, os guardiões podem alternar a técnica principal com Ruptura ou Interceptação. Saia do círculo em volta do chefe ou mude a direção da corrida. Na terceira fase, confira se ficou outra marca no caminho. Guarde 20 de vigor para a esquiva."
         ]
       ]
     ],
@@ -4489,7 +4489,7 @@
         [
           "P",
           "2   •   Escolha o sentido da transferência",
-          "Para depositar, consulte a mochila e escolha Guardar. Para trazer uma peça de volta, consulte o conteúdo do baú e escolha Retirar. Leia a origem da lista antes de confirmar."
+          "Para depositar, consulte a mochila e escolha Guardar. Para trazer uma peça de volta, consulte o conteúdo do baú e escolha Retirar. Para guardar uma gema em uso, remova-a na aba Gemas do inventário. A remoção pode custar ouro."
         ],
         [
           "T",
@@ -4541,12 +4541,12 @@
         [
           "P",
           "1   •   Crie a sala",
-          "Com a partida aberta, selecione Grupo e Criar sala. Copie o código e compartilhe com os amigos. Os convidados abrem Grupo, colam o código no campo da sala e pressionam Entrar. Confiram os nomes na lista."
+          "Com a partida aberta, abra Grupo e selecione Criar sala automática. Copie o código completo e compartilhe com seus amigos. Os convidados abrem Grupo, colam o código no campo da sala e pressionam Entrar. Confiram os nomes na lista."
         ],
         [
           "P",
           "2   •   Se a conexão direta falhar",
-          "O anfitrião pode abrir uma sala Entre redes · Beta. Compartilhe o novo código com o prefixo R-. O serviço de testes pode oscilar. Mantenha a aba do anfitrião aberta e evite publicar o código ou enviar dados pessoais no bate-papo."
+          "Com um código A-, aguarde a troca automática para Entre redes. Também é possível criar uma sala Entre redes com código R-. Mantenha a aba do anfitrião aberta e compartilhe o código apenas com os convidados."
         ],
         [
           "P",
@@ -4573,7 +4573,7 @@
         [
           "P",
           "Distribua a equipe",
-          "Um jogador pode segurar os inimigos menores enquanto outro ataca o chefe. Também é possível concentrar os golpes no mesmo alvo. Observe a vida dos aliados na tela, as marcas do chefe e o posicionamento de quem precisa de cura."
+          "Na masmorra, os monstros ficam quatro níveis acima do anfitrião e os chefes, seis. A vida máxima acompanha o grupo. Os inimigos podem mudar de alvo conforme a distância e o dano de cada jogador. Se atrair o chefe, deixe espaço para os aliados escaparem das marcas."
         ],
         [
           "T",
