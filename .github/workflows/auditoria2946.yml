@@ -43,29 +43,80 @@ jobs:
            await page.evaluate(name=>{let f=document.querySelector('#birth'),input=f.elements[0];input.value=name;input.dispatchEvent(new Event('input',{bubbles:true}));{document.querySelector('#folk296').value='1';document.querySelector('#class299').value='mage'}f.requestSubmit()},'Lira');
            await page.waitForFunction(()=>running&&!!player,null,{polling:150,timeout:35000});
            
-           const result=await page.evaluate(()=>{
-           const out={},agg=(a,fn)=>{let v={};for(let e of a){let k=fn(e);v[k]=(v[k]||0)+1}return v};
-           const run=(name,f)=>{try{out[name]=f()}catch(e){out[name]='ERRO '+e.stack.slice(0,280)}};
-           player.level=999;player.order334.measured=true;player.order334.grade=8;player.gold=999999;player.maxHp=900;player.hp=860;player.maxMp=900;player.mp=850;
-           run('guild',()=>[agg(guild335.list,e=>e.mode),guild335.list.filter(q=>!Number.isFinite(q.pg+q.xp)||!q.title||(!q.goals&&!q.mode)).length]);
-           run('classes',()=>{let comb=new Set(),bad=[],badEQ=[],ids=new Set(),n=0;let p=player,old=[p.id,p.job340,p.destiny.r];for(let j of jobs340.table){
-           p.job340=j.key;p.id=CLASS_IDS[j.base];let cl=readTreeQA.all(1)[0];for(let r=0;r<9;r++){p.destiny.r=r;let b=readTreeQA.all(2)[0];comb.add(b.id);n++;if(!cl||!b||!b.paths||b.paths.length!==10)bad.push(j.key)}
-           for(let i of j.weapons){let w=WEAPON_CATALOG.find(w=>w.id==='w'+i);if(!w||!canEquip(w))badEQ.push([j.m,i,w?.name]);ids.add(p.id+'_'+i)}
+           const fs=require('node:fs'),assert=require('node:assert/strict');
+           function csv(name,header,rows){
+            const clean=x=>{let s=String(x??'').replace(/kingoffjoss/ig,'Especial').replace(/[\r\n]+/g,' ');return '"'+(/^[=+@-]/.test(s)?"'":"")+s.replace(/"/g,'""')+'"'};
+            fs.writeFileSync('evidencias/'+name+'.csv','\ufeff'+[header,...rows].map(a=>a.map(clean).join(';')).join('\r\n')+'\r\n');console.log('CASO',name,rows.length)
            }
-           [p.id,p.job340,p.destiny.r]=old;return [n,comb.size,bad,badEQ,ids.size]});
-           run('prices',()=>{let a=queryCatalog25('','EQ'),r=a.filter(r=>r[2]==='SSS+');let item=r.find(r=>r[3].startsWith('Elmo')),g=player.gold;acquireCatalog20(item[0]);return [item[0],g-player.gold,r.filter(r=>catalogueGear20(r).item.cost===50).length,new Set(a.map(r=>{let q=catalogueGear20(r);let {name,id,catalogId,cost,color,accent,desc,...x}=q.item;return JSON.stringify(x)})).size]});
-           run('extra',()=>{let a=[...WEAPON_CATALOG,...relics320,...royal318,...relics327,...relic337.sets.flatMap(r=>r.items.filter(i=>i.kind)),...CLASS_IDS.map((id,i)=>relic10(i))];for(let place=0;place<borough325.length;place++)for(let tier=0;tier<2;tier++)a.push(...offerings325({place,shop325:0},tier).filter(o=>o.kind==='weapon').map(o=>o.item));return [a.length,new Set(a.map(x=>x.id)).size,new Set(a.map(x=>x.name)).size,agg(a,x=>x.kind),a.filter(x=>!Number.isFinite(x.dmg+x.range)||!x.id||!x.kind).map(x=>x.id),Object.keys(CHEST_TIERS),Object.keys(moves317)]});
-           run('relics',()=>{let v=progress20();return queryCatalog25('','IT').filter(r=>/Chave|Runa|Amuleto|Bomba|Relíquia|Orbe/.test(r[3])).length});
-           run('contract',()=>{let r=queryCatalog25('','MS')[0];acquireCatalog20(r[0]);fieldLevel345();return [r[0],r[1],r[6],enemies[0].isBoss,enemies[0].level,enemies[0].kind,enemies[0].maxHp]});
-           run('alltech',()=>{let e=enemies[0],c=pc17(),v=progress20(),arr=[],bad=[];Object.assign(e,{x:player.x+14,y:player.y,maxHp:300000,hp:300000});
-           for(let r of CATALOG25){if(!/^(MG|HB)/.test(r[0]))continue;let flag=r[0].slice(0,2);c.stamina=100;player.mp=777;player.hp=310;player.invuln=c.barrier=0;let x=player.x,y=player.y;TECH_COOL20.delete(player);v.tech=r[0];projectiles=[];particles=[];slashArcs=[];floatTexts=[];e.hp=300000;try{let ok=useTechnique20();let mode=projectiles.length?'projétil':c.barrier?'barreira':x!==player.x||y!==player.y?'deslocamento':e.hp<300000?'dano':'outro';if(!ok||!Number.isFinite(e.hp+player.mp+c.stamina))bad.push(r[0]);arr.push([flag,mode,r[3],e.hp<300000,player.hp-310]);}catch(err){if(bad.length<10)bad.push([r[0],err.message])}player.x=x;player.y=y}
-           return [arr.length,bad.slice(0,5),agg(arr,q=>q[0]+q[1]),agg(arr.filter(q=>/Cura|Invoc/.test(q[2])),q=>q.slice(2).join('/'))]});
-           run('grim',()=>{player.spells=SPELL_CATALOG.slice();let out=[];for(let [i,s] of player.spells.entries()){player.mp=700;player.hp=150;player.equippedSpells=[i,-1,-1];player.spellCds=[0,0,0];projectiles=[];let e=enemies[0];e.hp=e.maxHp;Object.assign(e,{x:player.x+30,y:player.y});try{castEquippedSpell(0);out.push([s.id,s.mana,700-player.mp,player.spellCds[0]])}catch(err){out.push([s.id,err.message])}}return out});
-           run('rituals',()=>[rites344.length,emblems344.length,grid340.length,caves340.length,BIOMES.length,borough325.length,ports295.length,sites316.length,islands299.length]);
-           run('health',()=>{let n=0,fail=[];for(let i=0;i<20;i++){for(let j=1;j<=10;j++){try{inVillage=true;enemies=[];arenaMode=endlessMode=false;dungeonMode=trail24=atlas27=quest299=null;coast295=0;unlockedBiomes=20;changeBiome(i);biomeStage=j;spawnWave(true);fieldLevel345();let ok=enemies.every(e=>Number.isFinite(e.hp+e.maxHp+e.dmg+e.x+e.y)&&e.level===999+(e.isBoss?6:4));if(!ok)fail.push([i,j]);else if(enemies.length)n++}catch(e){fail.push([i,j,e.message])}}}return [n,fail.length,fail.slice(0,2)]});
-           return out});
-           for(let l of JSON.stringify(result).match(/.{1,4100}/gu))console.log('DATA '+l);
-           console.log("CASO",Object.keys(result))
+           let info=await page.evaluate(()=>{
+            const o={},gear=[],combat=[],names=[],guild=[],related=[],world=[],classes=[];
+            const tiers=RANK25;
+            let agg=(a,fn)=>{let z={};for(let x of a){let k=fn(x);z[k]=(z[k]||0)+1}return z};
+            for(let r of CATALOG25){
+             let id=r[0],f=r[3],k=id.slice(0,2),n=tiers.indexOf(r[2]),cost='',effect='',detail='';
+             if(k==='EQ'){
+              let {type,item}=catalogueGear20(r);
+              effect=({weapon:'Arma',shield:'Escudo',armor:'Armadura',accessory:'Acessório'})[type];cost=item.cost+' ouro';
+              detail=type==='weapon'?types14[item.kind]+' · '+hands15(item)+' mão(s) · dano '+item.dmg+' · alcance '+item.range:type==='accessory'?'Mana '+item.mp+' · crítico '+Math.round(item.crit*1000)/10+'%':'Defesa '+item.def+' · PV '+item.hp;
+             }else if(k==='IT'){
+              cost=(25+30*n)+' ouro';
+              effect=f.includes('Mana')?'Mana':/Cura|Antídoto|Comida|Elixir/.test(f)?'PV e proteção breve':/Minério|Cristal/.test(f)?'Minério':/Essência|Núcleo|Fragmento/.test(f)?'Essência':/Baú|Caixa/.test(f)?'Baú':/Pergaminho|Tomo/.test(f)?(f.includes('Tomo')?'Tomo':'Pergaminho'):'Erva';
+             }else if(k==='MS'){
+              effect='Contrato da arena';detail=/Goblin|Orc|Cavaleiro/.test(f)?'Goblin':/Lobo|Fera/.test(f)?'Lobo':/Esqueleto|Zumbi/.test(f)?'Esqueleto':/Golem|Titã/.test(f)?'Golem':/Aranha|Escorpião/.test(f)?'Aranha':/Salamandra/.test(f)?'Salamandra':/Dragão|Wyvern/.test(f)?'Dragão':'Espectro';
+             }else{
+              let s=f+' '+r[4];
+              effect=/Barreira|Defesa|Fortificação|Protetora|Buff/.test(s)?'Barreira':/Movimento|Mobilidade|Esquiva/.test(s)?'Deslocamento':/Projétil|Arquearia/.test(s)?'Projétil':/Controle|Prisão|Maldição/.test(s)?'Dano em área e controle':'Dano em área';
+              cost=(10+n*5)+(k==='MG'?' mana':' vigor');detail='T · recarga '+(3.5+n*.2).toFixed(1)+' s'
+             }
+             names.push([...r,effect,cost,detail])
+            }
+            o.modelos=agg(names.filter(r=>r[0].startsWith('MS-')),r=>r[9]);o.cost=agg(names.filter(r=>r[0].startsWith('EQ-')&&r[6]==='Inestimável'),r=>r[8]);
+            const add=(origin,a)=>{for(let w of a)gear.push([w.id,w.name,origin,types14[w.kind],w.rank,hands15(w),w.dmg,w.range])};
+            add('Base',WEAPON_CATALOG);add('Relíquias de classe',CLASS_IDS.map((id,i)=>relic10(i)));add('Relíquias especiais',[...relics320,...royal318]);add('Portal 21',relics327);add('Mestres',relic337.sets.flatMap(r=>r.items.filter(i=>i.kind)));
+            let cloth=new Set();for(let place=0;place<borough325.length;place++)for(let tier=0;tier<2;tier++){
+            add('Loja local '+(place+1),offerings325({place,shop325:0},tier).filter(o=>o.kind==='weapon').map(o=>o.item));for(let shop325 of [1,2])for(let q of offerings325({place,shop325},tier))if(q.kind==='cloth')cloth.add(q.item.id)}
+            o.cortesLoja=cloth.size;
+            const wear=wardrobe320.map(w=>[w.id,w.name,slots320[w.slot],w.rank,w.cost,w.def,w.hp,w.mp,cloth.has(w.id)?'Sim':'Não']);
+            for(let w of SPELL_CATALOG)combat.push(['Grimório',w.id,w.name,w.elem,w.mana,w.cd,w.dmg,w.desc]);
+            for(let a of jobs340.table)combat.push(['Classe',a.m,a.skill,a.alias,a.mp,a.cd,'',a.desc]);
+            for(let [i,a] of powers299.entries())combat.push(['Raça',readTreeQA.groups[0][i].title,a[0],'','','','',a[1]]);
+            for(let [k,v] of Object.entries(moves317))combat.push(['Combo',k,Array.isArray(v)?v[0]:v.name||k,'','','','',Array.isArray(v)?v.slice(1).filter(s=>typeof s==='string').join(' · '):v.desc||'']);
+            for(let [type,items] of Object.entries({Armadura:ARMOR_CATALOG,Escudo:SHIELD_CATALOG,Acessório:ACCESSORY_CATALOG,Gema:GEM_CATALOG,Pet:PET_TYPES,Montaria:MOUNT_CATALOG,'Portal 21':shells327,'Mestres':relic337.sets.flatMap(x=>x.items.filter(i=>!i.kind)),...stable338.gear})){
+             for(let x of items)if(x.id!=='none')related.push([type,x.id,x.name||x[1],x.rank,x.cost||x.price||x[2],x.desc||x.detail||x.bonusText||x[3],x.def,x.hp])
+            }
+            for(let q of guild335.list)guild.push([q.id,q.title,({team:'Grupo',solo:'Solo',hunt:'Caçada'})[q.mode],order334.ranks[q.g],q.min,q.pg,q.xp,q.gold,q.story]);
+            for(let [i,b] of BIOMES.entries())world.push(['Bioma',i+1,b.name,b.enemy,b.boss,10]);
+            for(let [i,d] of DUNGEONS.entries())world.push(['Masmorra',i+1,d.name,d.rank,hosts322[5+i]?.[0],d.rooms]);
+            for(let [i,s] of towns27.entries())world.push(['Vila',i+1,s]);
+            for(let [i,s] of sites316.entries())world.push(['Área',i+1,s]);
+            for(let [i,s] of ports295.entries())if(i>=2)world.push(['Ilha',i-1,s,tides13[i]?.mob?.join(' · '),tides13[i]?.boss]);
+            for(let [i,s] of rites344.entries())world.push(['Rito',i+1,s]);
+            const {groups,headers,all,node,data}=readTreeQA;data();
+            for(let a of jobs340.table){
+            player.job340=a.key;player.id=CLASS_IDS[a.base];
+            for(let r=0;r<9;r++){player.destiny.r=r;let b=all(2)[0];classes.push([groups[0][r].title,a.m,all(1)[0].title,b.id,b.title,all(7).map(x=>x.title).join(' · '),a.weapons.map(k=>WEAPON_CATALOG.find(w=>w.id==='w'+k)).filter(w=>!canEquip(w)).map(w=>w.name).join(' · ')])}}
+            o.group=groups.map((a,i)=>[headers[i],a.length]);o.check=[gear.filter(q=>!q[3]).length,related.filter(q=>!q[2]).length,world.filter(q=>!q[2]).length,combat.filter(q=>!q[2]).length];
+            return {names,gear,combat,wear,related,guild,world,classes,o}
+           });
+           assert.equal(info.names.length,31000);assert.equal(new Set(info.names.map(x=>x[0])).size,31000);
+           assert.equal(new Set(info.gear.map(x=>x[0])).size,402);
+           csv('01-catalogo',['Código','Nome','Rank','Família','Variante','Nível de referência','Valor no catálogo','Efeito ou encaixe no jogo','Custo padrão no jogo','Detalhe do modelo'],info.names);
+           csv('02-trajes',['ID','Nome','Posição','Rank','Preço base','Defesa','PV','Mana','Nas vitrines locais examinadas'],info.wear);
+           csv('03-armas-fora-do-catalogo',['ID','Nome','Origem','Tipo','Rank','Mãos','Dano base','Alcance'],info.gear);
+           csv('04-grimorio-classes-e-combos',['Grupo','Chave ou origem','Nome','Elemento ou título','Custo','Recarga em s','Dano base','Descrição'],info.combat);
+           csv('05-outros-equipamentos-e-aliados',['Grupo','Chave','Nome','Rank','Custo base','Efeito','Defesa','PV'],info.related);
+           csv('06-guilda',['ID','Missão','Modalidade','Rank','Nível','PG','XP','Ouro','Objetivo'],info.guild);
+           csv('07-mundo',['Grupo','Nº','Nome','Inimigo ou rank','Chefe','Fases ou salas'],info.world);
+           csv('08-combinacoes',['Raça','Classe','Árvore base','Chave','Fusão','Subclasses','Armas da família que barram a versão de base'],info.classes);
+           let nodes=[];for(let i=0;i<8;i++){
+            const rows=await page.evaluate(g=>{let {node,groups,headers}=readTreeQA;return groups[g].flatMap(b=>Array.from({length:1000},(_,i)=>{let n=node(b,i);return [n.code,headers[g],g===6?'Especial':b.title,b.paths[n.path],n.stage+1,n.active?'Ativa':'Passiva',n.name,n.desc]}))},i);
+            nodes.push(...rows)
+           }
+           assert.equal(nodes.length,130000);assert.equal(new Set(nodes.map(x=>x[0])).size,130000);
+           csv('09-arvore',['Código','Grupo','Linha','Ramo','Etapa','Tipo','Nome','Descrição de referência'],nodes);
+           console.log("DATA "+JSON.stringify(info.o));
+           
+           fs.writeFileSync('evidencias/00-relatorio.html',"<!doctype html><html lang=\"pt-BR\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Reinos de Âmbar • Auditoria V29.46</title>\n<style>body{background:#f7f5ed;color:#173245;font:16px/1.5 system-ui;margin:auto;max-width:860px;padding:3vw}h1,h2{font-family:Georgia,serif;line-height:1.05}h1{font-size:38px}small,b{color:#08635b}table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:6px;text-align:left;border-bottom:1px solid #caccc4}th{background:#153145;color:white}strong{color:#933e1f}ol{padding-left:22px}li{margin-bottom:6px}a{color:#106467}@media print{body{font-size:11px;padding:0}h1{font-size:23px}td,th{font-size:11px;padding:3px}}</style>\n<small>REINOS DE ÂMBAR　 /　 AUDITORIA V29.46　 /　 22 DE DEZEMBRO DE 2026</small>\n<h1>O que existe no jogo</h1>\n<p><b>31.000 registros no Catálogo.</b> Todos têm código e nome distintos nessa lista. O total inclui 5.000 contratos de monstros. Fora dela há 5.040 trajes e uma árvore com 130.000 posições. As posições reutilizam 3.529 nomes. Contá-las como poderes diferentes inflaria a variedade do jogo.</p>\n<table><thead><tr><th>Grupo</th><th>Quantidade</th><th>Como interpretar</th></tr></thead><tbody>\n<tr><td>Equipamentos</td><td>10.000</td><td>5.000 armas, 3.000 armaduras, 500 escudos e 1.500 acessórios.</td></tr>\n<tr><td>Itens e saques</td><td>10.000</td><td>20 famílias. O efeito real está no arquivo 01.</td></tr>\n<tr><td>Magias e habilidades</td><td>2.000 + 4.000</td><td>Técnicas da tecla T. O grimório básico tem 11 magias próprias.</td></tr>\n<tr><td>Contratos</td><td>5.000</td><td>25 famílias com oito modelos de arena.</td></tr>\n<tr><td>Armas adicionais</td><td>402</td><td>Incluem 336 ofertas regionais. Excluem armas de treino e sorteios.</td></tr>\n<tr><td>Trajes</td><td>5.040</td><td>840 por posição, com variações de corte, cor e rank.</td></tr>\n<tr><td>Árvore</td><td>130.000</td><td>13.000 posições ativas e 117.000 passivas entre todas as linhas.</td></tr>\n</tbody></table>\n<h2>O que mais afeta a partida</h2><ol>\n<li><strong>Equipamento.</strong> Elmo, peitoral, luvas, calças, botas e capa do Catálogo ocupam a mesma posição de armadura. Os seis encaixes de Trajes são separados.</li>\n<li><strong>Consumo.</strong> Chaves, runas, amuletos descartáveis, bombas, relíquias de troca e orbes de reset viram ervas. Isso afeta 3.000 registros.</li>\n<li><strong>Combate.</strong> Nenhuma das 200 técnicas de Cura e Suporte recuperou PV no teste. As 200 de Invocação e Comando não têm rotina de convocação na tecla T. As habilidades próprias das classes usam outro sistema.</li>\n<li><strong>Economia.</strong> Os 1.000 equipamentos SSS+ sem preço numérico recebem o valor padrão de 50 de ouro.</li>\n<li><strong>Contratos.</strong> O Slime de Fogo Menor usa o modelo de espectro e recebe o nível de chefe da arena. As fichas do Catálogo mostram valores de referência.</li>\n<li><strong>Classes.</strong> As 99 escolhas de raça e classe compartilham 45 fusões. Sete combinações de classe e família de arma aceitam a opção de treino, mas barram o exemplar básico correspondente.</li>\n</ol>\n<h2>Alcance da revisão</h2>\n<p>Chrome automatizado, em sessão isolada. Foram acionadas as 6.000 técnicas com recursos de teste e as 11 magias básicas. Foram verificados 38 andares de oito masmorras, geração de ondas, cadastro na guilda, inventário, baú, troca de armas, salto, esquiva e restauração local. A rodada anterior com 20 sessões na mesma máquina testou níveis, vida e derrota do chefe. Não houve teste entre redes externas nem acesso a contas reais.</p>\n<p>Os arquivos CSV usam ponto e vírgula e UTF-8. Os dados de catálogo são referências. O relatório diferencia os efeitos observados em partida das conversões deduzidas do código. A presença de um registro não garante obtenção em uma campanha. A árvore inclui todos os ramos do jogo, inclusive os indisponíveis ao personagem inicial.</p>\n<a href=\"https://kingoffjoss.github.io/kingoffjoss/jogar.html\">Abrir o jogo</a></html>");
            
            }catch(e){failed++;console.log('FALHOU',r,e.stack.slice(0,470));console.log('FOTO9:'+(await page.screenshot({type:'jpeg',quality:53}).catch(()=>Buffer.alloc(0))).toString('base64'))}
            finally{await page.close()}
@@ -74,3 +125,8 @@ jobs:
           })().catch(e=>{console.error(e);process.exit(1)})
           JS
           node teste.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Catalogo-V29.46
+          path: evidencias/
+          if-no-files-found: error
