@@ -1,0 +1,77 @@
+name: Validar acervo e jogabilidade da V29.46
+on:
+  push:
+    branches: [testes/partida-v297]
+    paths: [.github/workflows/auditoria2946.yml]
+permissions:
+  contents: read
+jobs:
+  chromium:
+    strategy:
+      fail-fast: false
+      matrix:
+        pair: [1]
+    env:
+      PAIR: ${{ matrix.pair }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 19
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Preparar navegador
+        run: |
+          npm install --no-save playwright@1.56.1
+          google-chrome --version
+      - name: Auditar a edição publicada no Chrome
+        run: |
+          mkdir evidencias
+          cat > teste.cjs <<'JS'
+          const {chromium}=require('playwright');
+          
+          (async()=>{
+           const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows']});
+           let failed=0;
+           const pair=Number(process.env.PAIR);for(let r=pair%6;r<pair%6+1;r++){
+           const original=browser.newPage.bind(browser);browser.newPage=async opts=>{const p=await original(opts);await p.addInitScript(()=>{let raf=requestAnimationFrame.bind(window);window.requestAnimationFrame=f=>{if(f.name==='loop'){window.tickTest339=f;return 1}return raf(f)}});return p};const page=await browser.newPage({viewport:{width:970,height:690}});
+           page.setDefaultTimeout(120000);
+           page.on('pageerror',e=>{console.log('ERRO',e.stack.slice(0,350));failed++});page.on('console',e=>{if(/^(CASO|DIAG)/.test(e.text()))console.log(e.text().slice(0,380));else if(e.type()==='error'||e.type()==='warning'&&/recupera|falha|Error|ReferenceError/i.test(e.text()))console.log('ERRO',e.text().slice(0,260))});
+           page.on('dialog',d=>d.type()==='confirm'?d.accept():d.dismiss());
+           try{
+           await page.addInitScript(()=>{let prev=Document.prototype.write;Document.prototype.write=function(...args){if(args[0]?.includes("function actorRead339")&&args[0].length>7000000)args[0]=args[0].replace("function node(b,i){","window.readTreeQA={groups,headers,all,node,data};function node(b,i){");return prev.apply(this,args)}});
+           await page.goto('https://kingoffjoss.github.io/kingoffjoss/jogar.html');await page.waitForSelector('#folk296',{state:'attached',timeout:55000});
+           await page.evaluate(name=>{let f=document.querySelector('#birth'),input=f.elements[0];input.value=name;input.dispatchEvent(new Event('input',{bubbles:true}));{document.querySelector('#folk296').value='1';document.querySelector('#class299').value='mage'}f.requestSubmit()},'Lira');
+           await page.waitForFunction(()=>running&&!!player,null,{polling:150,timeout:35000});
+           
+           const res=await page.evaluate(()=>{
+           const agg=(items,fn)=>{let a={};for(let item of items){let k=fn(item);a[k]=(a[k]||0)+1}return a};
+           const summary=a=>[a.length,new Set(a.map(e=>e[0])).size,new Set(a.map(e=>norm25(e[1]).trim())).size,a.filter(e=>!e[0]||!e[1]||e.some(x=>/undefined|NaN/.test(x))).length];
+           let o={build:document.title,cats:{},stats:summary(CATALOG25),index:catalogIndex25.size,lists:{},audit:{}};
+           for(let k in CAT25){
+            let a=queryCatalog25('',k);o.cats[k]={n:summary(a),samples:[a[0],a.at(-1)],r:agg(a,r=>r[2]),f:agg(a,r=>r[3]),cols:agg(a,r=>r.length),min:Math.min(...a.map(r=>need20(r))),max:Math.max(...a.map(r=>need20(r))),same:a.filter(r=>row20(r[0])!==r).length};
+            if(k==='EQ'){let g=a.map(catalogueGear20);o.gear=agg(g,z=>z.type);o.kind=agg(g,z=>z.item.kind||z.type);o.gearBad=g.filter(z=>!z.item.id||!Number.isFinite(z.item.cost)||z.type==='weapon'&&!(z.item.dmg>0&&z.item.range>0)).length}
+           }
+           for(let k of 'WEAPON_CATALOG ARMOR_CATALOG SHIELD_CATALOG ACCESSORY_CATALOG SPELL_CATALOG GEM_CATALOG GEM_GRADES MOUNT_CATALOG PET_TYPES DUNGEONS TALENT_TREES TREE17 CLASS_IDS classes races jobs340.table powers299 kits10 types14 moves317 royal318 relics320 hosts322 VILLAGE_NPCS towns27 ports295 borough325 sites316 caves340 grid340 wardrobe320 stable338 relic337 trials336 guild335 order334 evolve333 jobs340 chests recipes ranks masterSkills338'.split(' ')){
+           try{let a=eval(k);o.lists[k]=Array.isArray(a)?[a.length,a.slice(0,k==='SPELL_CATALOG'?16:4).map(x=>JSON.stringify(x).slice(0,110))]:Object.keys(a).slice(0,32)}catch{}}
+           let w=wardrobe320;o.suit=[summary(w.map(a=>[String(a.id),a.name])),agg(w,a=>slots320[a.slot]),agg(w,a=>a.rank)];
+           o.base=WEAPON_CATALOG.map(a=>[a.id,a.name,a.kind,a.classes]);o.quests={};
+           const src=document.scripts[1].textContent;
+           o.arrays=[...new Set(Array.from(src.matchAll(/^(?:const|let|var)\s+(\w+)\s*=\s*(?:\[|Array\.from|\{)/gm),m=>m[1]))].flatMap(k=>{try{let a=eval(k);return a&&Object.keys(a).length>2?[[k,Object.keys(a).length]]:[]}catch{return []}});
+           if(window.readTreeQA){
+            const {groups,headers,all,node,data}=window.readTreeQA;data();
+            o.tree=groups.map((a,i)=>[headers[i],a.length,all(i).length,a.map(b=>b.title)]);
+            let names=new Set(),error=[],tot=0,active=0,bad=0;
+            for(let b of groups.flat())for(let i=0;i<1000;i++){try{let n=node(b,i);if(!n.name||/undefined|NaN/.test(n.name+n.desc))bad++;names.add(n.name);tot++;if(n.active)active++}catch(e){if(error.length<3)error.push(e.message);break}}
+            o.nodes={tot,active,bad,names:names.size,error}
+           }
+           return o});
+           for(let l of JSON.stringify(res).match(/.{1,4100}/gu))console.log('DATA '+l)
+           console.log("CASO versão",res.build,"acervo",res.stats);
+           
+           }catch(e){failed++;console.log('FALHOU',r,e.stack.slice(0,470));console.log('FOTO9:'+(await page.screenshot({type:'jpeg',quality:53}).catch(()=>Buffer.alloc(0))).toString('base64'))}
+           finally{await page.close()}
+           }
+           await browser.close();if(failed)process.exitCode=1
+          })().catch(e=>{console.error(e);process.exit(1)})
+          JS
+          node teste.cjs
