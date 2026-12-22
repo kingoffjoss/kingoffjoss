@@ -1,0 +1,108 @@
+name: Validar aventuras e navegação menus344
+on:
+  push:
+    branches: [testes/partida-v297]
+    paths: [.github/workflows/menus344.yml]
+permissions:
+  contents: read
+jobs:
+  chromium:
+    strategy:
+      fail-fast: false
+      matrix:
+        pair: [1,2]
+    env:
+      PAIR: ${{ matrix.pair }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 19
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Preparar navegador
+        run: |
+          npm install --no-save playwright@1.56.1
+          google-chrome --version
+      - name: Verificar navegação da torre no Chrome
+        run: |
+          mkdir evidencias
+          curl -fsSL "https://raw.githubusercontent.com/kingoffjoss/kingoffjoss/3881ac7cadf27b88e63723f93d281241340adc60/reinos2944.html" -o /tmp/testar.html
+          cat > teste.cjs <<'JS'
+          const {chromium}=require('playwright');
+          
+          (async()=>{
+           const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows']});
+           let failed=0;
+           const pair=Number(process.env.PAIR);for(let r=pair%6;r<pair%6+1;r++){
+           const original=browser.newPage.bind(browser);browser.newPage=async opts=>{const p=await original(opts);await p.addInitScript(()=>{let raf=requestAnimationFrame.bind(window);window.requestAnimationFrame=f=>{if(f.name==='loop'){window.tickTest339=f;return 1}return raf(f)}});return p};const page=await browser.newPage({viewport:{width:1280,height:800}});
+           page.setDefaultTimeout(60000);
+           page.on('pageerror',e=>{console.log('ERRO',e.stack.slice(0,350));failed++});page.on('console',e=>{if(/^(CASO|DIAG)/.test(e.text()))console.log(e.text().slice(0,380));else if(e.type()==='error'||e.type()==='warning'&&/recupera|falha|Error|ReferenceError/i.test(e.text()))console.log('ERRO',e.text().slice(0,260))});
+           page.on('dialog',d=>d.type()==='confirm'?d.accept():d.dismiss());
+           try{
+           await page.route('**/reinos2944.html',route=>route.fulfill({path:'/tmp/testar.html',contentType:'text/html'}));
+           await page.goto('https://kingoffjoss.github.io/kingoffjoss/reinos2944.html');await page.waitForSelector('#folk296',{state:'attached',timeout:28000});
+           await page.evaluate(name=>{let f=document.querySelector('#birth'),input=f.elements[0];input.value=name;input.dispatchEvent(new Event('input',{bubbles:true}));if(name!=='1635'){document.querySelector('#folk296').value='1';document.querySelector('#class299').value='mage'}f.requestSubmit()},'Lira');
+           await page.waitForFunction(()=>running&&!!player,null,{polling:150,timeout:35000});
+           const evaluate=fn=>page.evaluate(fn),wait=fn=>page.waitForFunction(fn,null,{polling:150,timeout:10500});
+           const press=k=>page.keyboard.press(k);
+           await evaluate(()=>{
+            const gp={id:'Xbox Standard',mapping:'standard',connected:true,index:0,axes:[0,0,0,0],buttons:Array.from({length:17},()=>({value:0,pressed:false,touched:false}))};
+            Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>[gp]});
+            window.poll343=(btn=-1,ay=0,ax=0)=>{gp.axes[0]=ax;gp.axes[1]=ay;gp.buttons.forEach((b,k)=>{b.pressed=b.touched=k===btn;b.value=Number(b.pressed)});pad23.poll(.016)};
+            poll343();poll343();poll343()
+           });
+           const tap=k=>page.evaluate(k=>{poll343(k);poll343()},k);
+           const result=await page.evaluate(async pad=>{
+           const el=id=>document.getElementById(id),visible=e=>e&&e.getClientRects().length&&!e.closest('[hidden],.hidden,[inert]')&&getComputedStyle(e).visibility!=='hidden';
+           const root=()=>document.querySelector('dialog[open]:focus-within')||[...document.querySelectorAll('dialog[open]')].at(-1)||['inspect22','booterror1811','newgame1811','online-modal','catalog25','npc-modal','map24','inv-modal','help-box','pause-overlay','settings14','start-screen'].map(el).find(visible);
+           const click=id=>el(id).click(),idle=()=>new Promise(r=>setTimeout(r,50)),key=k=>{for(const t of ['keydown','keyup'])document.activeElement.dispatchEvent(new KeyboardEvent(t,{key:k,code:k,bubbles:true,cancelable:true}))};
+           function input(n){if(!pad)return key(({0:'Enter',1:'Escape',12:'ArrowUp',13:'ArrowDown',14:'ArrowLeft',15:'ArrowRight'})[n]);poll343(n);poll343()}
+           const clean=async()=>{for(let n=0;n<4&&root();n++){const r=root();if(r.open)r.close();else if(r.id==='settings14')r.hidden=true;else if(r.id==='pause-overlay')togglePause();else if(r.id==='catalog25')toggleCatalog25();else if(r.id==='online-modal')closeOnline();else if(r.id==='map24')toggleMap24();else if(r.id==='inspect22')r.querySelector('button').click();else closeMenus();await idle()}if(interior20.active)closeInterior20();poll343();poll343()};
+           let done=[],fail=[],info=[];
+           const check=(v,t)=>{if(!v)throw Error(t)};
+           const run=async(label,fn)=>{try{await clean();await fn();done.push(label)}catch(e){fail.push(label+' '+e.message.slice(0,82))}};
+           player.order334.measured=true;player.order334.grade=4;
+           const gamepad=()=>{poll343(-1,1);poll343()};
+           for(let [label,open] of Object.entries({
+            Pausa:()=>pad?input(9):togglePause(),Ajuda:toggleHelp,Opções:()=>click('toggle14'),Mapa:map323,Guilda:()=>click('guild291'),Grupo:()=>click('group294'),Personalizar:custom326,Grimório:()=>click('magic14'),Árvore:()=>click('book333'),Fonte:water13,Controle:()=>pad23.open(),Catálogo:toggleCatalog25,NPC:()=>openNpcModal(VILLAGE_NPCS.find(v=>v.id==='valeria')),Defesa:board322,Herói:()=>inspect22(true),Galeria:()=>inspect22(),Diário:openJournal,Quadro:()=>{openInterior20('valeria');guild335.open()},Portais:()=>{Object.assign(player,{x:hall324.x,y:hall324.y});menuHall324()},Online:openOnline,Viagem:()=>{togglePause();pad23.travel24()},Confirmação:()=>pad23.ask24('Teste',()=>{}),Baú:()=>{const h=homes326().find(shelter327);player.x=h.x;player.y=h.y;enterStore326(h);openVault328()},Moradia:()=>{const h=homes326().find(shelter327);player.x=h.x;player.y=h.y;enterStore326(h);interior20.y=144;homeTalk326(h)},Loja:()=>{const h=stalls325()[0];player.x=h.x;player.y=h.y;enterStore326(h);interior20.y=144;shopAction326()},Guia:()=>{togglePause();[...el('pause-overlay').querySelectorAll('button')].find(b=>b.textContent.includes('Guia da vila')).click()},Torre:()=>{openInterior20('gate13');interior20.y=125;interactInterior20()},Progresso:()=>portable320()})){
+            await run(label,async()=>{
+            open();await idle();poll343();poll343();let r=root();check(r,'não abriu');let initial=document.activeElement;
+            let count=[...r.querySelectorAll('button:enabled,select:enabled,input:enabled')].filter(visible).length;
+            let seen=new Set();
+            for(let n of [13,15,12,14]){input(n);if(r.contains(document.activeElement))seen.add(document.activeElement)}
+            if(pad){gamepad();if(r.contains(document.activeElement))seen.add(document.activeElement)}
+            check(seen.size>=Math.min(count,2)||r.id==='help-box','foco '+seen.size+'/'+count+' '+r.id);
+            input(1);await idle();check(!visible(r),'voltar '+r.id)
+            })
+           }
+           await clean();toggleInventory();await idle();
+           let tabs=[...el('tabs14').querySelectorAll('[data-tab14]')].filter(visible).map(e=>e.dataset.tab14);
+           for(let tab of tabs){
+            try{
+             let n=0;while(invTab!==tab&&n++<=tabs.length){input(13)}
+             check(invTab===tab,'aba inacessível '+invTab);
+             input(15);let content=el('inv-content');
+             check(content.innerText.trim().length>0,'conteúdo vazio');
+             let c=[...content.querySelectorAll('button:enabled,select:enabled,[data-read319],input:enabled')].filter(visible);
+             if(c.length)check(content.contains(document.activeElement),'entrada do painel');
+             input(13);if(pad)gamepad();else input(12);
+             pad23.prime319(el('inv-modal'));done.push('aba '+tab)
+            }catch(e){fail.push('aba '+tab+' '+e.message);pad23.prime319(el('inv-modal'))}
+           }
+           try{
+            setInvTab('weapons');pad23.prime319(el('inv-modal'));input(15);
+            let cats=()=>[...el('inv-content').querySelectorAll('[data-cat14]')].filter(visible);
+            let names=[];for(let n=0;n<5;n++){names.push(cats().find(b=>b.getAttribute('aria-pressed')==='true')?.dataset.cat14);input(15)}
+            check(new Set(names).size===5,'categorias '+names.join(','));done.push('5 categorias')
+           }catch(e){fail.push(e.message)}
+           input(1);await idle();if(visible(el('inv-modal')))fail.push('fechar inventário');
+           return {done,fail,info,mode:pad?'controle':'teclado'}
+           },pair===1);
+           console.log('RESULT '+JSON.stringify(result));if(result.fail.length)throw Error(result.fail.join('; '))
+           }catch(e){failed++;console.log('FALHOU',r,e.stack.slice(0,470));console.log('FOTO9:'+(await page.screenshot({type:'jpeg',quality:53}).catch(()=>Buffer.alloc(0))).toString('base64'))}
+           finally{await page.close()}
+           }
+           await browser.close();if(failed)process.exitCode=1
+          })().catch(e=>{console.error(e);process.exit(1)})
+          JS
+          node teste.cjs
