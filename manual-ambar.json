@@ -815,7 +815,7 @@
     [
       "Personagem",
       "Atributos e vigor",
-      "O nível do personagem chega a 999. Confira os pontos livres no painel Atributos.",
+      "O limite do herói é 999. Nesse nível, monstros chegam a 1.003 e chefes a 1.005.",
       [
         [
           "T",
@@ -1510,7 +1510,7 @@
     [
       "Combate",
       "Mira, defesa e contra-ataque",
-      "Observe o tipo de aviso do inimigo antes de decidir entre bloquear e sair do alcance.",
+      "O nível dos monstros fica 4 acima do seu. Para chefes, a diferença é de 6 níveis.",
       [
         [
           "P",
