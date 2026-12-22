@@ -1,1 +1,25 @@
-{"arquivo":"reinos2932.html"}
+{
+  "arquivo": "reinos2945.html",
+  "novidades": [
+    [
+      "O manual dentro do jogo",
+      "Escolha Manual do jogador no menu inicial ou abra a pausa com Esc ou Menu durante a partida. Fechar o leitor devolve você ao menu de origem. Se estiver em uma partida, selecione Continuar para retomar."
+    ],
+    [
+      "Encontre um assunto",
+      "Digite um nome ou uma palavra na busca. Você pode escrever sem acentos. Por exemplo, “pocao” localiza os capítulos que mencionam poção. Selecione um resultado para ler e use Limpar para recuperar o índice completo."
+    ],
+    [
+      "Teclado e controle",
+      "Com o índice em foco, use as setas para escolher e Enter para abrir. No controle, use o direcional ou o analógico esquerdo e A. LB e RB percorrem os capítulos. O analógico direito rola o texto. Esc ou B fecha o leitor."
+    ],
+    [
+      "Continue de onde parou",
+      "Ao consultar o manual de novo na mesma sessão, o leitor mantém o capítulo. O botão PDF permite salvar uma cópia para ler fora do jogo."
+    ],
+    [
+      "Partidas online",
+      "Consultar o manual não interrompe a partida dos outros jogadores. Procure um local seguro antes de ler durante uma atividade em grupo."
+    ]
+  ]
+}
