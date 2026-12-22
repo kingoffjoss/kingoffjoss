@@ -1,25 +1,25 @@
 {
-  "arquivo": "reinos2947.html",
+  "arquivo": "reinos2948.html",
   "novidades": [
     [
-      "Trajes e armas",
-      "Elmos, peitorais, luvas, calças, capas e botas do Catálogo vão para Trajes. Peças antigas migram ao carregar a partida. Cada classe pode empunhar os modelos básicos correspondentes ao treino. O material influencia o alcance e o dano das armas."
+      "Compras e baú",
+      "A loja bloqueia a compra de uma peça que você já guardou no baú da casa ou da hospedaria. Retire a peça para voltar a usá-la."
     ],
     [
-      "Técnicas do Catálogo",
-      "Abra K e selecione uma técnica. Use T em combate. Cura também alcança aliados próximos na masmorra em grupo. Invocação chama um espírito que acompanha você e ataca por tempo limitado. O grimório continua separado."
+      "Escudos e acessórios",
+      "Em Inventário, abra Equipamento e use Remover. Você pode voltar a equipar as peças do catálogo que carrega mesmo fora da vila."
     ],
     [
-      "Itens e proteção",
-      "Use a chave perto de um baú fechado na fase. A bomba atinge inimigos próximos. A runa protege o refino e o amuleto reduz o dano recebido. Remova queimadura e veneno com antídoto. Troque relíquias por ouro na vila."
+      "Combate",
+      "Corte Vampírica só recupera vida quando causa dano. Pacto Sepulcral recupera 17% do dano efetivo também para convidados. Todos no grupo devem usar a V29.48."
     ],
     [
-      "Pontos e fusões",
-      "Cada combinação de raça e classe tem sua própria fusão. O orbe devolve pontos investidos na ficha a partir desta versão. Gastos antigos não têm histórico suficiente para separá-los dos bônus."
+      "Retomar a partida",
+      "O save conserva o vigor e o tempo de recarga restante da técnica T. Saves anteriores seguem compatíveis."
     ],
     [
-      "Contratos de arena",
-      "A ficha informa o nível e a vida do alvo para seu personagem. Os contratos comuns ficam quatro níveis acima de você. Só os marcados como chefes recebem a diferença de seis níveis."
+      "Backup local",
+      "Você pode exportar e restaurar coleções com mais de 5.000 armas. O arquivo pode conter até 12 milhões de caracteres. A restauração também precisa de espaço no navegador para manter a cópia anterior."
     ]
   ]
 }
