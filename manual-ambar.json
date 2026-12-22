@@ -1929,7 +1929,7 @@
         [
           "P",
           "Um caminho para cada estilo",
-          "Raça, Classe e Fusão ganham experiência em acertos, bloqueios e vitórias. Cada árvore-base apresenta dez ramos com dez etapas de dez nós, totalizando mil posições. A fusão usa a raça e a família da classe. Um Orc com Mago, por exemplo, encontra Xamã e a esquiva Transposição do javali."
+          "As 9 raças e 11 classes formam 99 fusões. Acerte golpes, bloqueie e vença combates para evoluir. Cada árvore reúne dez ramos, cada um com dez etapas de dez nós. As classes mantêm suas famílias e subclasses. A fusão acompanha a classe escolhida."
         ],
         [
           "T",
@@ -2383,8 +2383,8 @@
         2,
         [
           "P",
-          "Cinco categorias, seis peças de traje",
-          "Abra Equipamento. Armas, Trajes, Armaduras, Escudos e Acessórios ocupam categorias próprias. Em Trajes, procure elmo, capa, peitoral, braceletes, calças e camisa. O peitoral do traje e a armadura ocupam espaços diferentes."
+          "Sete peças de traje",
+          "Em Equipamento, abra Trajes para trocar elmo, capa, peitoral, braceletes, calças, camisa e botas. As peças do Catálogo usam esses mesmos espaços. A armadura continua separada do peitoral. Para usar uma peça guardada, retire-a do baú."
         ],
         [
           "P",
@@ -2483,7 +2483,7 @@
         [
           "N",
           "CATÁLOGO GERAL • K",
-          "Pesquise pelo nome ou código e filtre por tipo e rank. Os itens gerados têm valores próprios. Confira a ficha da unidade encontrada. Uma entrada no catálogo não significa que a peça está na mochila."
+          "Busque pelo nome ou código. Selecione a técnica e use T em combate. Confira na ficha o custo em mana ou vigor e o tempo de recarga. Os itens comprados na vila têm um botão Usar. Peças SSS+ do Catálogo custam 720.000 de ouro."
         ]
       ]
     ],
