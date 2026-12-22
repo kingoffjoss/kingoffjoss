@@ -1,4 +1,4 @@
-name: Validar grupo de 20 no Chrome
+name: Validar IA e níveis
 on:
   push:
     branches: [testes/partida-v297]
@@ -21,88 +21,87 @@ jobs:
           node-version: 22
       - name: Preparar navegador
         run: |
-          npm install --no-save playwright@1.56.1 peer@1.0.2 peerjs@1.5.5
+          npm install --no-save playwright@1.56.1
           google-chrome --version
       - name: Verificar ataques e encontros no Chrome
         run: |
-          curl -fsSL --retry 3 https://raw.githubusercontent.com/kingoffjoss/kingoffjoss/7828abf6bbc32172f6e3478e5b8a6249e4555c36/reinos2946.html -o game.html
+          mkdir evidencias
           curl -fsSL "https://raw.githubusercontent.com/kingoffjoss/kingoffjoss/7828abf6bbc32172f6e3478e5b8a6249e4555c36/reinos2946.html" -o /tmp/testar.html
           cat > teste.cjs <<'JS'
-          const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('fs');
-          const {PeerServer}=require('peer');
-          const pause=t=>new Promise(r=>setTimeout(r,t));
-          const N=20,base='http://127.0.0.1:8010/kingoffjoss/',origin='https://kingoffjoss.github.io/kingoffjoss/',cache=new Map();
-          let compiled;const pages=[],errors=[];
-          async function asset(r){
-           const name=r.request().url().split('?')[0].slice(base.length);
-           if(compiled&&name==='reinos2946.html')return r.fulfill({contentType:'text/html; charset=utf-8',body:compiled});if(!cache.has(name))cache.set(name,(async()=>{
-            if(name==='reinos2946.html'&&fs.existsSync('game.html'))return {contentType:'text/html; charset=utf-8',body:fs.readFileSync('game.html')};
-            let res=await fetch(origin+name+'?qa='+Date.now());return {contentType:res.headers.get('content-type')||'application/octet-stream',body:Buffer.from(await res.arrayBuffer()),status:res.status}
-           })());
-           return r.fulfill(await cache.get(name))
-          }
-          const all=(f,arg)=>Promise.all(pages.map(p=>p.evaluate(f,arg)));
-          const click=(p,id)=>p.evaluate(id=>{let b=document.getElementById(id);if(!b||b.disabled)throw Error('indisponível '+id);b.click()},id);
-          async function until(label,f){
-           for(let i=0;i<90;i++){if(await f())return;await pause(330)}
-           console.log('DIAG',label,JSON.stringify(await all(()=>['status291','count291','hint330','readyCount330'].map(id=>document.getElementById(id)?.textContent))).slice(0,480));throw Error(label)
-          }
-          (async()=>{
-           PeerServer({host:'127.0.0.1',port:9000,path:'/peer',allow_discovery:false});
-           const browser=await chromium.launch({channel:'chrome',args:['--disable-webgl','--disable-dev-shm-usage','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows']});
-           const prepare=async i=>{
-            const page=pages[i]=await browser.newPage({viewport:{width:720,height:500},deviceScaleFactor:.5});
-            page.on('pageerror',e=>{if(errors.length<4)console.log('ERRO',i,e.stack.slice(0,420));errors.push(e.message)});
-            page.on('console',e=>{if(/^DIAG/.test(e.text())&&i===0)console.log(e.text().slice(0,210))});
-            page.on('dialog',d=>d.type()==='confirm'?d.accept():d.dismiss());
-            await page.addInitScript(()=>{const write=Document.prototype.write;Document.prototype.write=function(...args){if(args[0]?.includes("function actorRead339")&&args[0].length>7000000)window.htmlTest=args[0];return write.apply(this,args)};let raf=requestAnimationFrame.bind(window);window.requestAnimationFrame=f=>f.name==='loop'?1:raf(f)});
-            await page.route(base+'**',asset);page.on('console',e=>{if(i===0&&/WebSocket|peerjs|ws:\/\//i.test(e.text()))console.log('DIAG',e.text().slice(0,210))})
-            await page.goto(base+'reinos2946.html',{waitUntil:'domcontentloaded',timeout:90000});
-            await page.waitForSelector('#folk296',{state:'attached',timeout:55000});
-            if(!i){compiled=await page.evaluate(()=>window.htmlTest);console.log("CASO HTML compilado",compiled?.length)}
-            await page.addScriptTag({path:'node_modules/peerjs/dist/peerjs.min.js'});
-            await page.evaluate(()=>{window.Peer=class extends window.Peer{constructor(id){super(id||{host:'127.0.0.1',port:9000,path:'/peer',secure:false,debug:2,config:{iceServers:[]}},id?{host:'127.0.0.1',port:9000,path:'/peer',secure:false,config:{iceServers:[]}}:undefined)}}});
-            await page.evaluate(name=>{let f=document.querySelector('#birth'),input=f.elements[0];input.value=name;input.dispatchEvent(new Event('input',{bubbles:true}));{document.querySelector('#folk296').value='1';document.querySelector('#class299').value='mage'}f.requestSubmit()},'Lira'+i);
-          await page.waitForFunction(()=>running&&!!player,null,{polling:150,timeout:35000});
+          const {chromium}=require('playwright');
           
-            await page.evaluate(i=>{player.level=i?i+1:20;player.xp=0;player.xpNeed=player.level*100;player.invuln=999;document.getElementById('group294').click()},i);
-           };
-           await prepare(0);const h=pages[0];await click(h,'make291');await until('criar',()=>h.evaluate(()=>document.querySelector('#code291').textContent.length===8));
-           console.log('CASO sala criada');
-           for(let i=1;i<N;i+=4){await Promise.all(Array.from({length:Math.min(4,N-i)},(_,j)=>prepare(i+j)));console.log('CASO clientes prontos',pages.length)}
-           const guests=pages.slice(1);
-           let code=await h.evaluate(()=>document.querySelector('#code291').textContent);
-           for(let i=0;i<N-1;i+=4){
-            await Promise.all(guests.slice(i,i+4).map(p=>p.evaluate(code=>{document.querySelector('#room291').value=code;document.querySelector('#join291').click()},code)));
-            await until('entrar '+i,()=>h.evaluate(n=>parseInt(document.querySelector('#count291').textContent)>=n,Math.min(N,i+5)))
+          (async()=>{
+           const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows']});
+           let failed=0;
+           const pair=Number(process.env.PAIR);for(let r=pair%6;r<pair%6+1;r++){
+           const original=browser.newPage.bind(browser);browser.newPage=async opts=>{const p=await original(opts);await p.addInitScript(()=>{let raf=requestAnimationFrame.bind(window);window.requestAnimationFrame=f=>{if(f.name==='loop'){window.tickTest339=f;return 1}return raf(f)}});return p};const page=await browser.newPage({viewport:{width:970,height:690}});
+           page.setDefaultTimeout(120000);
+           page.on('pageerror',e=>{console.log('ERRO',e.stack.slice(0,350));failed++});page.on('console',e=>{if(/^(CASO|DIAG)/.test(e.text()))console.log(e.text().slice(0,380));else if(e.type()==='error'||e.type()==='warning'&&/recupera|falha|Error|ReferenceError/i.test(e.text()))console.log('ERRO',e.text().slice(0,260))});
+           page.on('dialog',d=>d.type()==='confirm'?d.accept():d.dismiss());
+           try{
+           await page.route('**/reinos2946.html',route=>route.fulfill({path:'/tmp/testar.html',contentType:'text/html'}));
+           await page.goto('https://kingoffjoss.github.io/kingoffjoss/reinos2946.html');await page.waitForSelector('#folk296',{state:'attached',timeout:55000});
+           await page.evaluate(name=>{let f=document.querySelector('#birth'),input=f.elements[0];input.value=name;input.dispatchEvent(new Event('input',{bubbles:true}));if(name!=='1635'){document.querySelector('#folk296').value='1';document.querySelector('#class299').value='mage'}f.requestSubmit()},'Lira');
+           await page.waitForFunction(()=>running&&!!player,null,{polling:150,timeout:35000});
+           const get=f=>page.evaluate(f);
+           await get(()=>{
+            startDungeon(0);const z=trail24;Object.assign(player,z.groups[0].at);advance24();player.invuln=500;
+            const e=enemies[0],c=ec17(e),check=(v,m)=>{if(!v)throw Error(m)};
+            z.walls=[];z.props=[];obstacles=[];Object.assign(e,{x:440,y:400});Object.assign(player,{x:620,y:400});
+            focus346(e,.05);player.y+=23;focus346(e,.16);
+            check(volleyAim346(e,180,0)>Math.atan2(23,180),'antecipação');
+            c.cool=0;e.role299=c.role='arqueiro';c.wind=0;e.form316=0;e.air316=false;enemies=[e];
+            tickEnemies17(.03);check(c.wind>0&&c.attack===2,'preparação do tiro '+JSON.stringify([c.role,c.attack,c.wind,c.cool]));let angle=c.angle;
+            player.y-=80;tickEnemies17(.08);check(c.angle===angle,'mira corrigida durante o golpe');
+            console.log('CASO mira antecipada e direção fixa');
+            c.wind=0;c.cool=0;c.attack=0;let o={...e,x:e.x+18};enemies=[e,o];let k=ec17(o);Object.assign(k,{attack:1,wind:.46,track346:{target:player}});c.role='pesado';
+            check(formation346(e,c,.016,55,0,55,1)&&c.cool>0,'coordenação');
+            c.role='arqueiro';obstacles=[{x:e.x-48,y:e.y,r:14}];let y=e.y;check(formation346(e,c,.03,69,0,69,1)&&e.y!==y,'desvio');
+            console.log('CASO formação e saída lateral');obstacles=[];bossTelegraphs=[];
+            Object.assign(e,{isBoss:true,skin322:5,teleCd:0,hp:e.maxHp*.30,x:440,y:400});enemies=[e];Object.assign(c,{cool:0,phase:3,round317:1,wind:0,attack:0});Object.assign(player,{x:486,y:400});
+            tickEnemies17(.02);check(bossTelegraphs.length===1&&bossTelegraphs[0].r===94,'ruptura');let mark=bossTelegraphs[0];
+            player.x=690;check(mark.x===440&&mark.timer>=.89,'aviso');c.round317=4;
+            check(counter346(e,c,238)&&bossTelegraphs[1].r===66,'interceptação');
+            console.log('CASO chefe em fase 3, aviso de ruptura e interceptação');
+           });
+           await get(()=>{
+            const check=(ok,msg)=>{if(!ok)throw Error(msg)};
+            const verify=(name,needBoss=false)=>{
+             let live=enemies.filter(e=>e.hp>0);
+             check(live.length>0&&(!needBoss||live.some(e=>e.isBoss)),name+' sem inimigos '+live.map(e=>e.name));
+             for(let e of live)check(e.level===player.level+(e.isBoss?6:4)&&e.hp<=e.maxHp&&e.dmg>0,name+' '+e.name+' nv '+e.level+' HP '+e.hp+' / '+e.maxHp);
+             console.log('CASO '+name+' · nv '+player.level+' / '+[...new Set(live.map(e=>e.level))].join(','))
+            };
+            const commands=[...document.scripts].map(e=>e.textContent).join(' ');
+            for(let s of ['shared345(e,r[38])','anchor345:player.level','shared345(e,s.anchor345','fieldLevel345();','window.manualPad345?.(edge,right)'])check(commands.includes(s),'trecho '+s);
+            const ready=()=>{enemies=[];inVillage=true;dungeonMode=null;trail24=null;arenaMode=endlessMode=false;coast295=0;atlas27=null;quest299=null};
+            const wave=()=>{let z=trail24,g=z.groups[z.step];Object.assign(player,g.at);advance24()};
+            ready();startDungeon(0);wave();verify('Cripta');
+            let e=enemies[0];e.hp=Math.floor(e.maxHp*.43);let ratio=e.hp/e.maxHp,h=e.maxHp,d=e.dmg;let fall=enemies.at(-1);if(e!==fall)fall.hp=0;
+            gainXp(player.xpNeed);verify('Subida em luta');
+            check(e.hp/e.maxHp<=ratio+.00001&&e.hp/e.maxHp>=ratio-.02&&e.maxHp>h&&e.dmg>d,'proporção de vida');
+            if(e!==fall)check(fall.hp===0,'reviveu');
+            let stable=[e.hp,e.maxHp,e.dmg].join();for(let i=0;i<120;i++)fieldLevel345();check(stable===[e.hp,e.maxHp,e.dmg].join(),'efeito acumulado');
+            ready();unlockedBiomes=20;player.level=20;player.xp=0;player.xpNeed=2000
+            for(let i=0;i<DUNGEONS.length;i++){
+             ready();startDungeon(i);dungeonMode.room=DUNGEONS[i].rooms;spawnDungeonRoom();
+             let idx=trail24.groups.findIndex(g=>g.mobs.some(e=>e.isBoss));check(idx>=0,'chefe ausente '+i)
+             trail24.step=idx;wave();verify(DUNGEONS[i].name,true);
+             let boss=enemies.find(e=>e.isBoss);let c=ec17(boss);focus346(boss,.05);bossTelegraphs=[];signature322(boss,c);check(bossTelegraphs.length>0&&bossTelegraphs.every(p=>Number.isFinite(p.x+p.y+p.r+p.timer)),'marcas inválidas '+i);c.phase=2;c.round317=2;check(counter346(boss,c,170),'reação '+i);
+            }
+            ready();startArenaMatch();fieldLevel345();verify('Guardião da Arena',true)
+            ready();spawnEndlessWave();fieldLevel345();verify('Infinito',true)
+            ready();send322({wave:2,i:0});verify('Defesa da vila',true)
+            ready();sail295(2,true);lord299(quest299);verify('Jade',true)
+            ready();Object.assign(player,{x:hall324.x,y:hall324.y});challenge326();verify('Portal 21',true);
+            let king=enemies.find(e=>e.lord326);king.hp=king.maxHp/2;ascend326(king);check(king.form326===2,'forma 2');gainXp(player.xpNeed);verify('Segunda forma',true);
+            check(king.hp===king.maxHp/2,'transição da vida')
+            ready();player.level=999;spawnWave(true);for(let e of enemies)scale242(e);verify('Limite',true)
+           });
+           }catch(e){failed++;console.log('FALHOU',r,e.stack.slice(0,470));console.log('FOTO9:'+(await page.screenshot({type:'jpeg',quality:53}).catch(()=>Buffer.alloc(0))).toString('base64'))}
+           finally{await page.close()}
            }
-           console.log('CASO conexões WebRTC',await h.evaluate(()=>document.querySelector('#count291').textContent));
-           await h.evaluate(()=>document.querySelector('#pick330').value='0');await click(h,'invite330');
-           await until('convite',async()=>(await all(()=>!document.querySelector('#accept330').hidden&&!document.querySelector('#accept330').disabled)).slice(1).every(Boolean));
-           await Promise.all(guests.map(p=>click(p,'accept330')));
-           await until('prontos',()=>h.evaluate(()=>!document.querySelector('#launch330').disabled));
-           await click(h,'launch330');await until('expedição',async()=>(await all(()=>!!window.party294.here330())).every(Boolean));
-           console.log('CASO masmorra',await h.evaluate(()=>[dungeonMode,DUNGEONS[0].name,trail24.groups.map(g=>g.mobs.length)]));await pause(1800);
-           const spawn=()=>h.evaluate(()=>{let z=trail24;Object.assign(player,z.groups[z.step].at);advance24();fieldLevel345()});
-           const read=()=>all(()=>enemies.filter(e=>e.hp>0).map(e=>[e.partyId,e.isBoss?1:0,e.level,e.hp,e.maxHp,e.skin322]));
-           const same=async(label,lv,boss=false)=>{
-            let states;
-            try{await until(label,async()=>{states=await read();return states[0].length&&states.every(s=>JSON.stringify(s)===JSON.stringify(states[0]))})}
-            catch(e){console.log('DIAG',JSON.stringify(states.slice(0,3)));throw e}
-            const s=states[0];assert(s.every(a=>a[2]===lv+(a[1]?6:4)&&a[3]>0&&a[3]<=a[4]));if(boss)assert(s.some(a=>a[1]));
-            console.log('CASO',label,states.length,JSON.stringify(s));return s
-           };
-           await spawn();await h.evaluate(()=>{for(let i=0;i<14;i++)tickEnemies17(.016)});let a=await same('início',20);
-           const hit=async id=>{const diffs=await all(id=>{let e=enemies.find(o=>o.partyId===id);const hp=e.hp;if(party294.guest330())party294.damage(e,3);else damageEnemy(e,3);return hp-e.hp},id);await until('dano de 20',()=>h.evaluate(([id,loss])=>party294.threats346(enemies.find(e=>e.partyId===id)).filter(a=>a[1]>0).length===20,[id,diffs[0]]));await pause(900);console.log('CASO contribuições únicas',await h.evaluate(id=>party294.threats346(enemies.find(e=>e.partyId===id)).filter(a=>a[1]>0).length,id))};
-           await hit(a[0][0]);let b=await same('golpes',20);assert(b[0][3]<=a[0][3]-57);
-           await h.evaluate(()=>gainXp(player.xpNeed));let c=await same('nível',21);assert(c[0][4]>b[0][4]&&c[0][3]/c[0][4]<=b[0][3]/b[0][4]+.00001);
-           for(let i=1;i<await h.evaluate(()=>DUNGEONS[0].rooms);i++){
-            await h.evaluate(()=>{enemies=[];trail24.step=trail24.groups.length;trail24.active=false;trail24.seal=null;party294.floor330()});
-            await until('sala '+i,async()=>(await all(()=>dungeonMode.room)).every(x=>x===i+1));await pause(700)
-           }
-           await h.evaluate(()=>{trail24.step=trail24.groups.findIndex(g=>g.mobs.some(e=>e.isBoss))});await spawn();
-           let d=(await same('chefe',21,true)).find(a=>a[1]);await hit(d[0]);let e=(await same('chefe ferido',21,true)).find(a=>a[1]);assert(e[3]<=d[3]-57);
-           assert.equal(errors.length,0);await browser.close();process.exit(0)
-          })().catch(e=>{console.error('FALHOU',e.stack.slice(0,880));process.exit(1)})
+           await browser.close();if(failed)process.exitCode=1
+          })().catch(e=>{console.error(e);process.exit(1)})
           JS
           node teste.cjs
