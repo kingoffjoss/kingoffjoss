@@ -20,6 +20,10 @@
     [
       "Alquimia",
       "Se a vida e a mana estiverem cheias, a comida não gasta recursos. O elixir exige mana faltando. Use a bomba ao alcance de um inimigo vivo."
+    ],
+    [
+      "Celular",
+      "Toque em Poderes ou Combate para alternar a barra inferior. Deslize a barra ou use a seta para ver mais atalhos. Abra o menu ao lado de Mochila para acessar o mapa, o grupo e a guilda."
     ]
   ]
 }
