@@ -1,0 +1,62 @@
+name: Validar aventuras e navegação ilustra344
+on:
+  push:
+    branches: [testes/partida-v297]
+    paths: [.github/workflows/ilustra344.yml]
+permissions:
+  contents: read
+jobs:
+  chromium:
+    strategy:
+      fail-fast: false
+      matrix:
+        pair: [1]
+    env:
+      PAIR: ${{ matrix.pair }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 19
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Preparar navegador
+        run: |
+          npm install --no-save playwright@1.56.1 sharp@0.34.3
+          google-chrome --version
+      - name: Verificar navegação da torre no Chrome
+        run: |
+          mkdir evidencias
+          cat > teste.cjs <<'JS'
+          const {chromium}=require('playwright');
+          
+          (async()=>{
+           const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows']});
+           let failed=0;
+           const pair=Number(process.env.PAIR);for(let r=pair%6;r<pair%6+1;r++){
+           const original=browser.newPage.bind(browser);browser.newPage=async opts=>{const p=await original(opts);await p.addInitScript(()=>{let raf=requestAnimationFrame.bind(window);window.requestAnimationFrame=f=>{if(f.name==='loop'){window.tickTest339=f;return 1}return raf(f)}});return p};const page=await browser.newPage({viewport:{width:1280,height:800}});
+           page.setDefaultTimeout(120000);
+           page.on('pageerror',e=>{console.log('ERRO',e.stack.slice(0,350));failed++});page.on('console',e=>{if(/^(CASO|DIAG)/.test(e.text()))console.log(e.text().slice(0,380));else if(e.type()==='error'||e.type()==='warning'&&/recupera|falha|Error|ReferenceError/i.test(e.text()))console.log('ERRO',e.text().slice(0,260))});
+           page.on('dialog',d=>d.type()==='confirm'?d.accept():d.dismiss());
+           try{
+           await page.goto('https://kingoffjoss.github.io/kingoffjoss/jogar.html');await page.waitForSelector('#folk296',{state:'attached',timeout:55000});
+           await page.evaluate(name=>{let f=document.querySelector('#birth'),input=f.elements[0];input.value=name;input.dispatchEvent(new Event('input',{bubbles:true}));if(name!=='1635'){document.querySelector('#folk296').value='1';document.querySelector('#class299').value='mage'}f.requestSubmit()},'Lira');
+           await page.waitForFunction(()=>running&&!!player,null,{polling:150,timeout:35000});
+           const shot=async n=>{await page.waitForTimeout(300);console.log('FOTO'+n+':'+(await require('sharp')(await page.screenshot()).resize(864,540).jpeg({quality:73}).toBuffer()).toString('base64'))};
+           const read=async n=>console.log('GUI '+n+' '+JSON.stringify(await page.evaluate(()=>[...document.querySelectorAll('dialog[open],#inv-content')].filter(e=>e.getClientRects().length).map(e=>e.innerText).join(' ').replace(/\s+/g,' ').slice(0,5500))));
+           await page.evaluate(()=>{tickTest339(performance.now());player.order334.measured=true;player.order334.grade=4});await shot(1);
+           await page.evaluate(()=>toggleInventory());await shot(2);
+           for(let tab of await page.evaluate(()=>[...document.querySelectorAll('#tabs14 [data-tab14]')].map(e=>e.dataset.tab14))){
+           try{await page.evaluate(t=>setInvTab(t),tab);await read(tab);if(tab==='pets')await shot(3)}catch(e){console.log("DIAG",e.message)}
+           }
+           await page.evaluate(()=>toggleInventory());
+           for(let [n,fn] of [[4,()=>map323()],[5,()=>document.getElementById('book333').click()],[6,()=>custom326()],[7,()=>{openInterior20('valeria');guild335.open()}],[8,()=>{openInterior20('gate13');interior20.y=116;interactInterior20()}],[9,()=>document.querySelector('#dest13 [data-go="0"]').click()],[10,()=>{document.querySelector('#dest13 [data-go="begin"]').click();tickTest339(performance.now())}]]){
+            try{await page.evaluate(fn);await read('s'+n);await shot(n)}catch(e){console.log("DIAG",n,e.message)}
+            if(n<8)await page.evaluate(()=>{document.querySelectorAll("dialog[open]").forEach(d=>d.close());closeMenus();if(interior20.active)closeInterior20()})
+           }
+           }catch(e){failed++;console.log('FALHOU',r,e.stack.slice(0,470));console.log('FOTO9:'+(await page.screenshot({type:'jpeg',quality:53}).catch(()=>Buffer.alloc(0))).toString('base64'))}
+           finally{await page.close()}
+           }
+           await browser.close();if(failed)process.exitCode=1
+          })().catch(e=>{console.error(e);process.exit(1)})
+          JS
+          node teste.cjs
