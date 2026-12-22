@@ -2,7 +2,7 @@ name: Validar IA e níveis
 on:
   push:
     branches: [testes/partida-v297]
-    paths: [.github/workflows/IA e níveis.yml]
+    paths: [.github/workflows/grupo346.yml]
 permissions:
   contents: read
 jobs:
