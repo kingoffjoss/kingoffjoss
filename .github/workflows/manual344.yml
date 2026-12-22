@@ -1,0 +1,41 @@
+name: Validar manual do jogador em PDF
+on:
+  push:
+    branches: [testes/partida-v297]
+    paths: [.github/workflows/manual344.yml]
+permissions:
+  contents: read
+jobs:
+  manual:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: ce9cde21cd3d8f4375f10fa6c4d43d3ef148d451
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /manual-reinos-de-ambar.pdf
+      - name: Validar páginas, imagens e limites de impressão
+        run: |
+          true
+          python -m pip install --quiet pymupdf
+          python - <<'PY'
+          import pymupdf as pdf,base64
+          d=pdf.open("manual-reinos-de-ambar.pdf")
+          assert len(d)==7 and not d.is_repaired
+          for i,p in enumerate(d):
+              rows=p.get_text("dict")["blocks"]
+              assert len(p.get_links())==1
+              assert all(x not in p.get_text().lower() for x in ["1635","rei do eclipse","conta secreta","personagem secreto","@gmail"])
+              for block in rows:
+                  if block["type"]!=0:continue
+                  for line in block["lines"]:
+                      for s in line["spans"]:
+                          x,y,r,b=s["bbox"]
+                          if r>556 or x<36:print("DIAG margem",i+1,round(r),s["text"])
+              pix=p.get_pixmap(matrix=pdf.Matrix(.68,.68))
+              print("CASO pagina",i+1,len(p.get_text()),len(p.get_images()),"imagens")
+              print("FOTO"+str(i+1)+":"+base64.b64encode(pix.tobytes("jpg",jpg_quality=78)).decode())
+          PY
