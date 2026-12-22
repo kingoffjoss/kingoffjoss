@@ -1,25 +1,25 @@
 {
-  "arquivo": "reinos2949.html",
+  "arquivo": "reinos2950.html",
   "novidades": [
     [
-      "Baús e fusão",
-      "Armas guardadas contam como suas. O baú clássico prioriza as que faltam. Nos baús por categoria, uma repetida rende ouro. A fusão também considera o baú pessoal."
+      "Fogo em grupo",
+      "Quando um aliado incendeia um inimigo, a queimadura causa dano ao longo do tempo para o grupo inteiro. O dano conta para quem aplicou o efeito."
     ],
     [
-      "Forja",
-      "Para refinar, equipe uma arma ou manopla. Os punhos temporários que aparecem após uma derrota não gastam ouro nem minério na forja."
+      "Masmorras",
+      "Paredes não interrompem o veneno nem permitem que um monstro congelado ande. Armadilhas desarmadas continuam inativas ao retomar a sala."
     ],
     [
-      "Equipamentos",
-      "Trocar peças muda os limites de vida e mana. A troca não recupera pontos gastos. Se o novo limite for menor, os pontos atuais ficam limitados a ele."
+      "Chefes",
+      "Ao continuar uma luta, os círculos de ataque reaparecem com o tempo que restava. Saia da área marcada antes do impacto."
     ],
     [
-      "Continuar a partida",
-      "A técnica C e a pancada de escudo mantêm a recarga restante. A barreira e os efeitos de combate, como veneno, queimadura e congelamento, continuam pelo tempo que faltava ao salvar."
+      "Gemas",
+      "Ao proteger o equipamento em casa ou na hospedaria, você também salva a posição das gemas. Renove a proteção para registrar os encaixes de uma partida antiga."
     ],
     [
-      "Poção de vida",
-      "O número verde mostra quantos pontos de vida a poção realmente recuperou."
+      "Nível 999",
+      "A barra fica cheia e mostra Nível máximo. Se o pergaminho não puder ensinar uma magia nesse nível, ele permanece na mochila."
     ]
   ]
 }
