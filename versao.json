@@ -1,25 +1,25 @@
 {
-  "arquivo": "reinos2946.html",
+  "arquivo": "reinos2947.html",
   "novidades": [
     [
-      "Atenção à mira",
-      "Arqueiros e outros atiradores de masmorra antecipam sua corrida. Espere o início do disparo e mude de direção. Se você bloquear a rota de fuga, eles podem escapar pela lateral."
+      "Trajes e armas",
+      "Elmos, peitorais, luvas, calças, capas e botas do Catálogo vão para Trajes. Peças antigas migram ao carregar a partida. Cada classe pode empunhar os modelos básicos correspondentes ao treino. O material influencia o alcance e o dano das armas."
     ],
     [
-      "Ataques em sequência",
-      "Dois combatentes próximos podem alternar golpes contra o mesmo alvo. Depois do primeiro ataque, confira se o segundo inimigo já prepara o próximo."
+      "Técnicas do Catálogo",
+      "Abra K e selecione uma técnica. Use T em combate. Cura também alcança aliados próximos na masmorra em grupo. Invocação chama um espírito que acompanha você e ataca por tempo limitado. O grimório continua separado."
     ],
     [
-      "Ruptura e Interceptação",
-      "A partir da segunda fase, o guardião pode atacar ao redor de si ou marcar o caminho que você percorre. Na terceira, procure uma segunda marca antes de voltar."
+      "Itens e proteção",
+      "Use a chave perto de um baú fechado na fase. A bomba atinge inimigos próximos. A runa protege o refino e o amuleto reduz o dano recebido. Remova queimadura e veneno com antídoto. Troque relíquias por ouro na vila."
     ],
     [
-      "Quem está na mira",
-      "Na masmorra em grupo, distância e dano influenciam a escolha do alvo. O anfitrião continua como referência para o nível de todos os inimigos. Monstros ficam quatro níveis acima e chefes, seis."
+      "Pontos e fusões",
+      "Cada combinação de raça e classe tem sua própria fusão. O orbe devolve pontos investidos na ficha a partir desta versão. Gastos antigos não têm histórico suficiente para separá-los dos bônus."
     ],
     [
-      "Vida compartilhada",
-      "Todos os golpes atingem a mesma barra. A sala descarta atualizações antigas para que um pacote atrasado não desfaça o dano já exibido. Abra Grupo na vila e escolha Entrar juntos quando todos estiverem prontos."
+      "Contratos de arena",
+      "A ficha informa o nível e a vida do alvo para seu personagem. Os contratos comuns ficam quatro níveis acima de você. Só os marcados como chefes recebem a diferença de seis níveis."
     ]
   ]
 }
