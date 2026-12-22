@@ -41,18 +41,8 @@ jobs:
            await page.goto('https://kingoffjoss.github.io/kingoffjoss/jogar.html');await page.waitForSelector('#folk296',{state:'attached',timeout:55000});
            await page.evaluate(name=>{let f=document.querySelector('#birth'),input=f.elements[0];input.value=name;input.dispatchEvent(new Event('input',{bubbles:true}));{document.querySelector('#folk296').value='1';document.querySelector('#class299').value='mage'}f.requestSubmit()},'Lira');
            await page.waitForFunction(()=>running&&!!player,null,{polling:150,timeout:35000});
-           
-           let a=await page.evaluate(()=>{
-           const data={};
-           for(let k of 'renderCatalog25 catalogDetail25 catalogIndex25.size prevDetail20 acquireCatalog20 useRelic20 useTechnique20 catalogueGear20 addStatPoint rewardEnemy progress20 refreshGearStats queryCatalog25 armory320 damageEnemy beforeHeavyDamage20 doAttack wardrobeUI320 sellPrice normalizeWeapon grantKit15 brief322 validEquipment328 unbind328 gearCost grant13 awardKill order334.gear jobs340.tick jobs340.cast move328 startArenaMatch gear28 equipWeapon learnRandomSpell spawnWave'.split(' ')){try{data[k]=String(eval(k))}catch{}}
-           let s=Array.from(document.scripts,x=>x.textContent).sort((a,b)=>b.length-a.length)[0];
-           for(let [k,start,len] of [['tree','const evolve333=',45000],['gear','const slots320=',11700],['battle','function useTechnique20(',4200],['world','function loop(now)',12000],['tech','const jobs340=',9000],['foe','function mentor336(',4400]]){let i=s.indexOf(start);data[k]=s.slice(i,i+len)}
-           for(let key of ['enemyDamage17','damageEnemy','catalogId','statPoints','worn320','p.worn320','wardrobe320[','catalogIndex25','catalog25','grid340','v20.tech','isArena','contract20','e.isBoss','e.kind===','e.skin322','skeleton340','effect340','statCost','c.effects','buff20','status17','rollMapEvent','claim327','baseStats','personal','player.stats[']){
-            let lines=s.split('\n');data['matches'+key]=lines.flatMap((l,j)=>{let i=l.indexOf(key);return i===-1||l.length>30000?[]:[[j+1,l.slice(Math.max(0,i-70),i+100)]]}).slice(0,60)
-           }
-           data.variants=['MG','HB','EQ','IT','MS'].map(k=>Array.from(new Set(queryCatalog25('',k).map(r=>r[4]))).slice(0,50));return data});
-           for(let s of JSON.stringify(a).match(/.{1,3800}/gu))console.log("DATA "+s)
-           
+           const a=await page.evaluate(()=>{let s=Array.from(document.scripts,x=>x.textContent).sort((a,b)=>b.length-a.length)[0],o={};for(let [k,r,m] of [['hit','function damageEnemy(e, rawDmg',5100],['boot','let [helmet320',12800],['inventory','function wearStrip20b',1700],['act','function update(dt)',4300],['it','function addStatPoint(',1800],['end','function useRelic20(',2300],['quest','function setup24(',1800]]){o[k]=s.slice(s.indexOf(r),s.indexOf(r)+m)}
+           o.txt=s.split('\n').filter(l=>l.length<5500&&/v20\b|discovered\.includes|Atributo|effects\[|statPoints|\.kind===.slime|isArena|skeleton340|kit321|function fieldLevel345|isPaused=function|wardrobe320|321.*(boot|shoe)|jump15\(\)|jobs340\.current\(\)\?\.key|catalogId|current\(\).+\.job340|^function chest|^function .*Ches|reset.*stat/i.test(l)).map(l=>l.slice(0,550));o.names=Array.from({length:20},(_,i)=>[0,348,498,499].map(n=>queryCatalog25('','EQ')[i*500+n].slice(1,7)));return o});for(let s of JSON.stringify(a).match(/.{1,3800}/gu))console.log('DATA '+s)
            }catch(e){failed++;console.log('FALHOU',r,e.stack.slice(0,470));console.log('FOTO9:'+(await page.screenshot({type:'jpeg',quality:53}).catch(()=>Buffer.alloc(0))).toString('base64'))}
            finally{await page.close()}
            }
