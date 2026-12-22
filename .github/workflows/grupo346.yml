@@ -1,0 +1,58 @@
+name: Validar regras de combate e salas
+on:
+  push:
+    branches: [testes/partida-v297]
+    paths: [.github/workflows/grupo346.yml]
+permissions:
+  contents: read
+jobs:
+  chromium:
+    strategy:
+      fail-fast: false
+      matrix:
+        pair: [1]
+    env:
+      PAIR: ${{ matrix.pair }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 19
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Preparar navegador
+        run: |
+          npm install --no-save playwright@1.56.1
+          google-chrome --version
+      - name: Verificar regras de combate no Chrome
+        run: |
+          mkdir evidencias
+          cat > teste.cjs <<'JS'
+          const {chromium}=require('playwright');
+          
+          (async()=>{
+           const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows']});
+           let failed=0;
+           const pair=Number(process.env.PAIR);for(let r=pair%6;r<pair%6+1;r++){
+           const original=browser.newPage.bind(browser);browser.newPage=async opts=>{const p=await original(opts);await p.addInitScript(()=>{let raf=requestAnimationFrame.bind(window);window.requestAnimationFrame=f=>{if(f.name==='loop'){window.tickTest339=f;return 1}return raf(f)}});return p};const page=await browser.newPage({viewport:{width:970,height:690}});
+           page.setDefaultTimeout(120000);
+           page.on('pageerror',e=>{console.log('ERRO',e.stack.slice(0,350));failed++});page.on('console',e=>{if(/^(CASO|DIAG)/.test(e.text()))console.log(e.text().slice(0,380));else if(e.type()==='error'||e.type()==='warning'&&/recupera|falha|Error|ReferenceError/i.test(e.text()))console.log('ERRO',e.text().slice(0,260))});
+           page.on('dialog',d=>d.type()==='confirm'?d.accept():d.dismiss());
+           try{
+           await page.goto('https://kingoffjoss.github.io/kingoffjoss/jogar.html');await page.waitForSelector('#folk296',{state:'attached',timeout:55000});
+           await page.evaluate(name=>{let f=document.querySelector('#birth'),input=f.elements[0];input.value=name;input.dispatchEvent(new Event('input',{bubbles:true}));if(name!=='1635'){document.querySelector('#folk296').value='1';document.querySelector('#class299').value='mage'}f.requestSubmit()},'Lira');
+           await page.waitForFunction(()=>running&&!!player,null,{polling:150,timeout:35000});
+           const data=await page.evaluate(()=>{
+           const o={};for(let k of ['previousTickEnemies20','walkEnemy17','tickEnemy316','squad316','bossPattern17','tickEnemies17','ec17','attack17','wind17','blocked24','damageEnemy','setup24','label242','advance24','beginAttack17','think316','strike17','reign326','enemyShot17','party294','signature322','tickStatuses17','pressure330','duel26','moveEnemy17','sight316','trap316','tick316','takeDamage','receiveDamage17']){
+           try{let f=eval(k);o[k]=typeof f==='function'?f.toString():Object.keys(f)}catch{}}
+           let ss=Array.from(document.scripts,x=>x.textContent);
+           o.sources=ss.map(t=>[t.length,t.indexOf('function actorRead339'),t.indexOf("const LIMIT"),t.slice(0,50)]);
+           let s=ss.find(q=>q.includes('function actorRead339'));if(s){let pos=s.indexOf('function actorRead339');o.party=s.slice(Math.max(pos-63000,0),pos+50000)}
+           return o});
+           for(let [k,v] of Object.entries(data))for(let chunk of JSON.stringify(v).match(/.{1,4700}/g))console.log('REF'+k+' '+chunk)
+           }catch(e){failed++;console.log('FALHOU',r,e.stack.slice(0,470));console.log('FOTO9:'+(await page.screenshot({type:'jpeg',quality:53}).catch(()=>Buffer.alloc(0))).toString('base64'))}
+           finally{await page.close()}
+           }
+           await browser.close();if(failed)process.exitCode=1
+          })().catch(e=>{console.error(e);process.exit(1)})
+          JS
+          node teste.cjs
