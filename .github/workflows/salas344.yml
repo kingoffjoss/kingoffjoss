@@ -26,7 +26,7 @@ jobs:
       - name: Verificar navegação da torre no Chrome
         run: |
           mkdir evidencias
-          curl -fsSL "https://raw.githubusercontent.com/kingoffjoss/kingoffjoss/3881ac7cadf27b88e63723f93d281241340adc60/reinos2944.html" -o /tmp/testar.html
+          curl -fsSL "https://raw.githubusercontent.com/kingoffjoss/kingoffjoss/9bebd5a527475f11de837c3678aef9acd4b7fee5/reinos2944.html" -o /tmp/testar.html
           cat > teste.cjs <<'JS'
           const {chromium}=require('playwright');
           
