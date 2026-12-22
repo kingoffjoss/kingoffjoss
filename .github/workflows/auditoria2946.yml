@@ -43,30 +43,29 @@ jobs:
            await page.evaluate(name=>{let f=document.querySelector('#birth'),input=f.elements[0];input.value=name;input.dispatchEvent(new Event('input',{bubbles:true}));{document.querySelector('#folk296').value='1';document.querySelector('#class299').value='mage'}f.requestSubmit()},'Lira');
            await page.waitForFunction(()=>running&&!!player,null,{polling:150,timeout:35000});
            
-           const res=await page.evaluate(()=>{
-           const agg=(items,fn)=>{let a={};for(let item of items){let k=fn(item);a[k]=(a[k]||0)+1}return a};
-           const summary=a=>[a.length,new Set(a.map(e=>e[0])).size,new Set(a.map(e=>norm25(e[1]).trim())).size,a.filter(e=>!e[0]||!e[1]||e.some(x=>/undefined|NaN/.test(x))).length];
-           let o={build:document.title,cats:{},stats:summary(CATALOG25),index:catalogIndex25.size,lists:{},audit:{}};
-           for(let k in CAT25){
-            let a=queryCatalog25('',k);o.cats[k]={n:summary(a),samples:[a[0],a.at(-1)],r:agg(a,r=>r[2]),f:agg(a,r=>r[3]),cols:agg(a,r=>r.length),min:Math.min(...a.map(r=>need20(r))),max:Math.max(...a.map(r=>need20(r))),same:a.filter(r=>row20(r[0])!==r).length};
-            if(k==='EQ'){let g=a.map(catalogueGear20);o.gear=agg(g,z=>z.type);o.kind=agg(g,z=>z.item.kind||z.type);o.gearBad=g.filter(z=>!z.item.id||!Number.isFinite(z.item.cost)||z.type==='weapon'&&!(z.item.dmg>0&&z.item.range>0)).length}
-           }
-           for(let k of 'WEAPON_CATALOG ARMOR_CATALOG SHIELD_CATALOG ACCESSORY_CATALOG SPELL_CATALOG GEM_CATALOG GEM_GRADES MOUNT_CATALOG PET_TYPES DUNGEONS TALENT_TREES TREE17 CLASS_IDS classes races jobs340.table powers299 kits10 types14 moves317 royal318 relics320 hosts322 VILLAGE_NPCS towns27 ports295 borough325 sites316 caves340 grid340 wardrobe320 stable338 relic337 trials336 guild335 order334 evolve333 jobs340 chests recipes ranks masterSkills338'.split(' ')){
-           try{let a=eval(k);o.lists[k]=Array.isArray(a)?[a.length,a.slice(0,k==='SPELL_CATALOG'?16:4).map(x=>JSON.stringify(x).slice(0,110))]:Object.keys(a).slice(0,32)}catch{}}
-           let w=wardrobe320;o.suit=[summary(w.map(a=>[String(a.id),a.name])),agg(w,a=>slots320[a.slot]),agg(w,a=>a.rank)];
-           o.base=WEAPON_CATALOG.map(a=>[a.id,a.name,a.kind,a.classes]);o.quests={};
-           const src=document.scripts[1].textContent;
-           o.arrays=[...new Set(Array.from(src.matchAll(/^(?:const|let|var)\s+(\w+)\s*=\s*(?:\[|Array\.from|\{)/gm),m=>m[1]))].flatMap(k=>{try{let a=eval(k);return a&&Object.keys(a).length>2?[[k,Object.keys(a).length]]:[]}catch{return []}});
-           if(window.readTreeQA){
-            const {groups,headers,all,node,data}=window.readTreeQA;data();
-            o.tree=groups.map((a,i)=>[headers[i],a.length,all(i).length,a.map(b=>b.title)]);
-            let names=new Set(),error=[],tot=0,active=0,bad=0;
-            for(let b of groups.flat())for(let i=0;i<1000;i++){try{let n=node(b,i);if(!n.name||/undefined|NaN/.test(n.name+n.desc))bad++;names.add(n.name);tot++;if(n.active)active++}catch(e){if(error.length<3)error.push(e.message);break}}
-            o.nodes={tot,active,bad,names:names.size,error}
-           }
-           return o});
-           for(let l of JSON.stringify(res).match(/.{1,4100}/gu))console.log('DATA '+l)
-           console.log("CASO versão",res.build,"acervo",res.stats);
+           const out=await page.evaluate(()=>{
+            let data={},check=(key,fn)=>{try{data[key]=fn()??true}catch(e){data[key]='ERRO '+e.stack.slice(0,200)}};
+            check('birth',()=>[player.id,player.level,player.hp,player.maxMp,player.spells.length,player.lives327,player.weapons.length,player.owned320?.length,document.querySelector('#folk296').options.length]);
+            check('dash',()=>{let c=pc17(),s=c.stamina;player.aimAngle=0;doDash();let a=[s,c.stamina,player.dashVx,player.dashVy];player.dashTimer=0;jump15();a.push(c.air15);resetAir15();return a});
+            check('guild',()=>{let npc=VILLAGE_NPCS.find(e=>e.id==='valeria');player.x=npc.x;player.y=npc.y;openInterior20('valeria');let a=[order334.here(),order334.measure(),player.rank,player.maxMp,player.spells.length];interior20.active=false;closeMenus();return a});
+            check('inventory',()=>{toggleInventory();let a=[];for(let b of document.querySelectorAll('#inv-modal button[id^=tab-]')){b.click();let t=document.querySelector('#inv-content').innerText;a.push([b.id,t.length,/undefined|NaN/.test(t),invTab])}closeMenus();return a});
+            check('store',()=>{let a=homes326().find(shelter327),w=player.equippedWeapon;if(!a)return homes326().length;Object.assign(interior20,{active:true,npc:a});let z=[move328(false,'weapons',w),player.equippedWeapon.id,move328(true,'weapons',w),player.weapons.some(v=>v.id===w.id)];interior20.active=false;closeMenus();return z});
+            check('extras',()=>[Object.entries(stable338.gear).map(([k,v])=>[k,v.length]),relic337.sets.flatMap(x=>x.items).length,order334.ranks,guild335.list.length,jobs340.table.map(q=>[q.key,q.skill]),typeof guild335.list,ACHIEVEMENTS.length,typeof wings334]);
+            check('shops',()=>{let a=[];for(let place=0;place<borough325.length;place++)for(let shop325=0;shop325<4;shop325++)for(let tier=0;tier<2;tier++)a.push(...offerings325({shop325,place},tier));return [a.length,...['weapon','clothes','armor','shield'].map(k=>[k,new Set(a.filter(t=>t.kind===k).map(q=>q.item.id)).size]),Array.from(new Set(a.map(e=>e.kind)))]});
+            player.level=999;player.gold=3000000;player.maxMp=player.mp=25000;player.maxHp=2500;player.hp=2300;player.order334.measured=true;player.order334.grade=8;
+            check('hands',()=>{let k=player.id;player.id='kaelen';let list=WEAPON_CATALOG.filter(q=>canEquip(q));let [w,u]=list.filter(q=>hands15(q)===1),v=list.find(q=>hands15(q)===2);player.weapons=list.map(normalizeWeapon);equipWeapon(w.id);let shield=SHIELD_CATALOG.find(q=>canEquip(q));equipGear('shield',shield.id);let res=[!!player.equippedShield];secondary15(u.id);res.push(!!left15(),!!player.equippedShield);equipWeapon(v.id);equipGear('shield',shield.id);res.push(!!left15(),!!player.equippedShield);player.id=k;return res});
+            check('caps',()=>{let results=[];for(let family of new Set(queryCatalog25('','EQ').map(r=>r[3]))){let r=queryCatalog25('','EQ').find(r=>r[3]===family);let q=catalogueGear20(r),key='equipped'+q.type[0].toUpperCase()+q.type.slice(1);if(q.type==='weapon'||q.type==='shield')continue;acquireCatalog20(r[0]);results.push([family,q.type,player[key]?.id,pickWorn()])}function pickWorn(){return player.worn320.join()}return results});
+            check('save',()=>{let prev=player.equippedArmor?.id;player.gold=123456;let ok=saveGame();let n=readSave().length;player.gold=11;continueSavedGame();return [ok,n,player.gold,prev,player.equippedArmor?.id,player.level,player.spells.length]});
+            check('gearprice',()=>{let list=queryCatalog25('','EQ'),arr=list.filter(q=>isNaN(numeric20(q[6],NaN)));return [arr.length,arr[0],catalogueGear20(arr.at(-1)).item.cost]});
+            check('items',()=>{let a=[];for(let f of new Set(queryCatalog25('','IT').map(r=>r[3]))){let row=queryCatalog25('','IT').find(r=>r[3]===f),id=row[0];player.hp=500;player.mp=5;let read=()=>({...player.mats,...player.chestInv,hp:player.hp,mp:player.mp,scrolls:player.scrolls,tomes:player.tomes});let pre=read();acquireCatalog20(id);useRelic20(id);let after=read();a.push([f,Object.keys(after).filter(k=>after[k]!==pre[k])])}return a});
+            check('contract',()=>{let q=queryCatalog25('','MS');acquireCatalog20(q[0][0]);fieldLevel345();let e=enemies[0];return [q.filter(r=>r[1].includes('[BOSS]')).length,e.name,e.kind,e.isBoss,e.level,e.hp,e.maxHp]});
+            check('actions',()=>{let a=[];for(let k of ['MG','HB'])for(let r of [queryCatalog25('',k)[0],queryCatalog25('',k).at(-1),...queryCatalog25('',k).filter(r=>/^Cura|^Invoca/.test(r[3])).filter((r,i)=>i%200===0)]){let c=pc17();c.stamina=200;TECH_COOL20.delete(player);player.mp=19000;player.hp=100;let x=projectiles.length,y=slashArcs.length;acquireCatalog20(r[0]);let ok=useTechnique20();a.push([r[0],r[3],ok,19000-player.mp,200-c.stamina,player.hp-100,projectiles.length-x,slashArcs.length-y])}return a});
+            check('capsMana',()=>['MG','HB'].map(k=>queryCatalog25('',k).filter(r=>numeric20(r[6])!==Math.min(65,10+Math.max(0,RANK25.indexOf(r[2]))*5)).length));
+            check('tree',()=>[readTreeQA.groups.map(a=>a.length),evolve333.dashTime.toString().slice(0,100)]);
+            check('portal',()=>{let a=[];for(let i=0;i<8;i++){enemies=[];inVillage=true;dungeonMode=null;trail24=null;arenaMode=endlessMode=false;coast295=0;atlas27=null;quest299=null;unlockedBiomes=20;startDungeon(i);for(let j=1;j<=DUNGEONS[i].rooms;j++){dungeonMode.room=j;spawnDungeonRoom();let z=trail24;let g=z.groups.at(-1);z.step=z.groups.length-1;Object.assign(player,g.at);advance24();fieldLevel345();a.push([i,j,enemies.length,enemies.some(e=>e.isBoss),enemies.every(e=>e.hp>0&&Number.isFinite(e.hp+e.maxHp+e.x+e.y+e.dmg)&&e.level===999+(e.isBoss?6:4))]);for(let n=0;n<6;n++)tickEnemies17(.016)}}return a});
+            return data});
+           for(let l of JSON.stringify(out).match(/.{1,4100}/gu))console.log('DATA '+l);
+           console.log('CASO',Object.keys(out).length)
            
            }catch(e){failed++;console.log('FALHOU',r,e.stack.slice(0,470));console.log('FOTO9:'+(await page.screenshot({type:'jpeg',quality:53}).catch(()=>Buffer.alloc(0))).toString('base64'))}
            finally{await page.close()}
