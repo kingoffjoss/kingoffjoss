@@ -4108,7 +4108,7 @@
         [
           "P",
           "Use o terreno",
-          "Observe o piso antes de cruzar. Salte as barreiras baixas, ataque objetos com barra de resistência e esquive através das armadilhas de fogo. Monstros terrestres também podem sofrer dano. Atraia os perseguidores, mas não permaneça no alcance da armadilha."
+          "Observe o piso antes de cruzar. Salte as barreiras baixas, ataque objetos com barra de resistência e esquive através das armadilhas de fogo. Monstros terrestres também podem sofrer dano. Atraia os perseguidores, mas não permaneça no alcance da armadilha. Os atiradores antecipam sua corrida e procuram uma saída lateral quando ficam encurralados. Troque de direção depois que eles mirarem. Dois inimigos corpo a corpo podem alternar golpes. Observe o segundo antes de contra-atacar."
         ],
         [
           "T",
@@ -4217,7 +4217,7 @@
         [
           "N",
           "ECONOMIZE UMA ESQUIVA",
-          "Nos padrões em duas partes, tente evitar a primeira marca caminhando. Guarde 20 de vigor para a segunda. Se estiver encurralado, interrompa o combo e procure uma diagonal livre."
+          "A partir da segunda fase, os guardiões podem alternar a técnica principal com Ruptura ou Interceptação. Saia do círculo em volta do chefe ou mude a direção da corrida. Na terceira fase, confira se ficou outra marca no caminho. Guarde 20 de vigor para a esquiva."
         ]
       ]
     ],
@@ -4573,7 +4573,7 @@
         [
           "P",
           "Distribua a equipe",
-          "Um jogador pode segurar os inimigos menores enquanto outro ataca o chefe. Também é possível concentrar os golpes no mesmo alvo. Observe a vida dos aliados na tela, as marcas do chefe e o posicionamento de quem precisa de cura."
+          "Na masmorra, os monstros ficam quatro níveis acima do anfitrião e os chefes, seis. A vida máxima acompanha o grupo. Os inimigos podem mudar de alvo conforme a distância e o dano de cada jogador. Se atrair o chefe, deixe espaço para os aliados escaparem das marcas."
         ],
         [
           "T",
