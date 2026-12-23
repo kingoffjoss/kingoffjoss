@@ -5048,6 +5048,28 @@
           "Novos retratos, adereços e mantas de viagem. Os menus seguem o acabamento em bronze e âmbar do inventário."
         ]
       ]
+    ],
+    [
+      "Celular",
+      "Interface no celular",
+      "Toque e orientação.",
+      [
+        [
+          "P",
+          "Mochila",
+          "Deslize sobre os itens para ver as fileiras seguintes. Toque em um item para abrir a ficha. Use as setas abaixo da grade para mudar de página."
+        ],
+        [
+          "P",
+          "Partida",
+          "O mapa e os comandos têm espaços próprios. Ao virar o aparelho de lado, os avisos ficam entre os dados do personagem e os atalhos. As mensagens breves ocupam por instantes a faixa do objetivo."
+        ],
+        [
+          "P",
+          "Missões",
+          "Toque em Missões sob os dados do personagem para consultar o quadro completo."
+        ]
+      ]
     ]
   ],
   "imagens": {
