@@ -4935,6 +4935,23 @@
           "Reúna até 20 jogadores em Grupo. Escolha times de até 10 contra 10 ou cada um por si. Com todos na versão atual, a arena envia menos dados durante a luta."
         ]
       ]
+    ],
+    [
+      "Equipamento",
+      "Armas longas",
+      "Filtros do inventário e empunhadura.",
+      [
+        [
+          "P",
+          "Armas de fogo",
+          "Em Inventário > Equipamento > Armas, combine os filtros Arma de fogo e Duas mãos para localizar a Carabina, o Mosquete e o Fuzil."
+        ],
+        [
+          "P",
+          "Combate",
+          "A Carabina dispara mais rápido, o Mosquete tem maior dano por tiro e o Fuzil alcança alvos mais distantes. Ao equipar uma delas, o escudo é guardado automaticamente."
+        ]
+      ]
     ]
   ],
   "imagens": {
