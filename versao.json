@@ -1,17 +1,21 @@
 {
-  "arquivo": "reinos2975.html",
+  "arquivo": "reinos2976.html",
   "novidades": [
     [
-      "Casa do seu jeito",
-      "Na porta da sua casa, escolha Mobiliar e melhorar. Troque cinco tipos de móveis e faça duas reformas com ouro."
+      "Câmera com o mouse",
+      "Ative com F8. O cursor fica livre em conversas e menus. Ao voltar à aventura, a câmera retoma o ângulo anterior. Use F8 para desligar."
     ],
     [
-      "Visitas nas vilas",
-      "Autorize visitas no menu da casa. Os vizinhos podem explorar seu interior decorado, com o baú protegido."
+      "Mira automática",
+      "Ataques e magias direcionais miram inimigos visíveis ao alcance. Aponte o mouse para dar prioridade a um alvo. A trava manual do controle continua disponível."
     ],
     [
-      "Quintal e terreno",
-      "Amplie o terreno, tire água do poço, cultive alimentos, crie animais e prepare poções."
+      "Moradoras da casa",
+      "Na porta do imóvel, abra Moradoras da casa. Confirme a compra com ouro ou conceda alforria. Há 3 vagas no chalé, 6 na casa, 10 no solar e 15 na mansão. Use Trocar grupo (R ou R3) para ver até cinco moradoras por vez. A lista é privada."
+    ],
+    [
+      "Objetos quebráveis",
+      "Mire nas barreiras e nos obeliscos da masmorra para quebrá-los. As flechas e magias continuam sujeitas a colisões."
     ]
   ]
 }
