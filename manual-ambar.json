@@ -4891,6 +4891,28 @@
           "Chance base de arma por vitória contra uma criatura comum, elite e chefe de 3%, 8% e 65%. O nível do inimigo limita a patente. S aparece a partir do nível 165, SS a partir de 310 em elites e chefes, SSS e SSS+ a partir de 520 e 800 em chefes."
         ]
       ]
+    ],
+    [
+      "Online",
+      "Mundo de Âmbar",
+      "Conexão, invasões e progresso.",
+      [
+        [
+          "P",
+          "Mundo de Âmbar",
+          "Em Grupo, veja o tipo de conexão, o tempo até a próxima invasão e o resultado das defesas. Entre com sua conta verificada a partir de uma vila."
+        ],
+        [
+          "P",
+          "Conexão",
+          "O mundo compartilhado continua ativo. Um jogador conduz a sala. O servidor dedicado aguarda ativação."
+        ],
+        [
+          "P",
+          "Progresso",
+          "Personagens e inventários continuam no mesmo local. Se o mundo ficar indisponível, você pode jogar a aventura ou abrir uma sala privada."
+        ]
+      ]
     ]
   ],
   "imagens": {
