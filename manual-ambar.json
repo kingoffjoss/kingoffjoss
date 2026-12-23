@@ -5153,6 +5153,23 @@
           "Use o analógico esquerdo, o direcional ou as setas para mover o foco. A ou Enter confirma. B ou Esc volta. Nas listas de opções, confirme para editar, escolha com as setas e confirme novamente. Voltar cancela a alteração."
         ]
       ]
+    ],
+    [
+      "Controles",
+      "Painel de aventura",
+      "Ficha, poderes, missões e abas.",
+      [
+        [
+          "P",
+          "Painel de aventura",
+          "A ficha, a barra de poderes e as missões usam as cores e os ícones do menu de pausa. Toque no painel do herói para consultar seus atributos ou em Missões para abrir o quadro."
+        ],
+        [
+          "P",
+          "Abas do inventário",
+          "RB avança e LB volta. Depois da Forja, RB destaca Mais e o próximo RB abre Habilidades. A ou Enter abre Mais ou recolhe a fileira em Menos. Árvore e Mapa pedem confirmação. No celular, deslize cada fileira para ver as outras abas."
+        ]
+      ]
     ]
   ],
   "imagens": {
