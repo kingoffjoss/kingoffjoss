@@ -4913,6 +4913,28 @@
           "Personagens e inventários continuam no mesmo local. Se o mundo ficar indisponível, você pode jogar a aventura ou abrir uma sala privada."
         ]
       ]
+    ],
+    [
+      "Online",
+      "Combate online",
+      "Conexão, monstros e PvP.",
+      [
+        [
+          "P",
+          "Conexão",
+          "Em salas por retransmissão, o jogo tenta recuperar a conexão por até 12 segundos. A partida continua durante a tentativa. Se a sala fechar, entre de novo com o código."
+        ],
+        [
+          "P",
+          "Combate em grupo",
+          "Acompanhe o voo dos monstros nas masmorras. No Portal 21, observe a guarda, a transformação e os avisos de golpe do Rei Demônio para atacar na hora certa."
+        ],
+        [
+          "P",
+          "Arena",
+          "Reúna até 20 jogadores em Grupo. Escolha times de até 10 contra 10 ou cada um por si. Com todos na versão atual, a arena envia menos dados durante a luta."
+        ]
+      ]
     ]
   ],
   "imagens": {
