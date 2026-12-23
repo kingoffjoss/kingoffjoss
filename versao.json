@@ -1,21 +1,37 @@
 {
-  "arquivo": "reinos2976.html",
+  "arquivo": "reinos2977.html",
   "novidades": [
     [
-      "Câmera com o mouse",
-      "Ative com F8. O cursor fica livre em conversas e menus. Ao voltar à aventura, a câmera retoma o ângulo anterior. Use F8 para desligar."
+      "Vida em casa",
+      "Clique em uma moradora ou use Conversar (J ou L3). Escolha uma tarefa. Na rotina completa ela tira água do poço, cuida dos animais e cultiva a horta a cada 12 segundos de partida."
     ],
     [
-      "Mira automática",
-      "Ataques e magias direcionais miram inimigos visíveis ao alcance. Aponte o mouse para dar prioridade a um alvo. A trava manual do controle continua disponível."
+      "Horta e curral",
+      "Os canteiros começam com trigo e alfafa. Para trocar a cultura, pause a equipe e semeie manualmente. O curral precisa de água e ração. Descanso suspende o trabalho, mas os animais ainda sentem fome."
     ],
     [
-      "Moradoras da casa",
-      "Na porta do imóvel, abra Moradoras da casa. Confirme a compra com ouro ou conceda alforria. Há 3 vagas no chalé, 6 na casa, 10 no solar e 15 na mansão. Use Trocar grupo (R ou R3) para ver até cinco moradoras por vez. A lista é privada."
+      "Mira em primeira pessoa",
+      "Segure o botão direito do mouse e use a roda para alternar entre 1×, 2× e 4×. Clique para atirar ou use 1, 2 e 3 para lançar magias. Solte para voltar à câmera anterior."
     ],
     [
-      "Objetos quebráveis",
-      "Mire nas barreiras e nos obeliscos da masmorra para quebrá-los. As flechas e magias continuam sujeitas a colisões."
+      "Armas de fogo",
+      "Na loja de armas, procure a Carabina, o Mosquete e o Fuzil. Ocupam as duas mãos e guardam o escudo. As pistolas continuam de uma mão."
+    ],
+    [
+      "PvP individual",
+      "Em Grupo, crie ou entre em uma sala. Abra PvP. O anfitrião escolhe uma fase livre. De 2 a 20 jogadores podem entrar sem escolher time. Vence o último de pé ou quem tiver mais eliminações ao fim da rodada."
+    ],
+    [
+      "Voo no PvP livre",
+      "Use R e C, direcional direito e esquerdo ou os botões Subir e Descer para voar com qualquer raça. Observe a altitude e use as coberturas do mapa. Seu progresso de aventura permanece separado."
+    ],
+    [
+      "Forja e cópias",
+      "Em Inventário > Forja e Baús, veja a prévia da fusão ou venda cópias de armas e gemas na vila. Uma cópia compatível garante +1 de refino até +15."
+    ],
+    [
+      "Espólios",
+      "Chance base de arma por vitória contra uma criatura comum, elite e chefe de 3%, 8% e 65%. O nível do inimigo limita a patente. S aparece a partir do nível 165, SS a partir de 310 em elites e chefes, SSS e SSS+ a partir de 520 e 800 em chefes."
     ]
   ]
 }
