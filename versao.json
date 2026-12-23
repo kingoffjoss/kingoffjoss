@@ -1,17 +1,13 @@
 {
-  "arquivo": "reinos2988.html",
+  "arquivo": "reinos2989.html",
   "novidades": [
     [
-      "Jogo pausado",
-      "Os atalhos da pausa estão organizados em Exploração, Personagem, Jornada e Sistema. Salvar e sair fica no rodapé."
+      "Menus de Âmbar",
+      "Os menus seguem o estilo da pausa, com a paisagem do castelo, ícones dourados e um destaque para a ação em foco. Mapas, fichas e grades de itens preservam seus próprios controles."
     ],
     [
       "Navegação",
-      "Use as setas do teclado, o direcional ou o analógico esquerdo nas quatro direções. Na pausa, cada toque ou inclinação move o destaque para o botão vizinho. Solte e incline novamente para dar outro passo."
-    ],
-    [
-      "Confirmar e voltar",
-      "Na pausa, A ou Enter confirma a opção destacada. B ou Esc volta ao jogo. O texto da corrida automática indica o estado da opção, mesmo quando o destaque está em outro botão."
+      "Use o analógico esquerdo, o direcional ou as setas para mover o foco. A ou Enter confirma. B ou Esc volta. Nas listas de opções, confirme para editar, escolha com as setas e confirme novamente. Voltar cancela a alteração."
     ]
   ]
 }

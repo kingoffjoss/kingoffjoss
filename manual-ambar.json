@@ -5136,6 +5136,23 @@
           "Na pausa, A ou Enter confirma a opção destacada. B ou Esc volta ao jogo. O texto da corrida automática indica o estado da opção, mesmo quando o destaque está em outro botão."
         ]
       ]
+    ],
+    [
+      "Controles",
+      "Menus de Âmbar",
+      "Navegação e listas de opções.",
+      [
+        [
+          "P",
+          "Menus de Âmbar",
+          "Os menus seguem o estilo da pausa, com a paisagem do castelo, ícones dourados e um destaque para a ação em foco. Mapas, fichas e grades de itens preservam seus próprios controles."
+        ],
+        [
+          "P",
+          "Navegação",
+          "Use o analógico esquerdo, o direcional ou as setas para mover o foco. A ou Enter confirma. B ou Esc volta. Nas listas de opções, confirme para editar, escolha com as setas e confirme novamente. Voltar cancela a alteração."
+        ]
+      ]
     ]
   ],
   "imagens": {
