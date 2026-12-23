@@ -1,17 +1,13 @@
 {
-  "arquivo": "reinos2984.html",
+  "arquivo": "reinos2985.html",
   "novidades": [
     [
-      "Mochila",
-      "Deslize sobre os itens para ver as fileiras seguintes. Toque em um item para abrir a ficha. Use as setas abaixo da grade para mudar de página."
+      "Movimento",
+      "Deslize o polegar sobre o analógico no canto inferior esquerdo. Mova pouco para andar devagar ou leve até a borda para ganhar velocidade. Solte para parar."
     ],
     [
-      "Partida",
-      "O mapa e os comandos têm espaços próprios. Ao virar o aparelho de lado, os avisos ficam entre os dados do personagem e os atalhos. As mensagens breves ocupam por instantes a faixa do objetivo."
-    ],
-    [
-      "Missões",
-      "Toque em Missões sob os dados do personagem para consultar o quadro completo."
+      "Combate",
+      "Mantenha um dedo no analógico e use outro para atacar, pular ou lançar poderes. O analógico volta ao centro ao pausar ou girar o aparelho."
     ]
   ]
 }
