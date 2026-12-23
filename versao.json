@@ -1,13 +1,17 @@
 {
-  "arquivo": "reinos2968.html",
+  "arquivo": "reinos2969.html",
   "novidades": [
     [
-      "Câmera no controle",
-      "O analógico direito gira a câmera com arco, besta, pistola e cajado sem exigir LT. Mova-o para soltar o alvo."
+      "Mira no controle",
+      "Ajuste a sensibilidade em Controle de jogo. Incline de leve para mirar ou até o fim para girar rápido. R3 prioriza alvos à frente."
     ],
     [
-      "Ataque em movimento",
-      "Segure RT para atacar enquanto recua ou anda de lado mantendo a mira."
+      "Combate aéreo",
+      "A câmera acompanha a subida. As asas respondem às curvas, aos três golpes e à aterrissagem. Use RT para atacar e LT + esquerda para o especial."
+    ],
+    [
+      "Caçada aérea",
+      "Monstros voadores ganham altura e tentam interceptar aventureiros em voo. Mude de direção para desviar."
     ]
   ]
 }
