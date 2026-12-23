@@ -1,0 +1,37 @@
+name: Grupo entre redes da V29.75
+on:
+  push:
+    branches: ['testes/moradias-v2975']
+    paths: ['tests/grupo75.cjs', '.github/workflows/grupo75.yml', 'reinos2975.html']
+permissions:
+  contents: read
+concurrency:
+  group: grupo75
+  cancel-in-progress: true
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    outputs:
+      room: ${{ steps.seed.outputs.room }}
+    steps:
+      - id: seed
+        run: echo "room=$(openssl rand -hex 16)" >> "$GITHUB_OUTPUT"
+  grupo:
+    needs: setup
+    timeout-minutes: 7
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0,1,2,3,4]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: npm install --prefix /tmp/grupo playwright-core@1.56.1
+      - name: Conectar quatro jogadores por máquina
+        run: node tests/grupo75.cjs
+        env:
+          NODE_PATH: /tmp/grupo/node_modules
+          SHARD: ${{ matrix.shard }}
+          ROOM: ${{ needs.setup.outputs.room }}
