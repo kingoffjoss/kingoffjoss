@@ -34,7 +34,7 @@ jobs:
           (async()=>{
            const b=await chromium.launch({channel:'chrome',args:['--disable-webgl','--disable-background-timer-throttling']});
            try{
-            const open=async()=>{
+            const open=async()=>{console.log("Abrir perfil isolado");
              let page=await b.newPage();
              await page.addInitScript(()=>{let raf=requestAnimationFrame.bind(window);window.requestAnimationFrame=f=>f.name==='loop'?1:raf(f)});
              await page.route('http://127.0.0.1:8080/reinos*.html',r=>{let f=r.request().url().split('/').pop();if(f==='reinos2967.html')return r.continue();return r.fetch({url:'https://kingoffjoss.github.io/kingoffjoss/'+f}).then(response=>r.fulfill({response}))});

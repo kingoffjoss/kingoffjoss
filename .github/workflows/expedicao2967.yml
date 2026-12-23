@@ -80,7 +80,7 @@ jobs:
             for(let page of pages){await page.fill('#room291',room.code);await page.evaluate(()=>document.getElementById('join291').click());await sleep(1600)}
            }
            await until('sala completa',()=>parseInt(document.getElementById('count291').textContent)===20,145000);
-           console.log('CASO transporte',await all(()=>document.getElementById('status291').textContent.slice(-18)));if(host){await p.evaluate(()=>document.querySelector('#pick330').value='0');await click('invite330');await check('prontos',()=>!document.querySelector('#launch330').disabled);await click('launch330')}
+           console.log('CASO transporte V29.67',await all(()=>document.getElementById('status291').textContent.slice(-18)));if(host){await p.evaluate(()=>document.querySelector('#pick330').value='0');await click('invite330');await check('prontos',()=>!document.querySelector('#launch330').disabled);await click('launch330')}
            else{await until('convites',()=>!document.querySelector('#accept330').hidden&&!document.querySelector('#accept330').disabled);await all(()=>document.querySelector('#accept330').click())}
            await until('masmorra',()=>!!party294.here330());
            const spawn=()=>p.evaluate(()=>{let z=trail24;Object.assign(player,z.groups[z.step].at);advance24();fieldLevel345()});
