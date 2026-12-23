@@ -2991,7 +2991,7 @@
         [
           "N",
           "VÍNCULO",
-          "Na aba Maestria, confira o nível de vínculo de cada companheiro, até 20. Vença combates com a formação escolhida e acompanhe a evolução antes de trocar de parceiro."
+          "Na aba Maestria, confira o nível de vínculo de cada companheiro, até 100. Lute e cavalgue com a formação escolhida e acompanhe a evolução antes de trocar de parceiro."
         ]
       ]
     ],
@@ -5014,6 +5014,38 @@
           "P",
           "Lojas e templos",
           "Confira o preço e a diferença em relação ao equipamento atual na loja. Na torre, consulte a bênção de cada templo, os chefes, as salas e as recompensas das masmorras antes de entrar."
+        ]
+      ]
+    ],
+    [
+      "Companheiros",
+      "Laços de Âmbar",
+      "Pets, montarias e fusão.",
+      [
+        [
+          "P",
+          "Companheiros",
+          "O vínculo agora vai até o nível 100. O XP anterior é aproveitado. Cada nível acima do primeiro adiciona 1% ao poder dos golpes do companheiro e ao bônus básico de velocidade da montaria. Os bônus antigos do cavaleiro continuam limitados a 20 níveis."
+        ],
+        [
+          "P",
+          "Prática",
+          "Pets e montarias ativos ganham 1 XP por vitória ou 8 contra chefes. Acertos próprios rendem mais 2 XP ou 5 contra chefes. A montaria ganha 2 XP a cada 2 segundos em movimento."
+        ],
+        [
+          "P",
+          "Fusão",
+          "No Inventário, entre em Companheiros e selecione Pets ou Montarias. Use Fundir e depois Combinar em outra espécie adquirida da mesma categoria. O maior poder vence e absorve o XP do outro mais um nível, até 100. Verifique o nome antes de confirmar. O companheiro consumido sai da coleção comum. Seus acessórios ficam guardados para uma nova compra. Proteja os favoritos com a estrela. Companheiros protegidos ou em uso nunca são consumidos."
+        ],
+        [
+          "P",
+          "Mapa",
+          "Abra o mapa com F6. Selecione uma região ou pesquise por nome, bioma ou coordenada. Os filtros destacam vilas, grutas ou biomas. O losango dourado marca sua posição. A linha dourada mostra o destino da viagem e a saída seguinte. As bordas opostas se conectam. No mapa local da vila, selecione uma loja ou imóvel para seguir a seta."
+        ],
+        [
+          "P",
+          "Santuário",
+          "Novos retratos, adereços e mantas de viagem. Os menus seguem o acabamento em bronze e âmbar do inventário."
         ]
       ]
     ]
