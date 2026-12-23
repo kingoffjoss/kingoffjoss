@@ -1,17 +1,13 @@
 {
-  "arquivo": "reinos2962.html",
+  "arquivo": "reinos2963.html",
   "novidades": [
     [
-      "Mapa-múndi · F6",
-      "Abra o Mapa na partida ou na pausa. Veja sua equipe na grade das regiões. O número azul mostra quantos aliados estão na região. Ver área atual mostra as posições locais."
+      "Ouro no baú",
+      "Guarde ou retire qualquer quantia, inclusive todo o ouro de uma vez. Confira os dois saldos na Praça, em casas e em hospedarias."
     ],
     [
-      "Seta azul · Equipe",
-      "Escolha um aliado na lista do mapa ou no painel Equipe. A seta indica a próxima passagem ou a distância até ele. Automático acompanha um aliado próximo. Sem seta desliga o indicador. O resgate continua em vermelho."
-    ],
-    [
-      "Seta dourada · Guilda",
-      "Ao aceitar um contrato, siga a seta até o próximo objetivo. Depois de cumprir as metas, volte a Valéria para receber a recompensa. No mapa, toque no contrato para pausar ou retomar a seta."
+      "Guardar tudo e retirar tudo",
+      "Nas casas e hospedarias, transfira ouro, suprimentos e itens livres de uma só vez, com confirmação. Os equipamentos em uso e vinculados ficam com você."
     ]
   ]
 }
