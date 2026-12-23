@@ -1,13 +1,13 @@
 {
-  "arquivo": "reinos2967.html",
+  "arquivo": "reinos2968.html",
   "novidades": [
     [
-      "Asas nas lojas",
-      "Compre asas para qualquer raça. Pressione B duas vezes e segure o segundo toque para decolar."
+      "Câmera no controle",
+      "O analógico direito gira a câmera com arco, besta, pistola e cajado sem exigir LT. Mova-o para soltar o alvo."
     ],
     [
-      "Combate tático",
-      "Monstros cercam os aventureiros e chefes antecipam deslocamentos. Na masmorra, o XP é dividido pelo dano efetivo."
+      "Ataque em movimento",
+      "Segure RT para atacar enquanto recua ou anda de lado mantendo a mira."
     ]
   ]
 }

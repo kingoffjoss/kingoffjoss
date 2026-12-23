@@ -280,7 +280,7 @@
             ],
             [
               "Esquerdo / direito",
-              "Andar e orientar a câmera. Com arma de mira, use o direito para virar. Segure LT para girar a câmera."
+              "Andar e orientar a câmera. O direito gira a câmera sem exigir LT. Durante o ataque, o esquerdo permite andar de lado mantendo a mira."
             ],
             [
               "A",
@@ -1515,7 +1515,7 @@
         [
           "P",
           "Mire antes de se comprometer",
-          "Use L ou R3 para fixar o alvo fora da vila. Com arco, besta, pistola ou cajado, solte LT e incline o analógico direito na direção desejada. Segurar LT muda a função para girar a câmera. Libere a trava para mirar em outro inimigo."
+          "Use L ou R3 para fixar o alvo fora da vila. Gire a câmera com o analógico direito. Ele também solta o alvo fixado. Com RT pressionado, use o esquerdo para recuar ou andar de lado sem mudar a direção de ataque."
         ],
         [
           "T",
@@ -4649,7 +4649,7 @@
             ],
             [
               "Meu personagem não vira",
-              "Solte a trava de alvo com L ou R3. Em armas de tiro, solte LT e mova o analógico direito. Confira os eixos em Opções."
+              "Solte a trava de alvo com L ou R3. Mova o analógico direito. No corpo a corpo, escolha Girar câmera nas opções de controle. Confira os eixos em Opções."
             ],
             [
               "A interação não funciona",
