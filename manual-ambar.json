@@ -4817,6 +4817,33 @@
           "Vence quem derrubar a outra equipe ou somar mais PV após 90 segundos. Sair da equipe remove seus PV do placar. O anfitrião pode abrir outra rodada. A arena não consome itens ou vidas da aventura e não concede XP nem ouro."
         ]
       ]
+    ],
+    [
+      "Aventura",
+      "Câmera, mira e moradia",
+      "Explore com o mouse e escolha um alvo durante a aventura.",
+      [
+        [
+          "P",
+          "Câmera com o mouse",
+          "Ative com F8. O cursor fica livre em conversas e menus. Ao voltar à aventura, a câmera retoma o ângulo anterior. Use F8 para desligar."
+        ],
+        [
+          "P",
+          "Mira automática",
+          "Ataques e magias direcionais miram inimigos visíveis ao alcance. Aponte o mouse para dar prioridade a um alvo. A trava manual do controle continua disponível."
+        ],
+        [
+          "P",
+          "Moradoras da casa",
+          "Na porta do imóvel, abra Moradoras da casa. Confirme a compra com ouro ou conceda alforria. Há 3 vagas no chalé, 6 na casa, 10 no solar e 15 na mansão. Use Trocar grupo (R ou R3) para ver até cinco moradoras por vez. A lista é privada."
+        ],
+        [
+          "P",
+          "Objetos quebráveis",
+          "Mire nas barreiras e nos obeliscos da masmorra para quebrá-los. As flechas e magias continuam sujeitas a colisões."
+        ]
+      ]
     ]
   ],
   "imagens": {
