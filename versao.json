@@ -1,13 +1,29 @@
 {
-  "arquivo": "reinos2980.html",
+  "arquivo": "reinos2981.html",
   "novidades": [
     [
-      "Armas de fogo",
-      "Em Inventário > Equipamento > Armas, combine os filtros Arma de fogo e Duas mãos para localizar a Carabina, o Mosquete e o Fuzil."
+      "Inventário",
+      "Escolha uma peça na grade para conferir atributos e comparar com o equipamento atual. Use Filtrar para escolher tipo, mãos, rank ou favoritos. O botão com a estrela guarda os favoritos."
     ],
     [
-      "Combate",
-      "A Carabina dispara mais rápido, o Mosquete tem maior dano por tiro e o Fuzil alcança alvos mais distantes. Ao equipar uma delas, o escudo é guardado automaticamente."
+      "Nível das armas",
+      "Cada arma começa no nível 1 e chega até 100. Um golpe confirmado vale 2 XP ou 5 contra um chefe. Cada nível acrescenta 1% ao dano do golpe. Acertar vários inimigos com o mesmo golpe conta uma vez."
+    ],
+    [
+      "Fusão por absorção",
+      "Na Forja, escolha duas armas e revise o resultado antes de confirmar. A de maior golpe conserva a identidade e o refino. Ela absorve o XP da outra e sobe pelo menos um nível, até 100. A arma consumida desaparece. Favoritas e armas em uso são protegidas. A transmutação de três armas da mesma patente é uma receita separada."
+    ],
+    [
+      "Controle",
+      "Use as setas ou o analógico esquerdo para navegar. Na grade, A usa a ação principal, X compara e Y abre filtros. LB e RB trocam abas. O analógico direito gira o herói e B volta."
+    ],
+    [
+      "Celular",
+      "Toque em um item e confira os detalhes antes de equipar. Toque em Herói para ver o personagem e arraste para girar."
+    ],
+    [
+      "Oficina e magia",
+      "As abas Forja e Grimório ficam no topo. Abra a Árvore para evoluir habilidades. Para guardar ou retirar ouro e itens, abra o baú pessoal dentro de uma casa ou hospedaria."
     ]
   ]
 }
