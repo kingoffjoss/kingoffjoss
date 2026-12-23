@@ -4691,6 +4691,38 @@
           "Volte ao abrigo, guarde as peças raras, use Salvar e proteger e aguarde a confirmação da gravação online. Para jogar de novo, use Abrir o jogo no rodapé."
         ]
       ]
+    ],
+    [
+      "Vida online",
+      "Mundo de Âmbar",
+      "Uma jornada compartilhada com moradia particular.",
+      [
+        [
+          "P",
+          "Entrar e voltar",
+          "Entre em uma conta online verificada. Na vila, abra Grupo e escolha Mundo de Âmbar. Quando o último jogador sair, o relógio, a defesa das vilas e o placar ficam registrados. Ao voltar, o jogo calcula o tempo transcorrido."
+        ],
+        [
+          "P",
+          "Se o anfitrião sair",
+          "Aguarde a eleição automática no mundo compartilhado. Uma queda repentina pode levar cerca de um minuto para ser detectada. Expedições interrompidas continuam em modo individual. Reúna o grupo na vila para iniciar outra."
+        ],
+        [
+          "P",
+          "Alameda Norte",
+          "Abra F6 e escolha Lojas e casas. Selecione um endereço para seguir a seta. O chalé número 1 da Praça é seu desde o início. Compre mais uma casa em cada vila com ouro. Confirme a escritura na porta."
+        ],
+        [
+          "P",
+          "Quem vê a casa",
+          "A compra online registra o nome do personagem e o endereço no mapa. Duas pessoas podem morar no mesmo endereço em interiores separados. Cada personagem usa o mesmo baú pessoal em todas as suas casas e hospedarias."
+        ],
+        [
+          "P",
+          "Proteja o progresso",
+          "Use Salvar e proteger para resguardar o que carrega. Espere o aviso de sincronização antes de sair. Se a conexão falhar, mantenha o jogo aberto e exporte uma cópia. Atualizar endereço repete o registro do imóvel."
+        ]
+      ]
     ]
   ],
   "imagens": {
