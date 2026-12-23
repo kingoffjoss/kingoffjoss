@@ -4723,6 +4723,53 @@
           "Use Salvar e proteger para resguardar o que carrega. Espere o aviso de sincronização antes de sair. Se a conexão falhar, mantenha o jogo aberto e exporte uma cópia. Atualizar endereço repete o registro do imóvel."
         ]
       ]
+    ],
+    [
+      "Vida online",
+      "Móveis e visitas",
+      "Monte seu lar na Alameda Norte.",
+      [
+        [
+          "P",
+          "Como decorar",
+          "Em F6, abra Lojas e casas. Siga a rota para seu imóvel e, na porta, escolha Mobiliar e melhorar. O chalé 1 da Praça é gratuito. Cada casa guarda seus próprios móveis."
+        ],
+        [
+          "P",
+          "As escolhas",
+          "Troque a tapeçaria, cama, mesa, estante e iluminação. Confira o saldo antes de confirmar. Voltar a uma peça comprada na mesma casa é grátis. Ver interior mostra o resultado em 3D."
+        ],
+        [
+          "P",
+          "Reformas",
+          "Pague 450 de ouro para o acabamento senhorial. Depois, 1.250 de ouro liberam o acabamento palaciano. O baú e os itens são preservados."
+        ],
+        [
+          "P",
+          "Convidar vizinhos",
+          "As visitas começam fechadas. Com uma conta online verificada, selecione Abrir para visitas. O nome do personagem, endereço e decoração ficam visíveis mesmo com você offline. Fechar para visitas bloqueia novas entradas após a confirmação da rede. Use Sincronizar visitas se necessário."
+        ],
+        [
+          "P",
+          "Visitar",
+          "Procure um endereço com indicação de casa aberta no mapa e escolha Visitar vizinhos na porta. Caminhe com as setas, analógico ou toque. Cada visita mostra a última decoração sincronizada. Baús e missões da casa ficam indisponíveis aos visitantes."
+        ],
+        [
+          "P",
+          "Quintal e terreno",
+          "Na porta de uma casa sua, abra Quintal e terreno. São dois canteiros e uma vaga no curral. Compre mais duas expansões por 300 e 800 de ouro para chegar a seis canteiros e três animais."
+        ],
+        [
+          "P",
+          "Do poço à mesa",
+          "Encha o reservatório gratuitamente, semeie e regue. Após 2 a 4 minutos em jogo, colha três unidades. Galinhas comem trigo. Vacas e ovelhas comem alfafa. Camomila e flor lunar permitem preparar poções de cura, mana e vigor."
+        ],
+        [
+          "P",
+          "Cuidados",
+          "Ovos, leite e lã ficam prontos após cinco minutos de jogo. Recolha e venda no curral. Reponha comida e água antes de acabarem ou o animal pode morrer. Verifique cada quintal a cada 30 minutos ativos. Fora do jogo o tempo não passa."
+        ]
+      ]
     ]
   ],
   "imagens": {
