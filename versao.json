@@ -1,17 +1,17 @@
 {
-  "arquivo": "reinos2970.html",
+  "arquivo": "reinos2971.html",
   "novidades": [
     [
-      "Voo livre",
-      "Segure para cima ou para baixo no direcional. Solte para manter a altitude. No teclado, use Page Up e Page Down."
+      "Voo no celular",
+      "Toque duas vezes em Pular. Segure Subir ou Descer e solte para manter a altura. Toque em Pousar para voltar ao chão."
     ],
     [
-      "Duelo nas nuvens",
-      "No Prado dos moinhos, enfrente a Arraia de safira, a Mariposa de brasa e os chefes Ylva e Auron nas fases 1 e 2."
+      "Asas em movimento",
+      "Fadas, anjos e demônios ajustam as asas, o corpo e as pernas ao subir, planar e frear."
     ],
     [
-      "Contra-ataque",
-      "Desvie de um tiro dos novos voadores mudando de altura. O próximo ataque básico aéreo causa mais 30% de dano no alvo principal por 2,4 s."
+      "Combate aéreo",
+      "O corpo acompanha a preparação, o golpe e a recuperação. Cortes e feixes acompanham a altura do alvo."
     ]
   ]
 }
