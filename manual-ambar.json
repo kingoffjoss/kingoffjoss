@@ -4794,7 +4794,7 @@
         [
           "P",
           "Entre equipado",
-          "Escolha suas armas antes de se inscrever. A arena usa o nível, os atributos, os pontos livres, o equipamento e os recursos da ficha. Confira os dados ao entrar no time. Para atualizar o equipamento antes da partida, saia da equipe e entre novamente."
+          "Escolha suas armas antes de se inscrever. A arena usa o nível, os atributos, os pontos livres, o equipamento e os recursos da ficha. Confira os dados ao entrar no time. Se trocar de armas, mudar os pontos da ficha ou sair da vila, entre de novo na equipe antes da partida."
         ],
         [
           "P",
@@ -4804,12 +4804,12 @@
         [
           "P",
           "Controle padrão",
-          "Use o analógico esquerdo para correr e o direito para mirar. RT ataca, LT defende, A desfere o golpe pesado, X avança e B pula. LB, RB e a seta para cima usam magias."
+          "Use o analógico esquerdo para correr e o direito para mirar. RT ataca, LT defende, A desfere o golpe pesado, X avança e B pula. LB, RB e a seta para cima usam magias. Use Menu no controle ou Esc no teclado para sair."
         ],
         [
           "P",
           "Regra da arena",
-          "Aproxime-se com armas corpo a corpo. Arcos, bestas, pistolas e cajados disparam à distância. A guarda consome vigor e reduz os golpes que chegam de frente. A arena adapta efeitos de magias para a luta entre jogadores."
+          "Aproxime-se com armas corpo a corpo. Arcos, bestas, pistolas e cajados disparam à distância. A guarda consome vigor e reduz os golpes que chegam de frente. A arena adapta efeitos de magias e de habilidades de classe. Técnicas exclusivas da aventura ficam desativadas e não gastam mana."
         ],
         [
           "P",
