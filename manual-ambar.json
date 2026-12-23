@@ -4989,6 +4989,33 @@
           "As abas Forja e Grimório ficam no topo. Abra a Árvore para evoluir habilidades. Para guardar ou retirar ouro e itens, abra o baú pessoal dentro de uma casa ou hospedaria."
         ]
       ]
+    ],
+    [
+      "Equipamento",
+      "Evolução das peças",
+      "Fusão, lojas e templos.",
+      [
+        [
+          "P",
+          "Equipamento",
+          "Armaduras, escudos, acessórios, trajes e gemas evoluem do nível 1 ao 100. O bônus de 1% por avanço incide sobre os atributos da peça, com arredondamento dos pontos inteiros. O rank e o refino não mudam."
+        ],
+        [
+          "P",
+          "Prática",
+          "Acertos com armas treinam os acessórios, os trajes e as gemas ativas. Armaduras e escudos aprendem ao receber ou bloquear golpes. Acertar com o escudo também o fortalece. São 2 XP por ação, ou 5 contra chefes."
+        ],
+        [
+          "P",
+          "Forja",
+          "Em Fusão de equipamentos, escolha a categoria e duas peças. A mais forte preserva seus atributos e recebe a experiência da outra, mais pelo menos um nível até 100. Confira o resultado antes de confirmar. Asas de voo compradas ganham 2 XP a cada 2 segundos de voo em movimento e melhoram a eficiência do vigor. Trajes exigem o mesmo espaço e gemas o mesmo tipo. Itens em uso, favoritos e relíquias protegidas não podem ser consumidos."
+        ],
+        [
+          "P",
+          "Lojas e templos",
+          "Confira o preço e a diferença em relação ao equipamento atual na loja. Na torre, consulte a bênção de cada templo, os chefes, as salas e as recompensas das masmorras antes de entrar."
+        ]
+      ]
     ]
   ],
   "imagens": {
