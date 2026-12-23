@@ -23,12 +23,12 @@
         [
           "P",
           "4   •   Pegue um contrato",
-          "No quadro da guilda, escolha uma missão solo disponível. Leia o contador antes de partir. Se escolher Ronda da ponte, procure quatro inimigos nas trilhas e acompanhe os abates."
+          "Em Missões (F2), abra Disponíveis e aceite uma missão solo. Leia o contador antes de partir. Se escolher Ronda da ponte, procure quatro inimigos nas trilhas e acompanhe os abates."
         ],
         [
           "P",
-          "5   •   Regresse e receba",
-          "Volte ao quadro, encontre a tarefa concluída e receba o prêmio. Use uma casa ou hospedaria para proteger o que trouxe. Antes de entrar na Cripta dos Juramentos, confira a vida, as poções e a arma equipada."
+          "5   •   Receba o prêmio",
+          "Em Missões (F2), abra Entregar e escolha Receber recompensa. Use uma casa ou hospedaria para proteger o que trouxe. Antes de entrar na Cripta dos Juramentos, confira a vida, as poções e a arma equipada."
         ],
         [
           "N",
@@ -815,7 +815,7 @@
     [
       "Personagem",
       "Atributos e vigor",
-      "Heróis, monstros e chefes têm limite de nível 999. No Bosque da Alvorada, indicado para níveis 1 a 10, os monstros vão de 10 a 15 e o guardião de 15 a 20. Acima da faixa, os inimigos continuam acompanhando o herói. No teto, a vida e o dano mantêm o desafio. Consulte as faixas no mapa. O dano leva em conta o nível do inimigo, o tipo de golpe e a defesa do alvo. Por nível, some à recompensa original 6 XP por monstro, 10 por elite e 24 por chefe ou guardião. Combos e bônus podem aumentar esse valor. Em grupo, a parcela depende do dano causado. Treinos e invocações sem recompensa ficam de fora. Os balões sobre os moradores trazem dicas. Entre na Alfaiataria e escolha Loja de skins ou abra a loja pela pausa. Experimente Heróis, Lendas, Moradores, Monstros e Chefes. Cada visual combina um modelo, uma paleta e um adorno. Na cidade, confirme a compra com ouro. Fora dela, use a coleção adquirida. Para retirar o disfarce, escolha Visual original. Em Personalizar personagem, abra Vestuário ou Adornos e escolha Corpo, roupas e acessórios. Em Corpo, misture traços das nove raças e ajuste o tamanho entre 70% e 140%. Em Roupas, escolha Por peça para combinar elmo, costas, peitoral, braceletes, calças, camisa, botas, ombreiras e cinto. Selecione uma parte, escolha a classe e pinte Principal ou Detalhes com a paleta ou o seletor. Em cada uma das nove partes, use Tirar ou Recolocar. As cores ficam guardadas. Uma camada simples cobre o corpo. Durante a partida, abra Meus conjuntos na pausa ou Conjuntos na aba Roupas. Dê um nome à prévia e use Salvar novo. Cada personagem guarda até 12 combinações. Provar mostra o resultado e permite ajustes em Por peça. Vestir aplica a roupa diretamente. Atualizar substitui a combinação pela prévia e Excluir apaga só o conjunto, após confirmação. A lista é salva mesmo se você fechar a prévia. As escolhas de base acompanham o equipamento. As trocas preservam rosto, corpo, inventário e atributos. Restaurar peça remove só aquela alteração. Traje inteiro muda a base e o formato das costas. Usar só o traje de base remove todas as misturas. Confirme com Aplicar visual ou Aplicar à skin. A classe e os bônus são preservados. Em Cores e peças, ajuste asas, brincos e adereços da cabeça. Cada peça aceita cor própria e pode ser ocultada ou mostrada sem perder a cor. A cor automática das asas de Fadas e Demônios segue a roupa ou a paleta da skin. Ocultar asas mantém a capacidade de voar. Com uma skin ativa, aplique as cores à skin antes de sair desse painel. Sua raça, atributos, equipamento e poderes permanecem os mesmos. Na criação, cada raça e sexo conserva ajustes separados durante a escolha. Os inimigos reagem ao combate e os chefes mudam de fala quando perdem vida.",
+      "Heróis, monstros e chefes têm limite de nível 999. No Bosque da Alvorada, indicado para níveis 1 a 10, os monstros vão de 10 a 15 e o guardião de 15 a 20. Acima da faixa, os inimigos continuam acompanhando o herói. No teto, a vida e o dano mantêm o desafio. Consulte as faixas no mapa. O dano leva em conta o nível do inimigo, o tipo de golpe e a defesa do alvo. Ao XP base, some 6 por nível de monstro, 10 de elite ou 24 de chefe nos primeiros 10 níveis. Cada nível seguinte soma 8, 13 ou 26 XP, respectivamente. Combos e bônus podem aumentar esse valor. Em grupo, a parcela depende do dano causado. Treinos e invocações sem recompensa ficam de fora. Os balões sobre os moradores trazem dicas. Entre na Alfaiataria e escolha Loja de skins ou abra a loja pela pausa. Experimente Heróis, Lendas, Moradores, Monstros e Chefes. Cada visual combina um modelo, uma paleta e um adorno. Na cidade, confirme a compra com ouro. Fora dela, use a coleção adquirida. Para retirar o disfarce, escolha Visual original. Em Personalizar personagem, abra Vestuário ou Adornos e escolha Corpo, roupas e acessórios. Em Corpo, misture traços das nove raças e ajuste o tamanho entre 70% e 140%. Em Roupas, escolha Por peça para combinar elmo, costas, peitoral, braceletes, calças, camisa, botas, ombreiras e cinto. Selecione uma parte, escolha a classe e pinte Principal ou Detalhes com a paleta ou o seletor. Em cada uma das nove partes, use Tirar ou Recolocar. As cores ficam guardadas. Uma camada simples cobre o corpo. Durante a partida, abra Meus conjuntos na pausa ou Conjuntos na aba Roupas. Dê um nome à prévia e use Salvar novo. Cada personagem guarda até 12 combinações. Provar mostra o resultado e permite ajustes em Por peça. Vestir aplica a roupa diretamente. Atualizar substitui a combinação pela prévia e Excluir apaga só o conjunto, após confirmação. A lista é salva mesmo se você fechar a prévia. As escolhas de base acompanham o equipamento. As trocas preservam rosto, corpo, inventário e atributos. Restaurar peça remove só aquela alteração. Traje inteiro muda a base e o formato das costas. Usar só o traje de base remove todas as misturas. Confirme com Aplicar visual ou Aplicar à skin. A classe e os bônus são preservados. Em Cores e peças, ajuste asas, brincos e adereços da cabeça. Cada peça aceita cor própria e pode ser ocultada ou mostrada sem perder a cor. A cor automática das asas de Fadas e Demônios segue a roupa ou a paleta da skin. Ocultar asas mantém a capacidade de voar. Com uma skin ativa, aplique as cores à skin antes de sair desse painel. Sua raça, atributos, equipamento e poderes permanecem os mesmos. Na criação, cada raça e sexo conserva ajustes separados durante a escolha. Os inimigos reagem ao combate e os chefes mudam de fala quando perdem vida.",
       [
         [
           "T",
@@ -1066,13 +1066,13 @@
     [
       "Guilda",
       "Quadro de missões",
-      "Acesse o quadro dentro da guilda. A jornada do nível 1 ao 999 integra uma lista de 1.073 missões.",
+      "Após o cadastro, use Missões (F2) ou o quadro da sede. A jornada do nível 1 ao 999 integra uma lista de 1.073 missões.",
       [
         7,
         [
           "P",
           "Aceitar e entregar",
-          "Escolha a patente ou a faixa da Jornada. Selecione Solo, Grupo ou Chefe especial. Confira as tarefas, o ouro, a experiência e os pontos de guilda (PG). Aceite, acompanhe os contadores e volte ao quadro para receber a recompensa."
+          "Escolha a patente ou a faixa da Jornada. Selecione Solo, Grupo ou Chefe especial. Confira as tarefas, o ouro, a experiência e os pontos de guilda (PG). Aceite em Disponíveis, retome em Pausadas e receba em Entregar, mesmo fora da sede."
         ],
         [
           "P",
@@ -1510,7 +1510,7 @@
     [
       "Combate",
       "Mira, defesa e contra-ataque",
-      "O nível dos monstros fica 4 acima do seu. Para chefes, a diferença é de 6 níveis.",
+      "Na faixa recomendada, monstros ficam 5 a 9 níveis acima da referência do grupo e chefes mais 5, até 999.",
       [
         [
           "P",
@@ -4551,7 +4551,7 @@
         [
           "P",
           "3   •   Prepare a missão",
-          "Para cumprir um contrato em grupo, cada participante deve aceitá-lo em seu próprio quadro antes de sair da sede. Confiram se todos têm a região necessária para a masmorra. Combinar o destino pelo chat evita convites para uma área ainda bloqueada."
+          "Para cumprir um contrato em grupo, cada participante deve aceitá-lo em seu próprio quadro antes de iniciar o objetivo. Confiram se todos têm a região necessária para a masmorra. Combinar o destino pelo chat evita convites para uma área ainda bloqueada."
         ],
         [
           "P",
