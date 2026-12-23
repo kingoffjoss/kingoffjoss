@@ -1,17 +1,13 @@
 {
-  "arquivo": "reinos2964.html",
+  "arquivo": "reinos2965.html",
   "novidades": [
     [
-      "Trocas entre aliados",
-      "Em Grupo, abra Trocas na mesma vila para negociar ouro, armas, trajes, equipamentos, gemas e suprimentos. Ambos conferem e confirmam a oferta."
+      "Minhas missões",
+      "Abra Missões na tela de jogo ou use F2. Consulte os objetivos em andamento, as entregas e as missões pausadas."
     ],
     [
-      "Proteção da entrega",
-      "Se a conexão cair durante a entrega, reúnam os mesmos personagens na sala para verificar o resultado."
-    ],
-    [
-      "Promoções da guilda",
-      "O quadro mostra as metas e o desafio do mestre. Entregue três contratos da patente ou cumpra a missão de mérito, alcance o nível e os PG necessários e vença o mestre para subir de patente."
+      "Acompanhar um objetivo",
+      "Escolha Fixar para ver o progresso durante a partida. Quando houver uma rota, a seta indicará o caminho."
     ]
   ]
 }
