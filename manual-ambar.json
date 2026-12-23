@@ -5080,6 +5080,23 @@
           "Mantenha um dedo no analógico e use outro para atacar, pular ou lançar poderes. O analógico volta ao centro ao pausar ou girar o aparelho."
         ]
       ]
+    ],
+    [
+      "Gráficos",
+      "Recuperação do cenário",
+      "Visão e recuperação.",
+      [
+        [
+          "P",
+          "Visual em 3D",
+          "O jogo usa a qualidade 3D alta em todos os aparelhos. As escolhas gráficas de versões anteriores são ignoradas. Use Câmera para mudar o ângulo de visão."
+        ],
+        [
+          "P",
+          "Recuperação",
+          "Quando o navegador interrompe a aceleração gráfica, o jogo mantém a cena em 3D. Se a cena falhar repetidamente, escolha Retomar 3D para tentar de novo. A pausa local não interrompe a partida de outros jogadores."
+        ]
+      ]
     ]
   ],
   "imagens": {

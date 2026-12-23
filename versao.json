@@ -1,13 +1,13 @@
 {
-  "arquivo": "reinos2985.html",
+  "arquivo": "reinos2986.html",
   "novidades": [
     [
-      "Movimento",
-      "Deslize o polegar sobre o analógico no canto inferior esquerdo. Mova pouco para andar devagar ou leve até a borda para ganhar velocidade. Solte para parar."
+      "Visual em 3D",
+      "O jogo usa a qualidade 3D alta em todos os aparelhos. As escolhas gráficas de versões anteriores são ignoradas. Use Câmera para mudar o ângulo de visão."
     ],
     [
-      "Combate",
-      "Mantenha um dedo no analógico e use outro para atacar, pular ou lançar poderes. O analógico volta ao centro ao pausar ou girar o aparelho."
+      "Recuperação",
+      "Quando o navegador interrompe a aceleração gráfica, o jogo mantém a cena em 3D. Se a cena falhar repetidamente, escolha Retomar 3D para tentar de novo. A pausa local não interrompe a partida de outros jogadores."
     ]
   ]
 }
