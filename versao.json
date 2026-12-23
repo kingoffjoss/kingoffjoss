@@ -1,17 +1,17 @@
 {
-  "arquivo": "reinos2969.html",
+  "arquivo": "reinos2970.html",
   "novidades": [
     [
-      "Mira no controle",
-      "Ajuste a sensibilidade em Controle de jogo. Incline de leve para mirar ou até o fim para girar rápido. R3 prioriza alvos à frente."
+      "Voo livre",
+      "Segure para cima ou para baixo no direcional. Solte para manter a altitude. No teclado, use Page Up e Page Down."
     ],
     [
-      "Combate aéreo",
-      "A câmera acompanha a subida. As asas respondem às curvas, aos três golpes e à aterrissagem. Use RT para atacar e LT + esquerda para o especial."
+      "Duelo nas nuvens",
+      "No Prado dos moinhos, enfrente a Arraia de safira, a Mariposa de brasa e os chefes Ylva e Auron nas fases 1 e 2."
     ],
     [
-      "Caçada aérea",
-      "Monstros voadores ganham altura e tentam interceptar aventureiros em voo. Mude de direção para desviar."
+      "Contra-ataque",
+      "Desvie de um tiro dos novos voadores mudando de altura. O próximo ataque básico aéreo causa mais 30% de dano no alvo principal por 2,4 s."
     ]
   ]
 }
