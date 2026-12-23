@@ -1,13 +1,13 @@
 {
-  "arquivo": "reinos2986.html",
+  "arquivo": "reinos2987.html",
   "novidades": [
     [
-      "Visual em 3D",
-      "O jogo usa a qualidade 3D alta em todos os aparelhos. As escolhas gráficas de versões anteriores são ignoradas. Use Câmera para mudar o ângulo de visão."
+      "Trajes",
+      "No Inventário, escolha Trajes e o tipo de peça. Selecione um item na grade para ver nível, experiência e atributos. Use Comparar para experimentar a peça sem alterar o equipamento. No celular, toque em Herói para ver a prévia."
     ],
     [
-      "Recuperação",
-      "Quando o navegador interrompe a aceleração gráfica, o jogo mantém a cena em 3D. Se a cena falhar repetidamente, escolha Retomar 3D para tentar de novo. A pausa local não interrompe a partida de outros jogadores."
+      "Busca e filtros",
+      "Busque pelo nome ou filtre por rank, mochila, loja e favoritos. Em Costas, abra Filtrar para ajustar a aparência e as asas. No controle, mova o direcional na grade, use X para comparar, Y para filtrar e A para equipar ou remover."
     ]
   ]
 }
