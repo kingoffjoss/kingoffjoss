@@ -41,11 +41,11 @@ jobs:
              page.on('pageerror',e=>console.log('ERRO',e.message));
              await page.goto('http://127.0.0.1:8080/reinos2967.html');
              await page.waitForFunction(()=>typeof kingdoms22==='object',null,{timeout:60000});
-             return page
+             await page.evaluate(()=>window.vault332.ready);return page
             };
             const email='test@example.invalid',pass=crypto.randomUUID();
             let a=await open();
-            const login=(p,create)=>p.evaluate(([e,k,c])=>vault332.loginCloud(e,k,c,'none'),[email,pass,create]);
+            const login=(p,create)=>p.evaluate(([e,k,c])=>window.vault332.loginCloud(e,k,c,'none'),[email,pass,create]);
             await login(a,true);
             const codes=await (await fetch('http://127.0.0.1:9099/emulator/v1/projects/demo-ambar/oobCodes')).json();
             let resp=await fetch('http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:update?key=demo',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({oobCode:codes.oobCodes[0].oobCode})});

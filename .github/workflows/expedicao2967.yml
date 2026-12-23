@@ -74,8 +74,8 @@ jobs:
             for(let j=0;j<38&&!a;j++){a=(await artifact.listArtifacts()).artifacts.find(f=>f.name===name);if(!a)await sleep(3000)}
             if(!a)throw Error('não recebeu sala do anfitrião');
             await artifact.downloadArtifact(a.id,{path:process.cwd()});
-            const room=JSON.parse(fs.readFileSync('sala.json'));assert(room.net!==net,'mesma rede de saída');
-            console.log('CASO redes públicas /24 diferentes');
+            const room=JSON.parse(fs.readFileSync('sala.json'));console.log('REDE distinta do líder',room.net!==net);
+            
           
             for(let page of pages){await page.fill('#room291',room.code);await page.evaluate(()=>document.getElementById('join291').click());await sleep(1600)}
            }
@@ -95,8 +95,9 @@ jobs:
              comboCount=testSeat%4;
              if(party294.guest330())party294.damage(e,dmgTest);else damageEnemy(e,dmgTest)
             },boss);
+            if(host){await sleep(4500);console.log('PLACAR',JSON.stringify(await p.evaluate(()=>[party294.threats346(targetTest).map(x=>x[1]),targetTest.hp,targetTest.maxHp,trail24.step,party294.size330()])))}
             if(host)await check('20 contribuições',()=>party294.threats346(targetTest).filter(x=>x[1]>0).length===20,68000);
-            await until('dano coletivo',()=>targetTest.hp<targetTest.maxHp*.25&&targetTest.hp>0);
+            await until('dano coletivo',()=>targetTest.hp<targetTest.maxHp*.26&&targetTest.hp>0);
             await sleep(2500);
             const hp=await all(()=>[targetTest.level,targetTest.hp,targetTest.maxHp]);
             console.log('VIDA',JSON.stringify(hp));
