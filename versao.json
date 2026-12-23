@@ -1,13 +1,13 @@
 {
-  "arquivo": "reinos2990.html",
+  "arquivo": "reinos2991.html",
   "novidades": [
     [
-      "Painel de aventura",
-      "A ficha, a barra de poderes e as missões usam as cores e os ícones do menu de pausa. Toque no painel do herói para consultar seus atributos ou em Missões para abrir o quadro."
+      "Encontros na vila",
+      "Escolha um serviço ao lado do retrato do morador. Use as setas ou o analógico para navegar, A ou Enter para confirmar e B ou Esc para sair."
     ],
     [
-      "Abas do inventário",
-      "RB avança e LB volta. Depois da Forja, RB destaca Mais e o próximo RB abre Habilidades. A ou Enter abre Mais ou recolhe a fileira em Menos. Árvore e Mapa pedem confirmação. No celular, deslize cada fileira para ver as outras abas."
+      "Guilda de Âmbar",
+      "Fale com Valéria para entrar na sede, consultar a patente ou iniciar uma caçada. Leia o quadro dentro da sede para comparar requisitos, objetivos e recompensas dos contratos."
     ]
   ]
 }
