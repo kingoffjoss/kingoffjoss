@@ -1,17 +1,17 @@
 {
-  "arquivo": "reinos2978.html",
+  "arquivo": "reinos2979.html",
   "novidades": [
     [
-      "Mundo de Âmbar",
-      "Em Grupo, veja o tipo de conexão, o tempo até a próxima invasão e o resultado das defesas. Entre com sua conta verificada a partir de uma vila."
-    ],
-    [
       "Conexão",
-      "O mundo compartilhado continua ativo. Um jogador conduz a sala. O servidor dedicado aguarda ativação."
+      "Em salas por retransmissão, o jogo tenta recuperar a conexão por até 12 segundos. A partida continua durante a tentativa. Se a sala fechar, entre de novo com o código."
     ],
     [
-      "Progresso",
-      "Personagens e inventários continuam no mesmo local. Se o mundo ficar indisponível, você pode jogar a aventura ou abrir uma sala privada."
+      "Combate em grupo",
+      "Acompanhe o voo dos monstros nas masmorras. No Portal 21, observe a guarda, a transformação e os avisos de golpe do Rei Demônio para atacar na hora certa."
+    ],
+    [
+      "Arena",
+      "Reúna até 20 jogadores em Grupo. Escolha times de até 10 contra 10 ou cada um por si. Com todos na versão atual, a arena envia menos dados durante a luta."
     ]
   ]
 }
