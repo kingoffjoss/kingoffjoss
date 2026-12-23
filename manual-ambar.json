@@ -4770,6 +4770,53 @@
           "Ovos, leite e lã ficam prontos após cinco minutos de jogo. Recolha e venda no curral. Reponha comida e água antes de acabarem ou o animal pode morrer. Verifique cada quintal a cada 30 minutos ativos. Fora do jogo o tempo não passa."
         ]
       ]
+    ],
+    [
+      "Vida online",
+      "Convites e duelos",
+      "Reúna amigos e dispute a arena em duas equipes.",
+      [
+        [
+          "P",
+          "Convide para a sala",
+          "Abra Grupo e crie uma sala automática ou Entre redes. Use Convidar pelo WhatsApp ou Copiar link. Compartilhe só com os participantes. Qualquer pessoa com o convite poderá entrar enquanto a sala estiver aberta e com vaga."
+        ],
+        [
+          "P",
+          "Entre pelo link",
+          "O convite conecta você ao grupo. Continue sua jornada ou crie seu próprio personagem. Para o mundo persistente, entre com uma conta verificada e vá até uma vila. O convite da tela inicial abre apenas o jogo."
+        ],
+        [
+          "P",
+          "Forme os times",
+          "Na vila, abra Grupo e depois Grupo contra Grupo. Escolha Jade ou Brasa. O anfitrião inicia o duelo com equipes de mesmo tamanho, de 1 contra 1 até 10 contra 10. Quem não escolher equipe pode assistir."
+        ],
+        [
+          "P",
+          "Entre equipado",
+          "Escolha suas armas antes de se inscrever. A arena usa o nível, os atributos, os pontos livres, o equipamento e os recursos da ficha. Confira os dados ao entrar no time. Para atualizar o equipamento antes da partida, saia da equipe e entre novamente."
+        ],
+        [
+          "P",
+          "Controle seu herói",
+          "Mova-se com WASD ou setas. Clique na direção do golpe ou use J para mirar no adversário mais próximo. Use G para defender, Z para golpe pesado, Espaço para pular, Shift para avançar e 1, 2 ou 3 para as magias equipadas. No celular, use o direcional e os botões."
+        ],
+        [
+          "P",
+          "Controle padrão",
+          "Use o analógico esquerdo para correr e o direito para mirar. RT ataca, LT defende, A desfere o golpe pesado, X avança e B pula. LB, RB e a seta para cima usam magias."
+        ],
+        [
+          "P",
+          "Regra da arena",
+          "Aproxime-se com armas corpo a corpo. Arcos, bestas, pistolas e cajados disparam à distância. A guarda consome vigor e reduz os golpes que chegam de frente. A arena adapta efeitos de magias para a luta entre jogadores."
+        ],
+        [
+          "P",
+          "Vitória e revanche",
+          "Vence quem derrubar a outra equipe ou somar mais PV após 90 segundos. Sair da equipe remove seus PV do placar. O anfitrião pode abrir outra rodada. A arena não consome itens ou vidas da aventura e não concede XP nem ouro."
+        ]
+      ]
     ]
   ],
   "imagens": {
