@@ -1,13 +1,17 @@
 {
-  "arquivo": "reinos2961.html",
+  "arquivo": "reinos2962.html",
   "novidades": [
     [
-      "Abertura e teclado",
-      "O jogo ignora eventos sem tecla identificada, inclusive ao digitar o nome do personagem. Use Continuar Jogo Salvo para retomar a jornada."
+      "Mapa-múndi · F6",
+      "Abra o Mapa na partida ou na pausa. Veja sua equipe na grade das regiões. O número azul mostra quantos aliados estão na região. Ver área atual mostra as posições locais."
     ],
     [
-      "Meus conjuntos",
-      "Acesse o guarda-roupa pela pausa para vestir uma das 12 combinações por personagem. Em Roupas, use Tirar ou Recolocar para cada peça."
+      "Seta azul · Equipe",
+      "Escolha um aliado na lista do mapa ou no painel Equipe. A seta indica a próxima passagem ou a distância até ele. Automático acompanha um aliado próximo. Sem seta desliga o indicador. O resgate continua em vermelho."
+    ],
+    [
+      "Seta dourada · Guilda",
+      "Ao aceitar um contrato, siga a seta até o próximo objetivo. Depois de cumprir as metas, volte a Valéria para receber a recompensa. No mapa, toque no contrato para pausar ou retomar a seta."
     ]
   ]
 }
