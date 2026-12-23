@@ -2866,7 +2866,7 @@
               "Unicórnio Astral",
               "5.800",
               "+12% velocidade, +10% crítico, +20% ouro, +2 PV/s",
-              "Coroa boreal · 19 s. Paralisa até seis alvos e renova o vigor."
+              "Coroa boreal · 19 s. Paralisa até seis alvos e recupera todo o vigor."
             ]
           ]
         ],
@@ -4229,7 +4229,7 @@
         [
           "P",
           "Antes de atravessar",
-          "A cidadela tem um único andar. Proteja seus equipamentos, leve poções e escolha uma fonte de recuperação de vigor. Vaelkor, Rei das Vinte Coroas, alterna armas, esquivas, defesa e magia. A passagem de recuo permite voltar à vila."
+          "A cidadela tem um único andar. Proteja seus equipamentos, leve poções e escolha uma fonte de recuperação de vigor. Vaelkor, Rei das Vinte Coroas, alterna armas, esquivas, defesa e magia. A passagem de recuo permite voltar à vila. Em grupo, cada jogador precisa se esquivar dos golpes de Vaelkor e saltar a Maré do Eclipse."
         ],
         [
           "P",
