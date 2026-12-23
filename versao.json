@@ -1,17 +1,13 @@
 {
-  "arquivo": "reinos2979.html",
+  "arquivo": "reinos2980.html",
   "novidades": [
     [
-      "Conexão",
-      "Em salas por retransmissão, o jogo tenta recuperar a conexão por até 12 segundos. A partida continua durante a tentativa. Se a sala fechar, entre de novo com o código."
+      "Armas de fogo",
+      "Em Inventário > Equipamento > Armas, combine os filtros Arma de fogo e Duas mãos para localizar a Carabina, o Mosquete e o Fuzil."
     ],
     [
-      "Combate em grupo",
-      "Acompanhe o voo dos monstros nas masmorras. No Portal 21, observe a guarda, a transformação e os avisos de golpe do Rei Demônio para atacar na hora certa."
-    ],
-    [
-      "Arena",
-      "Reúna até 20 jogadores em Grupo. Escolha times de até 10 contra 10 ou cada um por si. Com todos na versão atual, a arena envia menos dados durante a luta."
+      "Combate",
+      "A Carabina dispara mais rápido, o Mosquete tem maior dano por tiro e o Fuzil alcança alvos mais distantes. Ao equipar uma delas, o escudo é guardado automaticamente."
     ]
   ]
 }
