@@ -1,29 +1,21 @@
 {
-  "arquivo": "reinos2981.html",
+  "arquivo": "reinos2982.html",
   "novidades": [
     [
-      "Inventário",
-      "Escolha uma peça na grade para conferir atributos e comparar com o equipamento atual. Use Filtrar para escolher tipo, mãos, rank ou favoritos. O botão com a estrela guarda os favoritos."
+      "Equipamento",
+      "Armaduras, escudos, acessórios, trajes e gemas evoluem do nível 1 ao 100. O bônus de 1% por avanço incide sobre os atributos da peça, com arredondamento dos pontos inteiros. O rank e o refino não mudam."
     ],
     [
-      "Nível das armas",
-      "Cada arma começa no nível 1 e chega até 100. Um golpe confirmado vale 2 XP ou 5 contra um chefe. Cada nível acrescenta 1% ao dano do golpe. Acertar vários inimigos com o mesmo golpe conta uma vez."
+      "Prática",
+      "Acertos com armas treinam os acessórios, os trajes e as gemas ativas. Armaduras e escudos aprendem ao receber ou bloquear golpes. Acertar com o escudo também o fortalece. São 2 XP por ação, ou 5 contra chefes."
     ],
     [
-      "Fusão por absorção",
-      "Na Forja, escolha duas armas e revise o resultado antes de confirmar. A de maior golpe conserva a identidade e o refino. Ela absorve o XP da outra e sobe pelo menos um nível, até 100. A arma consumida desaparece. Favoritas e armas em uso são protegidas. A transmutação de três armas da mesma patente é uma receita separada."
+      "Forja",
+      "Em Fusão de equipamentos, escolha a categoria e duas peças. A mais forte preserva seus atributos e recebe a experiência da outra, mais pelo menos um nível até 100. Confira o resultado antes de confirmar. Asas de voo compradas ganham 2 XP a cada 2 segundos de voo em movimento e melhoram a eficiência do vigor. Trajes exigem o mesmo espaço e gemas o mesmo tipo. Itens em uso, favoritos e relíquias protegidas não podem ser consumidos."
     ],
     [
-      "Controle",
-      "Use as setas ou o analógico esquerdo para navegar. Na grade, A usa a ação principal, X compara e Y abre filtros. LB e RB trocam abas. O analógico direito gira o herói e B volta."
-    ],
-    [
-      "Celular",
-      "Toque em um item e confira os detalhes antes de equipar. Toque em Herói para ver o personagem e arraste para girar."
-    ],
-    [
-      "Oficina e magia",
-      "As abas Forja e Grimório ficam no topo. Abra a Árvore para evoluir habilidades. Para guardar ou retirar ouro e itens, abra o baú pessoal dentro de uma casa ou hospedaria."
+      "Lojas e templos",
+      "Confira o preço e a diferença em relação ao equipamento atual na loja. Na torre, consulte a bênção de cada templo, os chefes, as salas e as recompensas das masmorras antes de entrar."
     ]
   ]
 }
