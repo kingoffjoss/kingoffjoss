@@ -1,17 +1,17 @@
 {
-  "arquivo": "reinos2998.html",
+  "arquivo": "reinos2999.html",
   "novidades": [
     [
-      "Login pelo iPhone",
-      "Se a janela do Google não voltar, use Cancelar e voltar. A espera também termina automaticamente."
+      "Acesso pelo ícone do iPhone",
+      "Entre com e-mail e senha do jogo. Para configurar uma senha usando Google, entre pelo Safari e abra Meus personagens."
     ],
     [
-      "Acesso alternativo",
-      "Entre com Google pelo Safari. Em Meus personagens, escolha Criar senha do jogo. Use essa senha com o mesmo e-mail na aba Online."
+      "Manter minha conta conectada",
+      "Marque a opção na aba Online antes de entrar. O jogo consulta os personagens da conta ao reabrir no mesmo navegador ou ícone."
     ],
     [
-      "Troca de conta",
-      "Respostas atrasadas de um login cancelado não substituem a conta atual."
+      "Encerrar sessão",
+      "Use Minha conta no menu inicial para sair e interromper o acesso automático."
     ]
   ]
 }
