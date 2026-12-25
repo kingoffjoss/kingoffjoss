@@ -5187,6 +5187,23 @@
           "Fale com Valéria para entrar na sede, consultar a patente ou iniciar uma caçada. Leia o quadro dentro da sede para comparar requisitos, objetivos e recompensas dos contratos."
         ]
       ]
+    ],
+    [
+      "Combate",
+      "Diferença de nível",
+      "Escolha de área e força dos inimigos.",
+      [
+        [
+          "P",
+          "Diferença de nível",
+          "Monstros e chefes de áreas avançadas têm vida e ataque proporcionais à dificuldade da região. Contra um inimigo muito acima do seu nível, seus golpes perdem força."
+        ],
+        [
+          "P",
+          "Escolha da região",
+          "Confira a faixa de nível indicada no mapa. Até 9 níveis de vantagem para criaturas comuns e 14 para chefes, seu dano continua igual. Em grupo, cada atacante usa o próprio nível."
+        ]
+      ]
     ]
   ],
   "imagens": {
