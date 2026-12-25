@@ -1,13 +1,21 @@
 {
-  "arquivo": "reinos2992.html",
+  "arquivo": "reinos2993.html",
   "novidades": [
     [
-      "Diferença de nível",
-      "Monstros e chefes de áreas avançadas têm vida e ataque proporcionais à dificuldade da região. Contra um inimigo muito acima do seu nível, seus golpes perdem força."
+      "Força dos inimigos",
+      "O nível e o tipo do adversário pesam mais no dano e na experiência. Mesmo no nível 999, golpes comuns de frente têm rendimento reduzido contra a guarda inimiga."
     ],
     [
-      "Escolha da região",
-      "Confira a faixa de nível indicada no mapa. Até 9 níveis de vantagem para criaturas comuns e 14 para chefes, seu dano continua igual. Em grupo, cada atacante usa o próprio nível."
+      "Como vencer",
+      "Esquive-se dos avisos de área. Apare de frente no instante do golpe e contra-ataque. Aproveite fraquezas elementais, finalizações e brechas na guarda."
+    ],
+    [
+      "Guilda",
+      "Converse no balcão sem sair da sede. X abre o quadro. LB e RB percorrem as patentes. Selecione a missão e avance à direita para a ação ou desça no celular."
+    ],
+    [
+      "Ranking global",
+      "Abra a Guilda com sua conta online verificada. Participar é opcional. O Top 50 ordena os personagens por nível e percentual de XP. Use Sair do ranking para retirar seu personagem."
     ]
   ]
 }
