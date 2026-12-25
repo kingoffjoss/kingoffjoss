@@ -551,7 +551,7 @@
               "Mago / Feiticeiro",
               "Nova arcana",
               "20 / 10",
-              "Explosão de fogo na área do alvo. Alta potência e baixa defesa."
+              "Exige alvo. Explosão de Fogo na área. Alta potência e baixa defesa."
             ],
             [
               "Ladino / Assassino",
@@ -587,7 +587,7 @@
               "Bruxo / Necromante",
               "Pacto sepulcral",
               "17 / 15",
-              "Drena vida e invoca um esqueleto que ataca durante 10 s."
+              "Drena até 20% da sua vida máxima e invoca um esqueleto por 10 s."
             ],
             [
               "Monge / Lutador",
@@ -1140,7 +1140,7 @@
     [
       "Guilda",
       "Requisitos das promoções",
-      "Entregue 50 dos 60 contratos da patente atual. Só os de patente contam. Abates, chefes e masmorras da tabela são metas opcionais. Atinja o nível e os PG indicados. No quadro, desafie o mestre. A vitória promove automaticamente. Treino e caçada não promovem.",
+      "50 contratos da patente, nível, PG e vitória sobre o mestre.",
       [
         [
           "T",
@@ -1165,8 +1165,8 @@
             ],
             [
               "E a D",
-              2,
-              50,
+              8,
+              135,
               5,
               0,
               0,
@@ -1174,8 +1174,8 @@
             ],
             [
               "D a C",
-              4,
-              105,
+              15,
+              300,
               9,
               1,
               0,
@@ -1183,8 +1183,8 @@
             ],
             [
               "C a B",
-              7,
-              190,
+              23,
+              475,
               14,
               1,
               1,
@@ -1192,8 +1192,8 @@
             ],
             [
               "B a A",
-              10,
-              330,
+              32,
+              660,
               22,
               2,
               1,
@@ -1201,8 +1201,8 @@
             ],
             [
               "A a S",
-              16,
-              540,
+              42,
+              855,
               32,
               3,
               2,
@@ -1210,8 +1210,8 @@
             ],
             [
               "S a SS",
-              25,
-              910,
+              52,
+              1060,
               50,
               4,
               3,
@@ -1219,8 +1219,8 @@
             ],
             [
               "SS a SSS",
-              40,
-              1550,
+              63,
+              1280,
               70,
               7,
               5,
@@ -1228,8 +1228,8 @@
             ],
             [
               "SSS a SSS+",
-              65,
-              2600,
+              75,
+              1510,
               100,
               10,
               8,
@@ -1240,17 +1240,17 @@
         [
           "P",
           "Como reunir PG",
-          "Fora da Arena, a referência individual é 1 PG por inimigo comum, 10 por chefe ou 15 por masmorra concluída. Contratos também rendem PG. Em grupo, os pontos podem ser divididos e as frações acumuladas para o próximo crédito."
+          "Entregue 50 dos 60 contratos da patente. Jornada, treino e caçada da Jornada não promovem. Abates, chefes e masmorras são opcionais. Um abate rende 1 PG, um chefe 10 e uma masmorra 15. Grupos dividem PG e acumulam frações."
         ],
         [
           "P",
           "Exemplo   •   de C para B",
-          "Chegue ao nível 7 com 190 PG. Entregue 50 contratos de C. Volte a Valéria e desafie Borin. A promoção consome 190 PG. Se tinha 205, restam 15."
+          "Com 50 contratos de C, nível 23 e 475 PG, desafie Borin. Se vencer com 490 PG, a promoção é automática e restam 15."
         ],
         [
           "N",
           "NOVA PATENTE, NOVA CONTAGEM",
-          "A contagem reinicia a cada promoção. Confira o painel antes de partir. O total de abates da ficha pode ser maior que o contador da etapa atual. “Masm.” significa masmorras concluídas."
+          "A cada promoção, a contagem recomeça. Na etapa iniciada antes da V29.96, prevalecem os menores requisitos de nível e PG. Confira o quadro. “Masm.” indica masmorras concluídas."
         ]
       ]
     ],
@@ -5238,6 +5238,63 @@
           "P",
           "Personagens antigos",
           "A classe Soberano foi substituída por Guerreiro nas jornadas comuns. Os itens incompatíveis ficam no inventário. As patentes conquistadas, o nível e o progresso são mantidos."
+        ]
+      ]
+    ],
+    [
+      "Guilda",
+      "Como preparar a promoção",
+      "Do treino ao duelo com o mestre.",
+      [
+        [
+          "T",
+          [
+            190,
+            92,
+            224
+          ],
+          [
+            [
+              "CLASSES",
+              "ATRIBUTO",
+              "TÉCNICAS"
+            ],
+            [
+              "Guerreiro e Bárbaro",
+              "Força",
+              "Guarde a Muralha para o golpe do chefe. Use Fúria quando ele estiver vulnerável."
+            ],
+            [
+              "Mago, Druida e Bruxo",
+              "Inteligência",
+              "Use a Nova contra grupos, controle o avanço com raízes ou recupere vida com o Pacto."
+            ],
+            [
+              "Ladino, Arqueiro, Monge e Bardo",
+              "Agilidade",
+              "Isole o alvo, mantenha distância com o lobo, recupere vigor ou fortaleça o grupo."
+            ],
+            [
+              "Clérigo e Paladino",
+              "Espírito",
+              "Remova efeitos negativos com a Luz ou proteja os aliados com a Égide."
+            ]
+          ]
+        ],
+        [
+          "P",
+          "Antes de enfrentar o mestre",
+          "Abra Missões e confira a contagem de contratos entregues da sua patente. Se faltar um, veja se ainda há uma recompensa para receber. As missões da Jornada dão pontos, mas não entram nas 50 entregas."
+        ],
+        [
+          "P",
+          "Na sede da Guilda",
+          "Confira o nível e os pontos no quadro. Quando as três metas estiverem completas, escolha o duelo de promoção. Na derrota você mantém os PG e pode tentar de novo."
+        ],
+        [
+          "N",
+          "DEPOIS DA VITÓRIA",
+          "Confira a nova patente e as magias aprendidas. O saldo de PG passa para a próxima etapa. O cartão muda em C, A, SS e SSS+."
         ]
       ]
     ]

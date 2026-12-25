@@ -1,17 +1,25 @@
 {
-  "arquivo": "reinos2995.html",
+  "arquivo": "reinos2996.html",
   "novidades": [
     [
-      "Escolha da classe",
-      "A criação e a troca na Guilda oferecem as mesmas onze classes de aventura. O sorteio usa essa lista."
+      "Técnicas das 11 classes",
+      "Força pesa mais para Guerreiro e Bárbaro. Inteligência favorece Mago, Druida e Bruxo. Ladino, Arqueiro, Monge e Bardo aproveitam Agilidade. Clérigo e Paladino aproveitam Espírito."
     ],
     [
-      "Primeira patente",
-      "Todos começam em E. Fale com Valéria para medir vida e mana, obter o cartão Bronze e aprender suas primeiras magias. As patentes seguintes exigem promoção."
+      "Fogo, luz e emboscada",
+      "Nova arcana exige alvo e conta como Fogo. Luz purificadora conta como Luz. O Ladino só garante crítico em alvo isolado. A Canção do caos causa mais dano direto."
     ],
     [
-      "Personagens antigos",
-      "A classe Soberano foi substituída por Guerreiro nas jornadas comuns. Os itens incompatíveis ficam no inventário. As patentes conquistadas, o nível e o progresso são mantidos."
+      "Invocações",
+      "O lobo e o esqueleto alcançam os alvos da técnica e mantêm o ritmo de ataque em aparelhos mais lentos. Cada golpe causa menos dano. O pacto recupera até 20% da vida máxima por uso."
+    ],
+    [
+      "Patentes de E a SSS+",
+      "Entregue 50 contratos da patente, reúna nível e pontos e vença o mestre. Os custos agora acompanham os ganhos dos contratos. Para a etapa já iniciada, valem os menores requisitos de nível e PG entre as duas versões. Confira os valores no quadro."
+    ],
+    [
+      "Troca de classe",
+      "A recarga da técnica continua e a invocação anterior termina ao trocar de classe."
     ]
   ]
 }
