@@ -1,25 +1,17 @@
 {
-  "arquivo": "reinos2997.html",
+  "arquivo": "reinos2998.html",
   "novidades": [
     [
-      "Duelo da Guilda",
-      "A vitória no último golpe resiste à recarga da partida."
+      "Login pelo iPhone",
+      "Se a janela do Google não voltar, use Cancelar e voltar. A espera também termina automaticamente."
     ],
     [
-      "Promoção protegida",
-      "Se a gravação falhar, tente de novo sem repetir o duelo ou pagar duas vezes."
+      "Acesso alternativo",
+      "Entre com Google pelo Safari. Em Meus personagens, escolha Criar senha do jogo. Use essa senha com o mesmo e-mail na aba Online."
     ],
     [
-      "Equipamento de classe",
-      "A derrota respeita a classe atual. Relíquias guardadas continuam no baú."
-    ],
-    [
-      "Tesouros independentes",
-      "O Templo das Estrelas e a Dimensão Espelho têm baús separados."
-    ],
-    [
-      "Mercado",
-      "Armas favoritas têm estrela e pedem confirmação de venda."
+      "Troca de conta",
+      "Respostas atrasadas de um login cancelado não substituem a conta atual."
     ]
   ]
 }
