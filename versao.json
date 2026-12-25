@@ -1,13 +1,13 @@
 {
-  "arquivo": "reinos2991.html",
+  "arquivo": "reinos2992.html",
   "novidades": [
     [
-      "Encontros na vila",
-      "Escolha um serviço ao lado do retrato do morador. Use as setas ou o analógico para navegar, A ou Enter para confirmar e B ou Esc para sair."
+      "Diferença de nível",
+      "Monstros e chefes de áreas avançadas têm vida e ataque proporcionais à dificuldade da região. Contra um inimigo muito acima do seu nível, seus golpes perdem força."
     ],
     [
-      "Guilda de Âmbar",
-      "Fale com Valéria para entrar na sede, consultar a patente ou iniciar uma caçada. Leia o quadro dentro da sede para comparar requisitos, objetivos e recompensas dos contratos."
+      "Escolha da região",
+      "Confira a faixa de nível indicada no mapa. Até 9 níveis de vantagem para criaturas comuns e 14 para chefes, seu dano continua igual. Em grupo, cada atacante usa o próprio nível."
     ]
   ]
 }
