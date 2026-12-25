@@ -1,17 +1,13 @@
 {
-  "arquivo": "reinos2999.html",
+  "arquivo": "reinos29100.html",
   "novidades": [
     [
-      "Acesso pelo ícone do iPhone",
-      "Entre com e-mail e senha do jogo. Para configurar uma senha usando Google, entre pelo Safari e abra Meus personagens."
+      "Voo em movimento",
+      "O personagem inclina o corpo, estende as pernas e ergue o rosto ao se deslocar no ar."
     ],
     [
-      "Manter minha conta conectada",
-      "Marque a opção na aba Online antes de entrar. O jogo consulta os personagens da conta ao reabrir no mesmo navegador ou ícone."
-    ],
-    [
-      "Encerrar sessão",
-      "Use Minha conta no menu inicial para sair e interromper o acesso automático."
+      "Parada no ar",
+      "Solte a direção para voltar suavemente à posição vertical. Subir ou descer sem avançar mantém essa postura."
     ]
   ]
 }
