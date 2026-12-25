@@ -2333,7 +2333,7 @@
     [
       "Inventário e oficina",
       "Equipamento e vestuário",
-      "O botão 3D mostra o conjunto montado. Compare o que aparece no modelo com os espaços da ficha.",
+      "O botão 3D mostra o conjunto montado. No Mercado, vender uma arma com estrela exige confirmação.",
       [
         2,
         [
@@ -4006,7 +4006,7 @@
     [
       "Templos e masmorras",
       "Dentro de uma masmorra",
-      "Na Cripta, a tela mostra a sala atual, os encontros pendentes e a direção do próximo objetivo.",
+      "Os baús da sala são independentes dos baús de outras regiões. Siga a seta até o próximo objetivo.",
       [
         10,
         [
@@ -4377,7 +4377,7 @@
     [
       "Sobrevivência e grupo",
       "Vidas e consequências da morte",
-      "Cada personagem começa com uma vida e pode acumular até sete. Acompanhe o coração junto ao nível.",
+      "Após trocar de classe, você só volta a empunhar armas compatíveis ao reviver. O limite é de sete vidas.",
       [
         [
           "T",
@@ -4434,7 +4434,7 @@
     [
       "Sobrevivência e grupo",
       "Baú pessoal e hospedagem",
-      "Os depósitos acompanham o personagem entre as vilas. Um baú de saque da forja serve para obter itens.",
+      "O baú acompanha você entre vilas. Para equipar uma relíquia depositada, retire-a aqui antes de ir à Guilda.",
       [
         [
           "P",
@@ -5294,7 +5294,7 @@
         [
           "N",
           "DEPOIS DA VITÓRIA",
-          "Confira a nova patente e as magias aprendidas. O saldo de PG passa para a próxima etapa. O cartão muda em C, A, SS e SSS+."
+          "Confira a nova patente e o saldo de PG. Se a gravação falhar, deixe o jogo aberto e escolha Tentar salvar novamente. A vitória continua válida. Se a conta pedir sincronização, aguarde a confirmação antes de sair."
         ]
       ]
     ]

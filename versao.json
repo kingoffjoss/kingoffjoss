@@ -1,25 +1,25 @@
 {
-  "arquivo": "reinos2996.html",
+  "arquivo": "reinos2997.html",
   "novidades": [
     [
-      "Técnicas das 11 classes",
-      "Força pesa mais para Guerreiro e Bárbaro. Inteligência favorece Mago, Druida e Bruxo. Ladino, Arqueiro, Monge e Bardo aproveitam Agilidade. Clérigo e Paladino aproveitam Espírito."
+      "Duelo da Guilda",
+      "A vitória no último golpe resiste à recarga da partida."
     ],
     [
-      "Fogo, luz e emboscada",
-      "Nova arcana exige alvo e conta como Fogo. Luz purificadora conta como Luz. O Ladino só garante crítico em alvo isolado. A Canção do caos causa mais dano direto."
+      "Promoção protegida",
+      "Se a gravação falhar, tente de novo sem repetir o duelo ou pagar duas vezes."
     ],
     [
-      "Invocações",
-      "O lobo e o esqueleto alcançam os alvos da técnica e mantêm o ritmo de ataque em aparelhos mais lentos. Cada golpe causa menos dano. O pacto recupera até 20% da vida máxima por uso."
+      "Equipamento de classe",
+      "A derrota respeita a classe atual. Relíquias guardadas continuam no baú."
     ],
     [
-      "Patentes de E a SSS+",
-      "Entregue 50 contratos da patente, reúna nível e pontos e vença o mestre. Os custos agora acompanham os ganhos dos contratos. Para a etapa já iniciada, valem os menores requisitos de nível e PG entre as duas versões. Confira os valores no quadro."
+      "Tesouros independentes",
+      "O Templo das Estrelas e a Dimensão Espelho têm baús separados."
     ],
     [
-      "Troca de classe",
-      "A recarga da técnica continua e a invocação anterior termina ao trocar de classe."
+      "Mercado",
+      "Armas favoritas têm estrela e pedem confirmação de venda."
     ]
   ]
 }
