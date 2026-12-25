@@ -1,21 +1,29 @@
 {
-  "arquivo": "reinos2993.html",
+  "arquivo": "reinos2994.html",
   "novidades": [
     [
-      "Força dos inimigos",
-      "O nível e o tipo do adversário pesam mais no dano e na experiência. Mesmo no nível 999, golpes comuns de frente têm rendimento reduzido contra a guarda inimiga."
-    ],
-    [
-      "Como vencer",
-      "Esquive-se dos avisos de área. Apare de frente no instante do golpe e contra-ataque. Aproveite fraquezas elementais, finalizações e brechas na guarda."
-    ],
-    [
-      "Guilda",
-      "Converse no balcão sem sair da sede. X abre o quadro. LB e RB percorrem as patentes. Selecione a missão e avance à direita para a ação ou desça no celular."
-    ],
-    [
       "Ranking global",
-      "Abra a Guilda com sua conta online verificada. Participar é opcional. O Top 50 ordena os personagens por nível e percentual de XP. Use Sair do ranking para retirar seu personagem."
+      "Em Guilda, veja os 50 melhores por nível e XP, vitórias no PvP, chefes derrotados e missões entregues. Empates dividem a posição. Conta online verificada obrigatória."
+    ],
+    [
+      "Disputas opcionais",
+      "Participe do ranking e ative as disputas para começar a pontuar. A contagem começa do zero na adesão. Sair apaga seu registro nos quatro placares. Os contadores não alteram as recompensas."
+    ],
+    [
+      "Vitórias no PvP",
+      "Jogue na arena individual ou por equipes. A vitória requer combate, participação desde o início e confirmação automática de uma conta adversária inscrita. Empates e abandonos não pontuam."
+    ],
+    [
+      "Mérito",
+      "Chefes premiados, inclusive em grupo com contribuição, contam uma vez por derrota. Treinos e invocações não contam. Contratos, caçadas, diárias e tarefas de vila pontuam ao receber a recompensa."
+    ],
+    [
+      "Jogo justo",
+      "O serviço verifica a propriedade do personagem, limites de progresso, intervalos e confirmações de arena. Registros rejeitados ou sem conexão não pontuam. As simulações de combate continuam nos navegadores."
+    ],
+    [
+      "Soberano",
+      "A transformação comum dura 18 segundos. Concede +16% de dano de arma e +26 de velocidade. A barra carrega mais devagar. A patente da Guilda fica preservada e a derrota segue as regras de vidas. Novos Soberanos começam com menos vida, mana na medição e um ponto a menos."
     ]
   ]
 }
