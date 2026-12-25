@@ -1,29 +1,17 @@
 {
-  "arquivo": "reinos2994.html",
+  "arquivo": "reinos2995.html",
   "novidades": [
     [
-      "Ranking global",
-      "Em Guilda, veja os 50 melhores por nível e XP, vitórias no PvP, chefes derrotados e missões entregues. Empates dividem a posição. Conta online verificada obrigatória."
+      "Escolha da classe",
+      "A criação e a troca na Guilda oferecem as mesmas onze classes de aventura. O sorteio usa essa lista."
     ],
     [
-      "Disputas opcionais",
-      "Participe do ranking e ative as disputas para começar a pontuar. A contagem começa do zero na adesão. Sair apaga seu registro nos quatro placares. Os contadores não alteram as recompensas."
+      "Primeira patente",
+      "Todos começam em E. Fale com Valéria para medir vida e mana, obter o cartão Bronze e aprender suas primeiras magias. As patentes seguintes exigem promoção."
     ],
     [
-      "Vitórias no PvP",
-      "Jogue na arena individual ou por equipes. A vitória requer combate, participação desde o início e confirmação automática de uma conta adversária inscrita. Empates e abandonos não pontuam."
-    ],
-    [
-      "Mérito",
-      "Chefes premiados, inclusive em grupo com contribuição, contam uma vez por derrota. Treinos e invocações não contam. Contratos, caçadas, diárias e tarefas de vila pontuam ao receber a recompensa."
-    ],
-    [
-      "Jogo justo",
-      "O serviço verifica a propriedade do personagem, limites de progresso, intervalos e confirmações de arena. Registros rejeitados ou sem conexão não pontuam. As simulações de combate continuam nos navegadores."
-    ],
-    [
-      "Soberano",
-      "A transformação comum dura 18 segundos. Concede +16% de dano de arma e +26 de velocidade. A barra carrega mais devagar. A patente da Guilda fica preservada e a derrota segue as regras de vidas. Novos Soberanos começam com menos vida, mana na medição e um ponto a menos."
+      "Personagens antigos",
+      "A classe Soberano foi substituída por Guerreiro nas jornadas comuns. Os itens incompatíveis ficam no inventário. As patentes conquistadas, o nível e o progresso são mantidos."
     ]
   ]
 }

@@ -13,7 +13,7 @@
         [
           "P",
           "2   •   Monte a ficha",
-          "Escolha nome, sexo, dificuldade, raça, classe e uma arma de treino. Uma combinação simples para aprender é Gigante com Guerreiro. Para testar magia, experimente uma Fada com Mago."
+          "Escolha nome, sexo, raça, classe e uma arma de treino. Uma combinação simples para aprender é Gigante com Guerreiro. Para testar magia, experimente uma Fada com Mago."
         ],
         [
           "P",
@@ -92,13 +92,13 @@
     [
       "Primeiros passos",
       "Criação e aparência",
-      "Raça, classe de combate, dificuldade e patente da guilda são escolhas ou resultados distintos.",
+      "Escolha sua raça, classe e aparência. A patente inicial é E.",
       [
         6,
         [
           "P",
           "Ficha inicial",
-          "A dificuldade vai de E a S. Escolha Explorador, Aventureiro, Veterano, Herói, Lenda ou Soberano. Para deixar a combinação ao acaso, use Sortear raça, Sortear classe ou ambos. A lista de armas de treino acompanha a classe."
+          "Você começa na patente E. Para deixar a combinação ao acaso, use Sortear raça, Sortear classe ou ambos. A lista de armas de treino acompanha a classe."
         ],
         [
           "P",
@@ -518,7 +518,7 @@
     [
       "Personagem",
       "As onze classes de aventura",
-      "Estas onze classes participam do sorteio. A escolha manual também inclui Soberano.",
+      "Escolha uma destas onze classes ou use o sorteio.",
       [
         [
           "T",
@@ -682,18 +682,13 @@
               "Bardo",
               "Arqueiro",
               "Pistola, Arco, Adaga"
-            ],
-            [
-              "Soberano",
-              "Soberano",
-              "Todos os tipos de treino, incluindo a alabarda."
             ]
           ]
         ],
         [
           "P",
           "Como interpretar as famílias",
-          "O sorteio usa as onze classes de aventura. Soberano aparece separadamente na seleção manual. Classes diferentes podem pertencer à mesma família. Por exemplo, Druida e Bruxo usam a família Mago na árvore, mas cada um recebe a própria técnica de classe."
+          "O sorteio usa as onze classes de aventura. Classes diferentes podem pertencer à mesma família. Por exemplo, Druida e Bruxo usam a família Mago na árvore, mas cada um recebe a própria técnica de classe."
         ],
         [
           "N",
@@ -751,12 +746,6 @@
               "Julgamento Sagrado",
               "25 mana",
               "Cura 35% da vida e causa dano de Luz."
-            ],
-            [
-              "Soberano",
-              "Modo Soberano",
-              "100% carga",
-              "+16% de dano de arma e +26 de velocidade por 18 s. Repita para pausar ou retomar."
             ]
           ]
         ],
@@ -797,11 +786,6 @@
               "Bastião da Aurora",
               "28 / 13",
               "Paladino. Cura, proteção e onda de Luz."
-            ],
-            [
-              "Decreto do Rei",
-              "26 / 12",
-              "Soberano. Dano de Luz e atordoamento."
             ]
           ]
         ],
@@ -973,7 +957,7 @@
     [
       "Guilda",
       "Medição e cartões da guilda",
-      "O primeiro registro define a patente de entrada e libera as primeiras magias da sua ficha.",
+      "Todos começam na patente E. O cadastro libera o cartão Bronze e as primeiras magias.",
       [
         [
           "P",
@@ -991,37 +975,37 @@
           [
             [
               "PATENTE",
-              "CHANCE INICIAL",
+              "ACESSO",
               "CARTÃO",
               "MAGIAS ENSINADAS"
             ],
             [
               "E",
-              "36%",
+              "Inicial",
               "Bronze",
               "2"
             ],
             [
               "D",
-              "28%",
+              "Por promoção",
               "Bronze",
               "3"
             ],
             [
               "C",
-              "20%",
+              "Por promoção",
               "Prata",
               "4"
             ],
             [
               "B",
-              "12%",
+              "Por promoção",
               "Prata",
               "5"
             ],
             [
               "A",
-              "4%",
+              "Por promoção",
               "Ouro",
               "6"
             ],
@@ -2101,71 +2085,60 @@
         [
           "T",
           [
-            111,
-            125,
-            131,
-            139
+            120,
+            193,
+            193
           ],
           [
             [
               "RAÇA",
               "ARQUEIRO",
-              "PALADINO",
-              "SOBERANO"
+              "PALADINO"
             ],
             [
               "Humano",
               "Patrulheiro",
-              "Templário",
-              "Imperador"
+              "Templário"
             ],
             [
               "Orc",
               "Caçador tribal",
-              "Guardião ancestral",
-              "Rei da guerra"
+              "Guardião ancestral"
             ],
             [
               "Fada",
               "Flecha espiritual",
-              "Protetora astral",
-              "Rainha celestial"
+              "Protetora astral"
             ],
             [
               "Gigante",
               "Artilheiro",
-              "Fortaleza viva",
-              "Titã primordial"
+              "Fortaleza viva"
             ],
             [
               "Elfo",
               "Sentinela",
-              "Guardião solar",
-              "Monarca élfico"
+              "Guardião solar"
             ],
             [
               "Pessoa-fera",
               "Rastreador",
-              "Guardião selvagem",
-              "Senhor das feras"
+              "Guardião selvagem"
             ],
             [
               "Anão",
               "Engenheiro",
-              "Bastião",
-              "Rei das montanhas"
+              "Bastião"
             ],
             [
               "Anjo",
               "Arco do zênite",
-              "Custódio do céu",
-              "Serafim imperial"
+              "Custódio do céu"
             ],
             [
               "Demônio",
               "Flecha de enxofre",
-              "Juramentado do caos",
-              "Regente do abismo"
+              "Juramentado do caos"
             ]
           ]
         ],
@@ -2285,24 +2258,6 @@
               "Inquisidor",
               "90 acertos de Fogo",
               "Justiça incandescente"
-            ],
-            [
-              "Soberano",
-              "Regente solar",
-              "80 acertos ou curas de Luz",
-              "Coroa da aurora"
-            ],
-            [
-              "Soberano",
-              "Monarca das cinzas",
-              "90 acertos de Trevas",
-              "Tributo do abismo"
-            ],
-            [
-              "Soberano",
-              "Tecelão do tempo",
-              "65 acertos após esquivar",
-              "Ampulheta real"
             ]
           ]
         ],
@@ -5261,11 +5216,28 @@
           "P",
           "Jogo justo",
           "O serviço verifica a propriedade do personagem, limites de progresso, intervalos e confirmações de arena. Registros rejeitados ou sem conexão não pontuam. As simulações de combate continuam nos navegadores."
+        ]
+      ]
+    ],
+    [
+      "Personagem",
+      "Primeira patente",
+      "Classes de aventura e cadastro.",
+      [
+        [
+          "P",
+          "Escolha da classe",
+          "A criação e a troca na Guilda oferecem as mesmas onze classes de aventura. O sorteio usa essa lista."
         ],
         [
           "P",
-          "Soberano",
-          "A transformação comum dura 18 segundos. Concede +16% de dano de arma e +26 de velocidade. A barra carrega mais devagar. A patente da Guilda fica preservada e a derrota segue as regras de vidas. Novos Soberanos começam com menos vida, mana na medição e um ponto a menos."
+          "Primeira patente",
+          "Todos começam em E. Fale com Valéria para medir vida e mana, obter o cartão Bronze e aprender suas primeiras magias. As patentes seguintes exigem promoção."
+        ],
+        [
+          "P",
+          "Personagens antigos",
+          "A classe Soberano foi substituída por Guerreiro nas jornadas comuns. Os itens incompatíveis ficam no inventário. As patentes conquistadas, o nível e o progresso são mantidos."
         ]
       ]
     ]
