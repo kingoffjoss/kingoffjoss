@@ -1,5 +1,5 @@
 import * as T from './three-runtime.js';
-import { loadAssets } from './modelLoader.js?v=102';
+import { loadAssets } from './modelLoader.js?v=103';
 import { legacyMaterial,gameMesh } from './materials.js';
 import { winter } from './winter.js';
 import { landscape } from './dunes.js';
@@ -17,9 +17,10 @@ function release(root,keep=null) {
 }
 
 export async function createWorld(api,zone) {
-  const frost=zone==='frost';
-  const day=frost?'frostVillage':'desertDay', afterDark=frost?'frostNight':'desertNight';
-  const assets=await loadAssets(frost);
+  const frost=zone==='frost',mine=zone==='mine';
+  const cavern=mine?await import('./mine.js?v=103'):null;
+  const day=mine?'deepMine':frost?'frostVillage':'desertDay', afterDark=mine?'deepMine':frost?'frostNight':'desertNight';
+  const assets=await loadAssets(frost,mine);
   const renderer=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
   renderer.info.autoReset=false;
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(50,1,.09,180);
@@ -29,7 +30,10 @@ export async function createWorld(api,zone) {
   // Luz de preenchimento refletida pelo solo.
   const bounce=new T.DirectionalLight(), ambient=new T.AmbientLight();
   scene.add(sky,dust,bounce,ambient);
-  if(frost){
+  if(mine){
+    sky.visible=false;scene.background=new T.Color(0x1e1b21);
+  }
+  if(frost||mine){
     const shadow=pipeline.lights.sun.shadow;
     Object.assign(shadow.camera,{left:-22,right:22,top:22,bottom:-22});
     shadow.camera.updateProjectionMatrix();
@@ -37,9 +41,10 @@ export async function createWorld(api,zone) {
   }
   const mirror=frost?winter.reflection(renderer,scene,camera,uniforms):null;
   const legacy=legacyMaterial();
-  const staticSurface=frost?winter.material(assets.maps,uniforms,true):legacy;
-  const movingSurface=frost?winter.material(assets.maps,uniforms,false):legacy;
-  const effects=frost?winter.fx(scene,uniforms):null;
+  const staticSurface=mine?cavern.surface(assets.maps,uniforms,true):frost?winter.material(assets.maps,uniforms,true):legacy;
+  const movingSurface=mine?cavern.surface(assets.maps,uniforms,false):frost?winter.material(assets.maps,uniforms,false):legacy;
+  const effects=mine?cavern.effects(scene,uniforms):frost?winter.fx(scene,uniforms):null;
+  const hidden=new Set();
   const batches=new T.Group(),bodies=[];
   const colors=new Map();
   const color=hex=>{ if(!colors.has(hex))colors.set(hex,new T.Color(hex));return colors.get(hex); };
@@ -47,7 +52,7 @@ export async function createWorld(api,zone) {
   let land,dynamic,terrainQuality,mode=day,visible=0,frames=0;
   function refresh(blocks) {
     if(land)release(land.root);
-    land=frost?null:landscape(scene,assets,uniforms,blocks,api.quality);
+    land=frost||mine?null:landscape(scene,assets,uniforms,blocks,api.quality);
     terrainQuality=api.quality.id;
     dust.geometry.setDrawRange(0,{low:55,medium:160,ultra:310}[terrainQuality]);
   }
@@ -57,7 +62,7 @@ export async function createWorld(api,zone) {
       if(b.sandFloor||b.sandEdge||b.sandRock&&assets.models.rocha)continue;
       // Os polígonos planos da trilha antiga são substituídos pela faixa do material da areia.
       let data=b;
-      if(!b.cover&&!frost) {
+      if(!b.cover&&!frost&&!mine) {
         let n=0;
         data=new Float32Array(b.length);
         for(let i=0;i<b.length;i+=30){
@@ -67,8 +72,12 @@ export async function createWorld(api,zone) {
         if(!n)continue;
         data=data.subarray(0,n);
       }
-      const o=gameMesh(data,staticSurface);o.frustumCulled=frost;
+      const o=gameMesh(data,staticSurface);o.frustumCulled=frost||mine;
+      o.userData.ceiling=b.ceiling;
+      if(b.ceiling)o.castShadow=false;
+      else if(mine&&b.cover)o.geometry.computeBoundingBox();
       o.userData.cover=b.cover;
+      if(mine)o.userData.block=b;
       batches.add(o);
     }
     scene.add(batches);
@@ -147,9 +156,13 @@ export async function createWorld(api,zone) {
     fill.intensity=mix(a.hemisphere.intensity,b.hemisphere.intensity);
     blend(a.fog.color,b.fog.color,scene.fog.color);
     scene.fog.density=mix(a.fog.density,b.fog.density)*(frost?1:.78);
-    if(frost)effects.tick(frame,emitters,terrainQuality);
+    if(mine){
+      ambient.color.set(0xfff0dd);ambient.intensity=.54;
+      bounce.color.set(0xffdcaf);bounce.intensity=.37;
+    }
+    if(frost||mine)effects.tick(frame,emitters,terrainQuality,hidden);
     else for(const glow of land.glows)emitters.push(glow);
-    for(const [a,h,c,r] of frame.lights)emitters.push({position:new T.Vector3(a,h,c),intensity:frost?1.1+2.7*n:1.2,distance:r});
+    if(!mine)for(const [a,h,c,r] of frame.lights)emitters.push({position:new T.Vector3(a,h,c),intensity:frost?1.1+2.7*n:1.2,distance:r});
     const distance=o=>(o.position.x-x)**2+(o.position.z-z)**2;
     emitters.sort((a,b)=>distance(a)-distance(b));
     pipeline.lights.emitters(emitters,tm);
@@ -165,8 +178,14 @@ export async function createWorld(api,zone) {
     camera.fov=2*Math.atan(1/f)*180/Math.PI;camera.updateProjectionMatrix();
     sky.position.copy(camera.position);
     land?.fit(inSight);
-    for(const o of batches.children)o.visible=!inSight(o.userData.cover);
-    const emitters=[{position:new T.Vector3(x,2.43+air,z+.87),color:0xffce9f,intensity:.25+night*.46,distance:4.7}];
+    hidden.clear();
+    for(const o of batches.children){
+      const {cover,ceiling}=o.userData;
+      o.visible=ceiling ? eye[1]<4.65&&focus[1]<4.1 :
+        !inSight(cover)&&!(mine&&cover&&cavern.obscuresHero(o.geometry.boundingBox,eye,x,air,z));
+      if(mine&&!o.visible)hidden.add(o.userData.block);
+    }
+    const emitters=[{position:new T.Vector3(x,2.43+air,z+.87),color:0xffce9f,intensity:mine?1.3:.25+night*.46,distance:4.7}];
     updateActors(data);animate(agents,tm,emitters);illumination(frame,emitters);
     mirror?.draw(frame,terrainQuality);
     renderer.info.reset();pipeline.render(0);
@@ -174,7 +193,7 @@ export async function createWorld(api,zone) {
     return renderer.domElement;
   }
   function dispose() {
-    mirror?.dispose();pipeline.dispose();
+    effects?.dispose?.();mirror?.dispose();pipeline.dispose();
     release(scene);
     for(const model of Object.values(assets.models))release(model);
     for(const tex of Object.values(assets.maps))tex.dispose();
@@ -187,3 +206,4 @@ export async function createWorld(api,zone) {
       quality:terrainQuality,triangles:renderer.info.render.triangles})
   };
 }
+

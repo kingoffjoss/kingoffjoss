@@ -18,12 +18,12 @@ async function loadModel(name){
   });
   return scene;
 }
-export async function loadAssets(frost=false){
-  const names=frost?['vila/casa1','vila/casa2','vila/bandeira','vila/poste','vila/fonte']:['rocha','vespa','besouro'];
+export async function loadAssets(frost=false,mine=false){
+  const names=mine?[]:frost?['vila/casa1','vila/casa2','vila/bandeira','vila/poste','vila/fonte']:['rocha','vespa','besouro'];
   const models={};
   const maps={};
   const tasks=names.map(async name=>{models[name]=await loadModel(name)});
-  for(const prefix of frost?['laje_','tabua_']:['','rocha_']) for(const key of ['Diffuse','nor_gl','Rough']){
+  for(const prefix of mine?['rocha_','laje_','tabua_']:frost?['laje_','tabua_']:['','rocha_']) for(const key of ['Diffuse','nor_gl','Rough']){
     const id=prefix+key;
     tasks.push(images.loadAsync(path('textures/'+id+'.jpg')).then(texture=>{
       texture.wrapS=texture.wrapT=RepeatWrapping;

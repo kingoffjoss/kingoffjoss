@@ -47,9 +47,9 @@
     deepMine: {
       exposure: 1.14,
       key: { color: 0x9ab6cc, intensity: .68, direction: [-6, 18, -3] },
-      hemisphere: { sky: 0x6b778e, ground: 0x533428, intensity: .75 },
-      fog: { color: 0x27202a, density: .026 },
-      bloom: { threshold: .86, strength: .48, radius: .32 },
+      hemisphere: { sky: 0xa4b6c7, ground: 0x926246, intensity: 1.05 },
+      fog: { color: 0x47434a, density: .056 },
+      bloom: { threshold: .94, strength: .29, radius: .26 },
       lamp: { color: 0xff913c, intensity: 4.2, distance: 14 }
     },
     skyCitadel: {
@@ -146,5 +146,6 @@
   }
   Object.assign(api, { lightingPresets: presets, createLighting });
 })(window);
+
 
 
