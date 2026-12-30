@@ -18,12 +18,12 @@ async function loadModel(name){
   });
   return scene;
 }
-export async function loadAssets(){
-  const names=['rocha','vespa','besouro'];
+export async function loadAssets(frost=false){
+  const names=frost?['vila/casa1','vila/casa2','vila/bandeira','vila/poste','vila/fonte']:['rocha','vespa','besouro'];
   const models={};
   const maps={};
   const tasks=names.map(async name=>{models[name]=await loadModel(name)});
-  for(const prefix of ['','rocha_']) for(const key of ['Diffuse','nor_gl','Rough']){
+  for(const prefix of frost?['laje_','tabua_']:['','rocha_']) for(const key of ['Diffuse','nor_gl','Rough']){
     const id=prefix+key;
     tasks.push(images.loadAsync(path('textures/'+id+'.jpg')).then(texture=>{
       texture.wrapS=texture.wrapT=RepeatWrapping;
@@ -34,7 +34,7 @@ export async function loadAssets(){
   }
   const results=await Promise.allSettled(tasks);
   const missing=results.filter(r=>r.status==='rejected').length;
-  if(missing)console.warn('Deserto com recursos de reserva:',missing);
+  if(missing)console.warn('Bioma com recursos de reserva:',missing);
   function surface(stone){
     const p=stone?'rocha_':'';
     return new MeshStandardMaterial({
@@ -44,5 +44,18 @@ export async function loadAssets(){
       roughness:stone?.94:.85,metalness:stone?.015:.05,side:DoubleSide
     });
   }
-  return {models,maps,missing,surface};
+  // Combina as malhas dos modelos estáticos em lotes, respeitando os limites de oclusão do jogo.
+  const props=frost?{}:null;
+  if(frost) for(const [name,group] of Object.entries(models)){
+    const parts=[];
+    group.traverse(o=>{
+      if(!o.isMesh)return;
+      const {position,normal}=o.geometry.attributes;
+      const col=o.material.color.clone().convertLinearToSRGB().toArray();
+      parts.push({k:o.userData.surface||0,col,p:position.array,n:normal.array,i:o.geometry.index.array});
+    });
+    if(parts.length)props[name]=parts;
+  }
+  return {models,maps,missing,surface,props};
 }
+
