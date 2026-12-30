@@ -109,3 +109,38 @@
   }
 }
 
+/* Em telas estreitas, a seleção de rota continua na coluna de ações. */
+@media (max-width: 640px) {
+  body #hud #tools14 #biome-select {
+    position: absolute !important;
+    inset: calc(100% + 3px) 0 auto auto !important;
+    width: min(100%, 198px) !important;
+    height: 38px !important;
+    max-width: 100% !important;
+    padding: 0 6px !important;
+    font: bold 12px var(--rpg-text) !important;
+    color: var(--rpg-gold) !important;
+    background: var(--rpg-panel) !important;
+    border: 1px solid var(--rpg-edge) !important;
+    border-radius: var(--rpg-radius);
+  }
+  body:has(#hud #biome-select:not([style*="display: none"])) :is(#squad332,#bell322) {
+    top: calc(var(--pt351) + 95px) !important;
+    left: auto !important;
+    right: var(--pr351) !important;
+    max-width: min(29vw,110px) !important;
+  }
+  body:has(#hud #biome-select:not([style*="display: none"])) #toast {
+    top: calc(var(--pt351) + 181px) !important;
+  }
+  body #hud #tools14 #biome-select:focus-visible {
+    outline: 2px solid var(--rpg-focus) !important;
+  }
+}
+@media (max-width: 354px) {
+  body #hud #tools14 > button#bag14 {
+    padding: 0 4px !important;
+  }
+  body #hud #tools14 > button#bag14::after { font-size: 11px !important; }
+}
+
