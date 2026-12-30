@@ -1,0 +1,111 @@
+/* Base opt-in. Os menus atuais continuam com seus estilos até a migração. */
+:root {
+  --rpg-gold: #f4d69b;
+  --rpg-ink: #eef4fb;
+  --rpg-muted: #b6c9d8;
+  --rpg-focus: #89f3ff;
+  --rpg-edge: rgba(212, 175, 55, .4);
+  --rpg-panel: linear-gradient(148deg, rgba(24, 43, 63, .94), rgba(8, 17, 30, .96));
+  --rpg-inset: inset 0 0 12px rgba(0, 0, 0, .8);
+  --rpg-shadow: var(--rpg-inset), 0 7px 24px rgba(0, 0, 0, .27);
+  --rpg-blur: blur(10px);
+  --rpg-radius: 9px;
+  --rpg-title: Georgia, "Times New Roman", serif;
+  --rpg-text: "Segoe UI", system-ui, sans-serif;
+}
+
+.rpg-panel, .rpg-quality {
+  box-sizing: border-box;
+  color: var(--rpg-ink);
+  background: var(--rpg-panel);
+  border: 1px solid var(--rpg-edge);
+  border-radius: var(--rpg-radius);
+  box-shadow: var(--rpg-shadow);
+  -webkit-backdrop-filter: var(--rpg-blur);
+  backdrop-filter: var(--rpg-blur);
+  font-family: var(--rpg-text);
+}
+.rpg-panel .rpg-title { font-family: var(--rpg-title); color: var(--rpg-gold); }
+.rpg-icon { width: 1.25em; height: 1.25em; vertical-align: middle; flex: none; }
+.rpg-portrait {
+  display: block;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  background: var(--rpg-panel);
+  border: 1px solid var(--rpg-edge);
+  border-radius: 5px;
+  max-width: 100%;
+}
+
+/* Só o seletor usa o tema nesta etapa. O grid externo continua sendo o de Opções. */
+@layer rpgQuality {
+  #settings14 .rpg-quality {
+    grid-column: 1 / -1;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    padding: 9px;
+    background: radial-gradient(ellipse at 50% 0%, #28405a88, transparent 80%), var(--rpg-panel);
+  }
+  .rpg-quality strong {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--rpg-gold);
+    font: 700 15px/1.35 var(--rpg-title);
+    letter-spacing: .03em;
+  }
+  .rpg-quality strong::before, .rpg-quality strong::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--rpg-edge));
+  }
+  .rpg-quality strong::after { transform: scaleX(-1); }
+  #settings14 .rpg-quality button[data-quality] {
+    padding: 6px 3px !important;
+    min-width: 0 !important;
+    min-height: 36px;
+    border: 1px solid #516175 !important;
+    border-radius: 6px !important;
+    font: 600 14px/1.25 var(--rpg-text) !important;
+    color: var(--rpg-ink) !important;
+    background: linear-gradient(#1e344b, #101e2d) !important;
+    box-shadow: inset 0 1px #ffffff16 !important;
+    touch-action: manipulation;
+  }
+  #settings14 .rpg-quality button[aria-pressed="true"] {
+    border-color: #efc16e !important;
+    color: #fff4d4 !important;
+    background: linear-gradient(#875023, #512d12) !important;
+    box-shadow: inset 0 0 7px #f6bd5361, 0 0 8px #f3aa3c30 !important;
+  }
+  #settings14 .rpg-quality button[aria-pressed="true"]::before {
+    content: "";
+    display: inline-block;
+    width: .45em;
+    height: .45em;
+    margin: 0 .48em .12em 0;
+    transform: rotate(45deg);
+    background: var(--rpg-gold);
+  }
+  #settings14 .rpg-quality button:is(:focus-visible, .joyFocus24) {
+    outline: 2px solid var(--rpg-focus) !important;
+    outline-offset: 1px !important;
+  }
+  @media (hover: hover) {
+    #settings14 .rpg-quality button:hover { border-color: var(--rpg-gold) !important; }
+  }
+  @media (pointer: coarse), (max-width: 730px) {
+    #settings14 .rpg-quality button[data-quality] { min-height: 44px !important; }
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .rpg-panel, .rpg-quality {
+    --rpg-panel: #0e1b2b;
+    --rpg-blur: none;
+  }
+}
+
