@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Aja Lite 1.1.0 | Favorito para Genesys</title>
+<title>Aja Lite 1.2.0 | Favorito para Genesys</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f5f5f5;color:#101010;font:16px/1.5 "Segoe UI",Arial,sans-serif}main{width:min(876px,92vw);margin:clamp(20px,9vh,108px) auto}
 article{display:grid;grid-template-columns:1.3fr 1fr;background:white;border-radius:24px;box-shadow:0 8px 42px #0000000b;overflow:hidden}
@@ -26,13 +26,14 @@ details{margin:20px 6px;padding:14px 0;border-top:1px solid #ccc}summary{font-we
 </article>
 <details><summary>Instalação manual e regras de contagem</summary>
 <ul>
-<li>Para ajustar as interações, clique no lápis ao lado do contador. Digite o total de hoje ou use + e − e clique em <b>Salvar ajuste</b>. O painel preserva as interações automáticas e soma as manuais à meta do dia, sem alterar as médias ou as quantidades por canal. Use <b>Remover ajuste</b> para voltar ao total automático. A correção vale até meia-noite em Fortaleza.</li>
+<li>Clique no lápis e escolha <b>Voz</b> ou <b>Chat</b>. Use + e − ou digite o total de hoje. A diferença vai para o canal selecionado. Você pode trocar de canal antes de clicar em <b>Salvar ajuste</b>. Para dividir uma correção anterior, escolha o primeiro canal, diminua o total e depois adicione a diferença ao outro canal.</li>
+<li>Digite o <b>TMA de voz</b> ou o <b>TMA de chat</b> em minutos e segundos, como 05:30. O valor corrige a média do canal no dia. As próximas interações atualizam essa média normalmente. Apague o campo para voltar à média automática. <b>Remover ajuste</b> desfaz as correções dos dois canais. Os ajustes valem até meia-noite em Fortaleza.</li>
 <li>Selecione uma conversa de voz ou chat e clique no ícone de corrente <b>Copiar interação</b> na barra de controles do Genesys. Ele funciona mesmo com o painel recolhido. O Lite coloca o nome e o telefone disponíveis na primeira linha e o link do Genesys na segunda. Se não houver um link direto, ele pode solicitar acesso à área de transferência para conferir o link gerado pelo botão nativo do Genesys. Os dados copiados não são salvos no placar.</li>
 <li>Se preferir copiar, crie um favorito chamado <b>Aja Lite</b>, edite o campo <b>URL</b> e cole o código inteiro, incluindo <code>javascript:</code>. Salve e execute pelo favorito na aba do Genesys.</li>
 <li>Arraste o cabeçalho para mover o painel. Use − para recolher e × para parar. Para remover, feche o painel e exclua o favorito.</li>
 <li>O chat só acumula tempo ativo quando selecionado. A voz continua enquanto o cartão existir. O ✓ aparece a partir de 1min10s. Na saída do cartão, inclusive por transferência, a interação qualificada entra na meta. O ↻ indica telefone recorrente, que não soma de novo na meta comum. O ! indica inatividade ou conversa longa.</li>
 <li><b>Callback</b> aparece na voz selecionada. A fila SUPORTE CALLBACK é reconhecida automaticamente. Nas outras ligações, use “Marcar como callback”. “Atendeu” conta imediatamente, mesmo antes de 1min10s. “Não atendeu” desfaz o ponto. A marcação é local e não disca.</li>
-<li><b>Qtd.</b> inclui recorrências e callbacks atendidos. O <b>TMA</b> usa a duração total dos cartões encerrados, incluindo voz curta e apenas chats qualificados. O <b>TME</b> é a média do tempo ativo das interações qualificadas encerradas. O sublinhado duplo indica TMA acima da meta.</li>
+<li><b>Qtd.</b> inclui as interações manuais do canal, recorrências e callbacks atendidos. O <b>TMA</b> automático usa a duração total dos cartões encerrados, incluindo voz curta e apenas chats qualificados. O <b>TME</b> usa só o tempo ativo das interações qualificadas encerradas. O sublinhado duplo indica TMA acima da meta.</li>
 <li>As metas padrão são 40 em dia normal e 27 em feriado. As faixas são 80%, 90% e 100% ou, no feriado, a meta menos 6, menos 3 e a meta inteira. A opção Feriado vale só até meia-noite em Fortaleza.</li>
 <li>O Lite aproveita as preferências locais do Aja Modular quando disponíveis e mantém placar próprio no perfil do navegador. Use uma aba e um perfil por atendente. Não busca histórico anterior. Cartões sem identificador estável podem perder o vínculo após recarga. O acesso depende da estrutura e das permissões da página.</li>
 </ul></details>
