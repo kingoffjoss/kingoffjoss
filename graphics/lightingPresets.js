@@ -30,9 +30,17 @@
     },
     frostVillage: {
       exposure: 1.05,
-      key: { color: 0xfff3d6, intensity: 2.2, direction: [-14, 12, 9] },
+      key: { color: 0xfff3d6, intensity: 2.2, direction: [9, 14, -17] },
       hemisphere: { sky: 0xc8e0ff, ground: 0x6e6a65, intensity: 1.35 },
       fog: { color: 0xd4e4f7, density: .008 },
+      bloom: { threshold: .9, strength: .35, radius: .3 },
+      lamp: { color: 0xff7b29, intensity: 3, distance: 12 }
+    },
+    frostNight: {
+      exposure: 1.11,
+      key: { color: 0x85aeef, intensity: 1.36, direction: [-12, 9, -7] },
+      hemisphere: { sky: 0x536a9b, ground: 0x46323e, intensity: 1.02 },
+      fog: { color: 0x15223e, density: .015 },
       bloom: { threshold: .9, strength: .35, radius: .3 },
       lamp: { color: 0xff7b29, intensity: 3, distance: 12 }
     },
@@ -138,4 +146,5 @@
   }
   Object.assign(api, { lightingPresets: presets, createLighting });
 })(window);
+
 
