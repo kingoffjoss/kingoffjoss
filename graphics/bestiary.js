@@ -1,4 +1,4 @@
-import {dynamics110,surface110,coat112} from './motion115.js';
+import {dynamics110,surface110,coat112,design116} from './motion116.js';
 import {shade109,kinetics109} from './depth109.js';
 import {weave} from './textures107.js';
 import {motion108,relief108} from './motion108.js';
@@ -35,7 +35,7 @@ function key(e){
 function seek(id){
  const file=files[id];
  if(!file||pending.has(file)||failures.get(file)>Date.now())return;
- const path=new URL('../assets/models/atelier115/'+file.replace(/^party\//,'')+'.glb',import.meta.url);
+ const path=new URL('../assets/models/atelier116/'+file.replace(/^party\//,'')+'.glb',import.meta.url);
  pending.set(file,loader.loadAsync(path.href).then(({scene})=>{
   for(const skin of scene.children.filter(n=>n.isSkinnedMesh)){
    const group=new T.Group();group.add(skin.skeleton.bones[0],skin);
@@ -48,13 +48,13 @@ function seek(id){
 const valid=(c,d)=>Array.isArray(c)&&c.length===3?c.map(v=>Math.min(255,Math.max(0,Math.round(v*255))).toString(16).padStart(2,'0')).join(''):/^[a-f0-9]{6}$/i.test(c)?c:d;
 function finish(id){
  const m=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.58,metalness:.14});
- const u=m.userData.params={hideTone:{value:new T.Color()},sparkTone:{value:new T.Color()},strikeTone:{value:0},impactTone:{value:0}};
- m.customProgramCacheKey=()=>'ambar115-'+coat112(id);
+ const u=m.userData.params={crest116:{value:new T.Color('#'+design116[id][1])},hideTone:{value:new T.Color()},sparkTone:{value:new T.Color()},strikeTone:{value:0},impactTone:{value:0}};
+ m.customProgramCacheKey=()=>'ambar116-'+coat112(id);
  m.onBeforeCompile=shader=>{
   Object.assign(shader.uniforms,u);
   const decl='varying vec3 localPoint; varying float pigment;\n';
   shader.vertexShader=decl+"attribute vec4 _pigment;\n"+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n localPoint=position; pigment=_pigment.x;');
-  shader.fragmentShader=decl+'uniform vec3 hideTone,sparkTone;uniform float strikeTone,impactTone;\n'+shader.fragmentShader
+  shader.fragmentShader=decl+'uniform vec3 hideTone,sparkTone,crest116;uniform float strikeTone,impactTone;\n'+shader.fragmentShader
    .replace('#include <color_fragment>',`#include <color_fragment>
      float ink=floor(.5+pigment);
      float metal=ink==6.||ink==3.?1.:0.;
@@ -67,10 +67,19 @@ function finish(id){
      if(ink==2.)diffuseColor.rgb=mix(hideTone,sparkTone,.66);
      if(ink==3.)diffuseColor.rgb=mix(diffuseColor.rgb,sparkTone,.38);
      if(ink==4.)diffuseColor.rgb=sparkTone;
-     diffuseColor.rgb*=1.+.083*grooves+.065*grain;
+          float filter116=1.-smoothstep(.012,.047,length(fwidth(p)));
+     float polish116=filter116*(.5+.5*sin(43.*p.y+6.*p.z+9.*abs(p.x)));
+     float band116=smoothstep(.32,.86,sin(11.6*p.z+4.*p.y+sin(p.y*12.+p.z*7.)));
+     float dorsal116=smoothstep(.035,.42,abs(p.x))*(1.-smoothstep(.31,.9,abs(p.z)));
+     float contrast116=(ink<1.9?1.:0.)*dorsal116*(.057+.082*band116);
+     diffuseColor.rgb=mix(diffuseColor.rgb,crest116,contrast116);
+     diffuseColor.rgb*=1.+.061*grooves*filter116+.058*grain*filter116+.13*metal*polish116;
+     diffuseColor.rgb*=.87+.16*smoothstep(-.26,1.312,p.y);
+
+
      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.,.79,.54),impactTone*.87);`)
    .replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\n metalnessFactor=mix(.086,.63,metal);')
-   .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n roughnessFactor=.66-.35*metal+.055*grain;')
+   .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n roughnessFactor=.67-.39*metal+.084*grain-.057*polish116;')
    .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
      totalEmissiveRadiance+=sparkTone*(lume*(1.37+strikeTone*1.29)+(ink==2.?.139:.0)+.066*strikeTone)+vec3(.34,.16,.058)*impactTone;`)
   weave(shader,id);relief108(shader);shade109(shader);surface110(shader,id);
