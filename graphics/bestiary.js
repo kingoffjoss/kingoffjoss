@@ -35,7 +35,7 @@ function key(e){
 function seek(id){
  const file=files[id];
  if(!file||pending.has(file)||failures.get(file)>Date.now())return;
- const path=new URL('../assets/models/atelier110/'+file.replace(/^party\//,'')+'.glb',import.meta.url);
+ const path=new URL('../assets/models/atelier110/'+file.replace(/^party\//,'')+(file==='asas'?'.glb?v=2':'.glb'),import.meta.url);
  pending.set(file,loader.loadAsync(path.href).then(({scene})=>{
   for(const skin of scene.children.filter(n=>n.isSkinnedMesh)){
    const group=new T.Group();group.add(skin.skeleton.bones[0],skin);
