@@ -4,7 +4,7 @@
   let zone, active = false, busy = false, failed = false, scene, lastBlocks;
   const creatures = [];
   let open107=false,api106,previews=true;
-  import('./bestiary.js?v=109').then(m=>api106=m).catch(()=>previews=false);
+  import('./bestiary.js?v=110').then(m=>api106=m).catch(()=>previews=false);
   const stats = () => ({ ready: !!scene, active, failed, ...scene?.stats() });
   function stop() {
     scene?.dispose();
@@ -19,7 +19,7 @@
   async function load(requested) {
     busy = true;
     try {
-      const { createWorld } = await import('./world.js?v=109');
+      const { createWorld } = await import('./world.js?v=110');
       if (zone!==requested) return;
       const instance = await createWorld(api,requested);
       if (zone===requested) scene = instance;
