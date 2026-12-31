@@ -1,7 +1,7 @@
-import {contactComposer,carpet,townFinish} from './nature117.js';
+import {contactComposer,carpet,townFinish} from './nature118.js';
 import {groundShade,landscapeFinish,skyline} from './land109.js';
 import {detailField} from './terrain107.js';
-import {collection} from './bestiary.js?v=117';
+import {collection} from './bestiary.js?v=118';
 import * as T from './three-runtime.js';
 import { loadAssets } from './modelLoader.js?v=105';
 import { legacyMaterial,gameMesh } from './materials.js';
@@ -23,7 +23,7 @@ function release(root,keep=null) {
 export async function createWorld(api,zone) {
   const frost=zone==='frost',mine=zone==='mine',citadel=zone==='citadel';
   const regional=zone==='realms',fortress=mine||citadel||regional;
-  const stonework=regional?await import('./realms.js?v=117'):citadel?await import('./citadel.js?v=104'):mine?await import('./mine.js?v=104'):null;
+  const stonework=regional?await import('./realms.js?v=118'):citadel?await import('./citadel.js?v=104'):mine?await import('./mine.js?v=104'):null;
   let day=regional?"default":citadel?'skyCitadel':mine?'deepMine':frost?'frostVillage':'desertDay', afterDark=regional?"default":citadel?'watchNight':mine?'deepMine':frost?'frostNight':'desertNight';
   const assets=await loadAssets(frost,fortress,regional);
   const renderer=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
@@ -90,7 +90,7 @@ export async function createWorld(api,zone) {
         if(!n)continue;
         data=data.subarray(0,n);
       }
-      const o=gameMesh(data,staticSurface);o.frustumCulled=frost||fortress;
+      const o=gameMesh(data,staticSurface);o.frustumCulled=true;
       o.userData.ceiling=b.ceiling;
       if(b.ceiling)o.castShadow=false;
       else if(fortress&&b.cover)o.geometry.computeBoundingBox();
