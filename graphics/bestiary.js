@@ -1,4 +1,5 @@
 import {weave} from './textures107.js';
+import {motion108,relief108} from './motion108.js';
 // Articulações dos modelos GLB. A simulação fornece apenas a pose e a matriz do quadro atual.
 import * as T from './three-runtime.js';
 const files={"beetle":"ambar","wasp":"ambar","guard":"guardas","ranger":"guardas","smith":"guardas","rogue":"guardas","lancer":"ordens","oracle":"ordens","samurai":"ordens","reaper":"ordens","goblin":"legiao","orc":"legiao","skeleton":"legiao","zombie":"legiao","shaman":"legiao","knight":"torres","golem":"torres","titan":"torres","automaton":"torres","king":"torres","specter":"sombras","vampire":"sombras","lich":"sombras","pharaoh":"sombras","demon":"abismo","gargoyle":"abismo","chaos":"abismo","angel":"celestes","queen":"celestes","harpy":"celestes","vael1":"trono","vael2":"trono","wolf":"feras","hound":"feras","hart":"feras","ram":"feras","fox":"feras","dragon":"dracos","wyvern":"dracos","wyrm":"dracos","griffin":"lendas","chimera":"lendas","salamander":"lendas","bat":"asas","owl":"asas","raven":"asas","phoenix":"asas","moth":"brisa","ray":"brisa","koi":"brisa","spider":"patas","crab":"patas","scorpion":"patas","kraken":"aguas","hydra":"aguas","leviathan":"aguas","snake":"aguas","snail":"brejo","slime":"brejo","fungus":"brejo","ice":"brejo","flower":"brejo"};
@@ -32,7 +33,7 @@ function key(e){
 function seek(id){
  const file=files[id];
  if(!file||pending.has(file)||failures.get(file)>Date.now())return;
- const path=new URL('../assets/models/'+(file.startsWith('party/')?'':'fauna/')+file+'.glb',import.meta.url);
+ const path=new URL('../assets/models/atelier108/'+file.replace(/^party\//,'')+'.glb',import.meta.url);
  pending.set(file,loader.loadAsync(path.href).then(({scene})=>{
   for(const skin of scene.children.filter(n=>n.isSkinnedMesh)){
    const group=new T.Group();group.add(skin.skeleton.bones[0],skin);
@@ -69,7 +70,7 @@ function finish(id){
    .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n roughnessFactor=.66-.35*metal+.055*grain;')
    .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
      totalEmissiveRadiance+=sparkTone*(lume*(1.37+strikeTone*1.29)+(ink==2.?.139:.0)+.066*strikeTone)+vec3(.34,.16,.058)*impactTone;`)
-  weave(shader,id);
+  weave(shader,id);relief108(shader);
  };
  return m
 }
@@ -143,6 +144,7 @@ function pose(a,r,t){
   else if(k.startsWith('curl'))rotate(.28*sin(t*3+Number(k.at(-1))),0,.211*cos(sway+Number(k.at(-1))));
   else if(k.startsWith('neck'))rotate(.163*wind-.364*hit,.138*cos(sway+Number(k.at(-1))),.099*sin(sway+Number(k.at(-1))));
  }
+ motion108(b,id,wind,hit,run,f,breath,t,flight,guard,cast,riding,u.impactTone.value,e);
 }
 
 export function collection(scene) {
@@ -222,7 +224,7 @@ function rigParts(id){
  for(let i of g.index.array){
   const j=a.skinIndex.getX(i),b=skeleton.bones[j],name=b.userData.part;
   const part=parts[name]??=[],xyz=skeleton.boneInverses[j].elements;
-  part.push(a.position.getX(i)+xyz[12],a.position.getY(i)+xyz[13],a.position.getZ(i)+xyz[14],a.normal.getX(i),a.normal.getY(i),a.normal.getZ(i),a._pigment.getX(i))
+  part.push(a.position.getX(i)+xyz[12],a.position.getY(i)+xyz[13],a.position.getZ(i)+xyz[14],a.normal.getX(i),a.normal.getY(i),a.normal.getZ(i),a._pigment.getX(i)+a._pigment.getY(i)/512)
  }
  for(let k in parts)parts[k]=new Float32Array(parts[k]);
  return model.cache107=parts
@@ -239,16 +241,24 @@ function preview107(r,t,emit){
   for(let i=0;i<attr.position.count;i++){
    const tag=attr._pigment.getX(i);
    a.local.set(colors[tag]||c.fromBufferAttribute(attr.color,i).convertLinearToSRGB().toArray(),i*10+6);
+   if(tag!==4)for(let j=0;j<3;j++)a.local[i*10+6+j]*=.52+.495*attr._pigment.getY(i)/255;
    a.local[i*10+9]=tag===4?2:tag===6||tag===3?1:8
   }
  }
  const mats=a.matrices??=skeleton.bones.map(()=>new T.Matrix4());
  for(let i=0;i<mats.length;i++)mats[i].multiplyMatrices(skeleton.bones[i].matrixWorld,skeleton.boneInverses[i]);
- const p=new T.Vector3(),n=new T.Vector3();
+ const p=new T.Vector3(),n=new T.Vector3(),v=new T.Vector3();
  for(let i=0;i<attr.position.count;i++){
   let m=mats[attr.skinIndex.getX(i)];
-  p.fromBufferAttribute(attr.position,i).applyMatrix4(m).toArray(a.local,i*10);
-  n.fromBufferAttribute(attr.normal,i).transformDirection(m).toArray(a.local,i*10+3)
+  p.fromBufferAttribute(attr.position,i).applyMatrix4(m);
+  n.fromBufferAttribute(attr.normal,i).transformDirection(m);
+  const w=attr.skinWeight.getY(i);
+  if(w>0){
+   const other=mats[attr.skinIndex.getY(i)];
+   p.lerp(v.fromBufferAttribute(attr.position,i).applyMatrix4(other),w);
+   n.lerp(v.fromBufferAttribute(attr.normal,i).transformDirection(other),w).normalize()
+  }
+  p.toArray(a.local,i*10);n.toArray(a.local,i*10+3)
  }
  emit(a.local,idx)
 }
