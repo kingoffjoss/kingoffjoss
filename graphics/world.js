@@ -1,7 +1,7 @@
-import {contactComposer,carpet} from './nature110.js';
+import {contactComposer,carpet,townFinish} from './nature110.js?v=2';
 import {groundShade,landscapeFinish,skyline} from './land109.js';
 import {detailField} from './terrain107.js';
-import {collection} from './bestiary.js?v=110';
+import {collection} from './bestiary.js?v=110.2';
 import * as T from './three-runtime.js';
 import { loadAssets } from './modelLoader.js?v=105';
 import { legacyMaterial,gameMesh } from './materials.js';
@@ -51,7 +51,7 @@ export async function createWorld(api,zone) {
   const actors=collection(scene);const legacy=legacyMaterial();
   const staticSurface=fortress?stonework.surface(assets.maps,uniforms,true):frost?winter.material(assets.maps,uniforms,true):legacy;
   const movingSurface=fortress?stonework.surface(assets.maps,uniforms,false):frost?winter.material(assets.maps,uniforms,false):legacyMaterial();
-  landscapeFinish(staticSurface,true,uniforms);
+  landscapeFinish(staticSurface,true,uniforms);townFinish(staticSurface,uniforms);
   if(movingSurface!==staticSurface)landscapeFinish(movingSurface,false,uniforms);
   const effects=fortress?stonework.effects(scene,uniforms):frost?winter.fx(scene,uniforms):null;
   const hidden=new Set();
@@ -68,7 +68,7 @@ export async function createWorld(api,zone) {
   }
   function build(blocks){
     uniforms.track108.value?.dispose();uniforms.track108.value=groundShade(blocks);
-    understory?.dispose();understory=carpet(scene,zone,blocks.realm105,uniforms);
+    understory?.dispose();understory=carpet(scene,zone,blocks.realm105,uniforms);uniforms.civic110.value=+(frost||!!blocks.realm105?.village);
     detail107?.dispose();detail107=detailField(scene,zone,blocks.realm105,uniforms);
     release(batches,staticSurface);batches.clear();
     if(regional){
@@ -236,7 +236,7 @@ export async function createWorld(api,zone) {
   }
   return {
     actors,props:assets.props,supports:id=>!!assets.models[id],build,draw,dispose,
-    stats:()=>({mode,frames,depthPass:tracker.active,foliage:understory?.count||0,bestiary:actors.stats(),field107:detail107?.count||0, ...effects?.stats(),agents:visible,models:Object.keys(assets.models),maps:Object.keys(assets.maps).length,
+    stats:()=>({mode,frames,depthPass:tracker.active,civic110:!!uniforms.civic110.value,foliage:understory?.count||0,bestiary:actors.stats(),field107:detail107?.count||0, ...effects?.stats(),agents:visible,models:Object.keys(assets.models),maps:Object.keys(assets.maps).length,
       missing:assets.missing,segments:land?.segments,rocks:land?.rocks,shadow:pipeline.lights.sun.shadow.map?.width,
       quality:terrainQuality,triangles:renderer.info.render.triangles})
   };

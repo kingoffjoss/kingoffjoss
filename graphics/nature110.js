@@ -144,3 +144,42 @@ export function carpet(scene,zone,style,u){
  },dispose(){cluster.removeFromParent();g.dispose();mat.dispose()}}
 }
 
+// O padrão fica preso ao mundo. As juntas seguem fiadas deslocadas e têm borda
+// iluminada de um lado só. A largura do pixel controla a transição para longe.
+export function townFinish(mat,u){
+ const old=mat.onBeforeCompile,key=mat.customProgramCacheKey();
+ u.civic110={value:0};mat.customProgramCacheKey=()=>key+'-town110';
+ mat.onBeforeCompile=function(s,...args){
+  old.call(this,s,...args);s.uniforms.civic110=u.civic110;
+  s.fragmentShader='uniform float civic110;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+    if(civic110>.5 && strength109>.01){
+     bool road110=abs(vKind-11.)<.08&&anchor109.y>.85;
+     bool base110=abs(vKind-17.)<.08&&anchor109.y<.2;
+     bool roof110=abs(vKind)<.1&&pt108.y>2.38&&anchor109.y>.37&&anchor109.y<.956;
+     if(road110||base110||roof110){
+      vec2 face110=roof110?vec2(anchor109.x>anchor109.z?pt108.z:pt108.x,pt108.y):uv109;
+      vec2 block110=face110*(roof110?vec2(3.6,4.54):road110?vec2(1.37,2.29):vec2(1.94,3.63));
+      block110+=grain109*(roof110?.013:.051);
+      block110.x+=.5*mod(floor(block110.y),2.);
+      vec2 edge110=min(fract(block110),1.-fract(block110));
+      vec2 id110=floor(block110);
+      float pattern110=fract(52.982*fract(dot(id110,vec2(.06711,.00584))));
+      float border110=min(edge110.x*1.6,edge110.y);
+      float groove110=1.-smoothstep(.009,.063,border110);
+      float lip110=1.-smoothstep(.014,.063,abs(border110-.074));
+      float light110=step(fract(block110.y),.5)-.39;
+      float value110=(pattern110-.5)*.248-groove110*.576+light110*lip110*.31;
+      if(roof110)value110+=.108-.31*fract(block110.y);
+      outgoingLight*=1.+strength109*value110;
+      outgoingLight+=vec3(.061,.056,.052)*strength109*lip110*max(0.,light110);
+      if(base110)outgoingLight*=.73+.27*smoothstep(.02,1.27,pt108.y);
+     }else if(abs(vKind-7.)<.08 && anchor109.y<.39){
+      float streak110=sin(uv109.x*134.+9.*grain109+1.46*sin(uv109.y*6.));
+      outgoingLight*=1.+.117*strength109*streak110;
+     }
+    }
+    #include <opaque_fragment>
+  `)
+ }
+}
+
