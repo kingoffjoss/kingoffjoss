@@ -1,4 +1,4 @@
-import {dynamics110,surface110,coat112,design116} from './motion116.js';
+import {dynamics110,surface110,coat112,design116} from './motion117.js';
 import {shade109,kinetics109} from './depth109.js';
 import {weave} from './textures107.js';
 import {motion108,relief108} from './motion108.js';
@@ -35,7 +35,7 @@ function key(e){
 function seek(id){
  const file=files[id];
  if(!file||pending.has(file)||failures.get(file)>Date.now())return;
- const path=new URL('../assets/models/atelier116/'+file.replace(/^party\//,'')+'.glb',import.meta.url);
+ const path=new URL('../assets/models/atelier117/'+file.replace(/^party\//,'')+'.glb',import.meta.url);
  pending.set(file,loader.loadAsync(path.href).then(({scene})=>{
   for(const skin of scene.children.filter(n=>n.isSkinnedMesh)){
    const group=new T.Group();group.add(skin.skeleton.bones[0],skin);
@@ -49,7 +49,7 @@ const valid=(c,d)=>Array.isArray(c)&&c.length===3?c.map(v=>Math.min(255,Math.max
 function finish(id){
  const m=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.58,metalness:.14});
  const u=m.userData.params={crest116:{value:new T.Color('#'+design116[id][1])},hideTone:{value:new T.Color()},sparkTone:{value:new T.Color()},strikeTone:{value:0},impactTone:{value:0}};
- m.customProgramCacheKey=()=>'ambar116-'+coat112(id);
+ m.customProgramCacheKey=()=>'ambar117-'+coat112(id);
  m.onBeforeCompile=shader=>{
   Object.assign(shader.uniforms,u);
   const decl='varying vec3 localPoint; varying float pigment;\n';
@@ -77,7 +77,7 @@ function finish(id){
      diffuseColor.rgb*=.87+.16*smoothstep(-.26,1.312,p.y);
 
 
-     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.,.79,.54),impactTone*.87);`)
+     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.,.79,.54),impactTone*.52);`)
    .replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\n metalnessFactor=mix(.086,.63,metal);')
    .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n roughnessFactor=.67-.39*metal+.084*grain-.057*polish116;')
    .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
