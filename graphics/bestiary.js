@@ -1,4 +1,4 @@
-import {dynamics110,surface110,coat112} from './motion113.js';
+import {dynamics110,surface110,coat112} from './motion114.js';
 import {shade109,kinetics109} from './depth109.js';
 import {weave} from './textures107.js';
 import {motion108,relief108} from './motion108.js';
@@ -35,7 +35,7 @@ function key(e){
 function seek(id){
  const file=files[id];
  if(!file||pending.has(file)||failures.get(file)>Date.now())return;
- const path=new URL('../assets/models/atelier113/'+file.replace(/^party\//,'')+'.glb',import.meta.url);
+ const path=new URL('../assets/models/atelier114/'+file.replace(/^party\//,'')+'.glb',import.meta.url);
  pending.set(file,loader.loadAsync(path.href).then(({scene})=>{
   for(const skin of scene.children.filter(n=>n.isSkinnedMesh)){
    const group=new T.Group();group.add(skin.skeleton.bones[0],skin);
@@ -49,7 +49,7 @@ const valid=(c,d)=>Array.isArray(c)&&c.length===3?c.map(v=>Math.min(255,Math.max
 function finish(id){
  const m=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.58,metalness:.14});
  const u=m.userData.params={hideTone:{value:new T.Color()},sparkTone:{value:new T.Color()},strikeTone:{value:0},impactTone:{value:0}};
- m.customProgramCacheKey=()=>'ambar113-'+coat112(id);
+ m.customProgramCacheKey=()=>'ambar114-'+coat112(id);
  m.onBeforeCompile=shader=>{
   Object.assign(shader.uniforms,u);
   const decl='varying vec3 localPoint; varying float pigment;\n';
