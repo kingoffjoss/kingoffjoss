@@ -1,13 +1,13 @@
 {
-  "arquivo": "reinos29119.html",
+  "arquivo": "reinos29120.html",
   "novidades": [
     [
-      "Pódio da Guilda",
-      "No jardim sudoeste de cada vila ficam as estátuas de ouro, prata e bronze dos três primeiros personagens do ranking global de nível e XP. Na Guilda, abra Ranking global e escolha Localizar pódio. Entre com uma conta verificada para ver os campeões."
+      "Magias em combate",
+      "Projéteis deixam rastros luminosos. Os impactos variam com o elemento e a chuva de meteoros cai na área atingida."
     ],
     [
-      "Aparência opcional",
-      "Na Guilda, abra Ranking global e escolha Gravar aparência da estátua. Confirme para compartilhar o visual atual. Grave outra vez para atualizá-lo ou retire a aparência para voltar à representação por raça e classe."
+      "Dano confirmado",
+      "Golpes rápidos do mesmo tipo no mesmo alvo exibem o total seguido da quantidade de acertos. No grupo, o dano do seu golpe aparece após confirmação."
     ]
   ]
 }
