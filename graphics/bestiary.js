@@ -1,4 +1,4 @@
-import {dynamics110,surface110,coat112,design116} from './motion117.js';
+import {dynamics110,surface110,coat112,design116} from './motion118.js';
 import {shade109,kinetics109} from './depth109.js';
 import {weave} from './textures107.js';
 import {motion108,relief108} from './motion108.js';
@@ -35,7 +35,7 @@ function key(e){
 function seek(id){
  const file=files[id];
  if(!file||pending.has(file)||failures.get(file)>Date.now())return;
- const path=new URL('../assets/models/atelier117/'+file.replace(/^party\//,'')+'.glb',import.meta.url);
+ const path=new URL('../assets/models/atelier118/'+file.replace(/^party\//,'')+'.glb',import.meta.url);
  pending.set(file,loader.loadAsync(path.href).then(({scene})=>{
   for(const skin of scene.children.filter(n=>n.isSkinnedMesh)){
    const group=new T.Group();group.add(skin.skeleton.bones[0],skin);
@@ -49,7 +49,7 @@ const valid=(c,d)=>Array.isArray(c)&&c.length===3?c.map(v=>Math.min(255,Math.max
 function finish(id){
  const m=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.58,metalness:.14});
  const u=m.userData.params={crest116:{value:new T.Color('#'+design116[id][1])},hideTone:{value:new T.Color()},sparkTone:{value:new T.Color()},strikeTone:{value:0},impactTone:{value:0}};
- m.customProgramCacheKey=()=>'ambar117-'+coat112(id);
+ m.customProgramCacheKey=()=>'ambar118-'+coat112(id);
  m.onBeforeCompile=shader=>{
   Object.assign(shader.uniforms,u);
   const decl='varying vec3 localPoint; varying float pigment;\n';
@@ -132,7 +132,7 @@ function pose(a,r,t){
  else b.body.rotation.set(.18*wind-.31*hit-.081*run+.095*guard-.092*cast,.152*sw-.39*wind+.492*hit,.037*breath+.071*sw);
  const squashY=squash?.082*breath-.265*wind+.159*hit:.014*breath;
  b.body.scale.set(1-squashY*.56,1+squashY,1-squashY*.47);
- for(const [k,o] of Object.entries(b)){
+ for(const [k,o] of (a.pairs118??=Object.entries(b))){
   if(k==='root'||k==='body')continue;
   const s=k.includes('-')?-1:1;
   const rotate=(x=0,y=0,z=0)=>o.rotation.set(x,y,z);
@@ -235,12 +235,23 @@ function rigParts(id){
  if(!model)return;
  if(model.cache107)return model.cache107;
  const {geometry:g,skeleton}=model.skin,parts={},a=g.attributes;
+ const slots=new Map(),indices=new Map();
+
  for(let i of g.index.array){
   const j=a.skinIndex.getX(i),b=skeleton.bones[j],name=b.userData.part;
   const part=parts[name]??=[],xyz=skeleton.boneInverses[j].elements;
+  if(!indices.has(name))indices.set(name,[]);
+  const refs=indices.get(name);
+  if(slots.has(i)){refs.push(slots.get(i));continue}
+  slots.set(i,part.length/7);refs.push(part.length/7);
   part.push(a.position.getX(i)+xyz[12],a.position.getY(i)+xyz[13],a.position.getZ(i)+xyz[14],a.normal.getX(i),a.normal.getY(i),a.normal.getZ(i),a._pigment.getX(i)+Math.min(.499,(a._pigment.getY(i)*.68+a._pigment.getZ(i)*.19+a._pigment.getW(i)*.13)/512))
  }
- for(let k in parts)parts[k]=new Float32Array(parts[k]);
+ for(let k in parts){
+    const v=new Float32Array(parts[k]),idx=new Uint16Array(indices.get(k));
+    const data=parts[k]=new Float32Array(idx.length*7);
+    for(let i=0;i<idx.length;i++)for(let z=0;z<7;z++)data[7*i+z]=v[idx[i]*7+z];
+    data.compact118={v,idx};
+ }
  return model.cache107=parts
 }
 function preview107(r,t,emit){
