@@ -3,6 +3,8 @@
   if(!api) return;
   let zone, active = false, busy = false, failed = false, scene, lastBlocks;
   const creatures = [];
+  let api106,previews=true;
+  import('./bestiary.js?v=106').then(m=>api106=m).catch(()=>previews=false);
   const stats = () => ({ ready: !!scene, active, failed, ...scene?.stats() });
   function stop() {
     scene?.dispose();
@@ -17,7 +19,7 @@
   async function load(requested) {
     busy = true;
     try {
-      const { createWorld } = await import('./world.js?v=105');
+      const { createWorld } = await import('./world.js?v=106');
       if (zone!==requested) return;
       const instance = await createWorld(api,requested);
       if (zone===requested) scene = instance;
@@ -31,7 +33,7 @@
     begin(enabled,blocks) {
       const next = enabled==='realms'?'realms':enabled==='citadel'?'citadel':enabled==='mine'?'mine':enabled==='frost'?'frost':enabled?'desert':null;
       if(next!==zone){stop();zone=next;failed=false}
-      active = !!zone;
+      active = !!zone; scene?.actors.reset();
       creatures.length = 0;
       if(!active) {
         if(scene) stop();
@@ -44,6 +46,8 @@
         catch(err) { fail(err); }
       }
     },
+    actor(r){return !!(active&&scene?.actors.request(r))},
+    preview(out,r,t){if(previews&&api106)try{return api106.display(out,r,t)}catch{previews=false}},
     agent(id,m,flash,wing,phase) {
       if(!active || !scene?.supports(id)) return false;
       creatures.push({id,m,flash,wing,phase});
