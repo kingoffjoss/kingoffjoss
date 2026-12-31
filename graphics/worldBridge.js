@@ -17,7 +17,7 @@
   async function load(requested) {
     busy = true;
     try {
-      const { createWorld } = await import('./world.js?v=103');
+      const { createWorld } = await import('./world.js?v=104');
       if (zone!==requested) return;
       const instance = await createWorld(api,requested);
       if (zone===requested) scene = instance;
@@ -29,7 +29,7 @@
     stats,
     get props(){return scene?.props??null},
     begin(enabled,blocks) {
-      const next = enabled==='mine'?'mine':enabled==='frost'?'frost':enabled?'desert':null;
+      const next = enabled==='citadel'?'citadel':enabled==='mine'?'mine':enabled==='frost'?'frost':enabled?'desert':null;
       if(next!==zone){stop();zone=next;failed=false}
       active = !!zone;
       creatures.length = 0;
@@ -56,3 +56,4 @@
     }
   };
 })(window.AmbarGraphics);
+

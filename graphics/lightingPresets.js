@@ -52,11 +52,19 @@
       bloom: { threshold: .94, strength: .29, radius: .26 },
       lamp: { color: 0xff913c, intensity: 4.2, distance: 14 }
     },
+    watchNight: {
+      exposure: 1.13,
+      key: { color: 0x81a4e4, intensity: 1.84, direction: [16, 18, -13] },
+      hemisphere: { sky: 0x9ebafc, ground: 0x765747, intensity: .9 },
+      fog: { color: 0x1c2b46, density: .023 },
+      bloom: { threshold: .9, strength: .38, radius: .31 },
+      lamp: { color: 0xffa93c, intensity: 5.4, distance: 8 }
+    },
     skyCitadel: {
       exposure: 1.03,
-      key: { color: 0xffecd0, intensity: 2.18, direction: [-18, 16, -9] },
+      key: { color: 0xffe4bb, intensity: 2.42, direction: [-14, 17, 9] },
       hemisphere: { sky: 0xb9dcff, ground: 0x95806d, intensity: 1.22 },
-      fog: { color: 0xc5d9ec, density: .006 },
+      fog: { color: 0xffe7cc, density: .013 },
       bloom: { threshold: .93, strength: .31, radius: .29 },
       lamp: { color: 0xffad52, intensity: 2.8, distance: 11 }
     }
