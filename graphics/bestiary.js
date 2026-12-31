@@ -1,4 +1,4 @@
-import {dynamics110,surface110} from './motion110.js';
+import {dynamics110,surface110} from './motion111.js';
 import {shade109,kinetics109} from './depth109.js';
 import {weave} from './textures107.js';
 import {motion108,relief108} from './motion108.js';
@@ -35,7 +35,7 @@ function key(e){
 function seek(id){
  const file=files[id];
  if(!file||pending.has(file)||failures.get(file)>Date.now())return;
- const path=new URL('../assets/models/atelier110/'+file.replace(/^party\//,'')+(file==='asas'?'.glb?v=2':'.glb'),import.meta.url);
+ const path=new URL('../assets/models/atelier111/'+file.replace(/^party\//,'')+'.glb',import.meta.url);
  pending.set(file,loader.loadAsync(path.href).then(({scene})=>{
   for(const skin of scene.children.filter(n=>n.isSkinnedMesh)){
    const group=new T.Group();group.add(skin.skeleton.bones[0],skin);
