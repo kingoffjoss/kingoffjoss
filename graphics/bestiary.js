@@ -1,3 +1,4 @@
+import {dynamics110,surface110} from './motion110.js';
 import {shade109,kinetics109} from './depth109.js';
 import {weave} from './textures107.js';
 import {motion108,relief108} from './motion108.js';
@@ -34,7 +35,7 @@ function key(e){
 function seek(id){
  const file=files[id];
  if(!file||pending.has(file)||failures.get(file)>Date.now())return;
- const path=new URL('../assets/models/atelier109/'+file.replace(/^party\//,'')+'.glb',import.meta.url);
+ const path=new URL('../assets/models/atelier110/'+file.replace(/^party\//,'')+'.glb',import.meta.url);
  pending.set(file,loader.loadAsync(path.href).then(({scene})=>{
   for(const skin of scene.children.filter(n=>n.isSkinnedMesh)){
    const group=new T.Group();group.add(skin.skeleton.bones[0],skin);
@@ -71,7 +72,7 @@ function finish(id){
    .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n roughnessFactor=.66-.35*metal+.055*grain;')
    .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
      totalEmissiveRadiance+=sparkTone*(lume*(1.37+strikeTone*1.29)+(ink==2.?.139:.0)+.066*strikeTone)+vec3(.34,.16,.058)*impactTone;`)
-  weave(shader,id);relief108(shader);shade109(shader);
+  weave(shader,id);relief108(shader);shade109(shader);surface110(shader,id);
  };
  return m
 }
@@ -147,6 +148,7 @@ function pose(a,r,t){
  }
  motion108(b,id,wind,hit,run,f,breath,t,flight,guard,cast,riding,u.impactTone.value,e);
  kinetics109(b,id,r,t,flight,guard,cast);
+ dynamics110(b,id,r,t,flight,cast);
 }
 
 export function collection(scene) {
