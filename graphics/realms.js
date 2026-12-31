@@ -90,7 +90,18 @@ export function surface(maps,u,fixed){
           roughM=mix(roughM, .34, mineral*.85);
           if(surfaceId==11.||surfaceId==10.) diffuseColor.rgb+=spark*(.04*mineral+.36*edge107);
         }
-        diffuseColor.rgb*=detail;
+        
+        float pebble108=texture2D(rocha_Diffuse,p*.355+.351*grain).g;
+        float cracks108=texture2D(laje_Rough,p*.253+variation).g;
+        vec2 relief108=texture2D(rocha_nor_gl,p*.339).xy-.5;
+        float trace108=clamp(.719+.943*pebble108+.246*cracks108,.64,1.4);
+        if(surfaceId==1.||surfaceId==2.||surfaceId==3.){
+          trace108*=.842+.19*smoothstep(.08,.22,pebble108)+.084*sin(.82*p.y+2.2*pebble108);
+          detail*=mix(vec3(.769,1.034,.731),vec3(1.142,.918,.62),smoothstep(.432,.774,cracks108));
+        }
+        if(surfaceId==5.)detail=mix(detail,vec3(1.13,1.18,1.24),.34);
+        bumpM+=relief108*.395;
+        diffuseColor.rgb*=detail*trace108;
       }
       #ifdef STATIC_REALM
       if(abs(vKind)<.1){
