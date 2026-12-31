@@ -1,5 +1,5 @@
 import * as T from './three-runtime.js';
-import { loadAssets } from './modelLoader.js?v=103';
+import { loadAssets } from './modelLoader.js?v=105';
 import { legacyMaterial,gameMesh } from './materials.js';
 import { winter } from './winter.js';
 import { landscape } from './dunes.js';
@@ -18,15 +18,16 @@ function release(root,keep=null) {
 
 export async function createWorld(api,zone) {
   const frost=zone==='frost',mine=zone==='mine',citadel=zone==='citadel';
-  const fortress=mine||citadel;
-  const stonework=citadel?await import('./citadel.js?v=104'):mine?await import('./mine.js?v=104'):null;
-  const day=citadel?'skyCitadel':mine?'deepMine':frost?'frostVillage':'desertDay', afterDark=citadel?'watchNight':mine?'deepMine':frost?'frostNight':'desertNight';
-  const assets=await loadAssets(frost,fortress);
+  const regional=zone==='realms',fortress=mine||citadel||regional;
+  const stonework=regional?await import('./realms.js?v=105'):citadel?await import('./citadel.js?v=104'):mine?await import('./mine.js?v=104'):null;
+  let day=regional?"default":citadel?'skyCitadel':mine?'deepMine':frost?'frostVillage':'desertDay', afterDark=regional?"default":citadel?'watchNight':mine?'deepMine':frost?'frostNight':'desertNight';
+  const assets=await loadAssets(frost,fortress,regional);
   const renderer=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
   renderer.info.autoReset=false;
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(50,1,.09,180);
   const uniforms={ice:{value:+frost},hero:{value:new T.Vector2()},dusk:{value:0},seconds:{value:0}};
   const sky=atmosphere(uniforms),dust=particles(uniforms);
+  if(regional)stonework.prepare(uniforms,sky,dust);
   const pipeline=api.createPipeline({...T,THREE:T,renderer,scene,camera,preset:day});
   // Luz de preenchimento refletida pelo solo.
   const bounce=new T.DirectionalLight(), ambient=new T.AmbientLight();
@@ -59,8 +60,13 @@ export async function createWorld(api,zone) {
   }
   function build(blocks){
     release(batches,staticSurface);batches.clear();
-    for(const b of blocks.slice(1)){
-      if(b.sandFloor||b.sandEdge||b.sandRock&&assets.models.rocha)continue;
+    if(regional){
+      const style=blocks.realm105;
+      day=style.day; afterDark=style.night;
+      stonework.apply(style,uniforms,sky,scene);
+    }
+    for(const b of blocks.slice(regional&&!blocks.realm105.roof?0:1)){
+      if(!regional&&(b.sandFloor||b.sandEdge||b.sandRock&&assets.models.rocha))continue;
       // Os polígonos planos da trilha antiga são substituídos pela faixa do material da areia.
       let data=b;
       if(!b.cover&&!frost&&!fortress) {
@@ -157,13 +163,13 @@ export async function createWorld(api,zone) {
     fill.intensity=mix(a.hemisphere.intensity,b.hemisphere.intensity);
     blend(a.fog.color,b.fog.color,scene.fog.color);
     scene.fog.density=mix(a.fog.density,b.fog.density)*(frost?1:.78);
-    if(mine){
+    if(mine||regional&&frame.blocks.realm105.roof){
       ambient.color.set(0xfff0dd);ambient.intensity=.54;
       bounce.color.set(0xffdcaf);bounce.intensity=.37;
     }
     if(frost||fortress)effects.tick(frame,emitters,terrainQuality,hidden);
     else for(const glow of land.glows)emitters.push(glow);
-    if(!fortress)for(const [a,h,c,r] of frame.lights)emitters.push({position:new T.Vector3(a,h,c),intensity:frost?1.1+2.7*n:1.2,distance:r});
+    if(!fortress||regional)for(const [a,h,c,r] of frame.lights)emitters.push({position:new T.Vector3(a,h,c),intensity:regional?(.46+3.4*n+(frame.blocks.realm105.roof?2.8:0)):frost?1.1+2.7*n:1.2,distance:r});
     const distance=o=>(o.position.x-x)**2+(o.position.z-z)**2;
     emitters.sort((a,b)=>distance(a)-distance(b));
     pipeline.lights.emitters(emitters,tm);
@@ -186,7 +192,7 @@ export async function createWorld(api,zone) {
         !inSight(cover)&&!(fortress&&cover&&stonework.obscuresHero(o.geometry.boundingBox,eye,x,air,z));
       if(fortress&&!o.visible)hidden.add(o.userData.block);
     }
-    const emitters=[{position:new T.Vector3(x,2.43+air,z+.87),color:0xffce9f,intensity:citadel?.5+night*.78:mine?1.3:.25+night*.46,distance:4.7}];
+    const emitters=[{position:new T.Vector3(x,2.43+air,z+.87),color:0xffce9f,intensity:regional?.61+night*.67:citadel?.5+night*.78:mine?1.3:.25+night*.46,distance:4.7}];
     updateActors(data);animate(agents,tm,emitters);illumination(frame,emitters);
     mirror?.draw(frame,terrainQuality);
     renderer.info.reset();pipeline.render(0);

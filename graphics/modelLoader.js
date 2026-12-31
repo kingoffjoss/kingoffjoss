@@ -18,8 +18,8 @@ async function loadModel(name){
   });
   return scene;
 }
-export async function loadAssets(frost=false,mine=false){
-  const names=mine?[]:frost?['vila/casa1','vila/casa2','vila/bandeira','vila/poste','vila/fonte']:['rocha','vespa','besouro'];
+export async function loadAssets(frost=false,mine=false,fauna=false){
+  const names=fauna?['vespa','besouro']:mine?[]:frost?['vila/casa1','vila/casa2','vila/bandeira','vila/poste','vila/fonte']:['rocha','vespa','besouro'];
   const models={};
   const maps={};
   const tasks=names.map(async name=>{models[name]=await loadModel(name)});
