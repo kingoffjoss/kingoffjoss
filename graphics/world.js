@@ -1,4 +1,5 @@
-import {collection} from './bestiary.js?v=106';
+import {detailField} from './terrain107.js';
+import {collection} from './bestiary.js?v=107';
 import * as T from './three-runtime.js';
 import { loadAssets } from './modelLoader.js?v=105';
 import { legacyMaterial,gameMesh } from './materials.js';
@@ -20,7 +21,7 @@ function release(root,keep=null) {
 export async function createWorld(api,zone) {
   const frost=zone==='frost',mine=zone==='mine',citadel=zone==='citadel';
   const regional=zone==='realms',fortress=mine||citadel||regional;
-  const stonework=regional?await import('./realms.js?v=105'):citadel?await import('./citadel.js?v=104'):mine?await import('./mine.js?v=104'):null;
+  const stonework=regional?await import('./realms.js?v=107'):citadel?await import('./citadel.js?v=104'):mine?await import('./mine.js?v=104'):null;
   let day=regional?"default":citadel?'skyCitadel':mine?'deepMine':frost?'frostVillage':'desertDay', afterDark=regional?"default":citadel?'watchNight':mine?'deepMine':frost?'frostNight':'desertNight';
   const assets=await loadAssets(frost,fortress,regional);
   const renderer=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
@@ -52,7 +53,7 @@ export async function createWorld(api,zone) {
   const colors=new Map();
   const color=hex=>{ if(!colors.has(hex))colors.set(hex,new T.Color(hex));return colors.get(hex); };
   const dir=new T.Vector3(),temp=new T.Vector3();
-  let land,dynamic,terrainQuality,mode=day,visible=0,frames=0;
+  let detail107,land,dynamic,terrainQuality,mode=day,visible=0,frames=0;
   function refresh(blocks) {
     if(land)release(land.root);
     land=frost||fortress?null:landscape(scene,assets,uniforms,blocks,api.quality);
@@ -60,6 +61,7 @@ export async function createWorld(api,zone) {
     dust.geometry.setDrawRange(0,{low:55,medium:160,ultra:310}[terrainQuality]);
   }
   function build(blocks){
+    detail107?.dispose();detail107=detailField(scene,zone,blocks.realm105,uniforms);
     release(batches,staticSurface);batches.clear();
     if(regional){
       const style=blocks.realm105;
@@ -185,7 +187,7 @@ export async function createWorld(api,zone) {
     const f=Math.hypot(VP[1],VP[5],VP[9]);
     camera.fov=2*Math.atan(1/f)*180/Math.PI;camera.updateProjectionMatrix();
     sky.position.copy(camera.position);
-    land?.fit(inSight);
+    land?.fit(inSight);detail107?.fit(x,z,terrainQuality);
     hidden.clear();
     for(const o of batches.children){
       const {cover,ceiling}=o.userData;
@@ -202,14 +204,14 @@ export async function createWorld(api,zone) {
   }
   function dispose() {
     effects?.dispose?.();mirror?.dispose();pipeline.dispose();
-    actors.dispose();release(scene);
+    detail107?.dispose();actors.dispose();release(scene);
     for(const model of Object.values(assets.models))release(model);
     for(const tex of Object.values(assets.maps))tex.dispose();
     renderer.dispose();renderer.forceContextLoss();
   }
   return {
     actors,props:assets.props,supports:id=>!!assets.models[id],build,draw,dispose,
-    stats:()=>({mode,frames,bestiary:actors.stats(), ...effects?.stats(),agents:visible,models:Object.keys(assets.models),maps:Object.keys(assets.maps).length,
+    stats:()=>({mode,frames,bestiary:actors.stats(),field107:detail107?.count||0, ...effects?.stats(),agents:visible,models:Object.keys(assets.models),maps:Object.keys(assets.maps).length,
       missing:assets.missing,segments:land?.segments,rocks:land?.rocks,shadow:pipeline.lights.sun.shadow.map?.width,
       quality:terrainQuality,triangles:renderer.info.render.triangles})
   };

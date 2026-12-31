@@ -53,7 +53,15 @@ export function surface(maps,u,fixed){
           vec3 dry=surfaceId>2.5?vec3(1.57,.96,.52):vec3(1.18,1.,.66);
           detail*=mix(vec3(.68,.914,.676),dry,smoothstep(-.6,1.47,turf));
           float blades=texture2D(laje_Diffuse,p*.89).r;
-          detail*=.831+.81*blades;
+          
+          float moss=texture2D(rocha_Rough,p*.077+variation*.29).g;
+          float sprig=texture2D(laje_Diffuse,p*.47+grain).g;
+          float path=smoothstep(.41,.9,.3+.38*moss+.27*sin(.29*p.x+1.91*cos(.422*p.y+variation))+sprig*.55);
+          detail*=.78+.74*blades+.15*sprig;
+          detail*=mix(vec3(.84,1.05,.84),surfaceId>2.5?vec3(1.36,.86,.69):vec3(1.29,1.,.71),.83*path);
+          bumpM+=.43*(texture2D(laje_nor_gl,p*.42).xy-.5);
+          roughM=.81+.1*path;
+ 
         }else if(surfaceId<5.5){
           float dune=sin(17.*p.x+2.13*sin(p.y*1.15)+p.y*2.);
           bumpM+=vec2(.096*dune,.012);
@@ -67,6 +75,20 @@ export function surface(maps,u,fixed){
           float r=sin(p.x*1.29+sin(p.y*1.77)+.615*sin(p.x*4.))+sin(p.y*2.+sin(p.x*1.61)+grain);
           float vein=(1.-smoothstep(.01,.11,abs(r)))*smoothstep(.03,.136,grain);
           diffuseColor.rgb+=spark*vein*(.945+.232*ripple);
+        }
+        
+        if(surfaceId>=8.){
+          vec2 cell=p*.236+vec2(variation,variation*.63);
+          vec2 sampleAt=cell+.075*bump;
+          float dust=texture2D(rocha_Rough,sampleAt*.44).g;
+          float seam=texture2D(laje_Rough,sampleAt).r;
+          float mineral=smoothstep(.62,.89,(seam+dust)*.5+.16*sin(cell.y*2.4));
+          float edge107=(1.-smoothstep(.01,.112,abs(sin(1.1*p.x+6.*grain+.84*sin(1.5*p.y))+sin(1.46*p.y)))) * mineral;
+          detail*=mix(vec3(.81+.29*seam),vec3(1.07)+spark*.44,mineral);
+          detail*=1.-.23*edge107;
+          bumpM+=.31*(texture2D(rocha_nor_gl,cell*1.85).xy-.5);
+          roughM=mix(roughM, .34, mineral*.85);
+          if(surfaceId==11.||surfaceId==10.) diffuseColor.rgb+=spark*(.04*mineral+.36*edge107);
         }
         diffuseColor.rgb*=detail;
       }
