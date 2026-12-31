@@ -19,7 +19,7 @@
   async function load(requested) {
     busy = true;
     try {
-      const { createWorld } = await import('./world.js?v=118');
+      const { createWorld } = await import('./world119.js?v=119');
       if (zone!==requested) return;
       const instance = await createWorld(api,requested);
       if (zone===requested) scene = instance;
