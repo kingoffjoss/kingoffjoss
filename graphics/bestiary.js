@@ -1,6 +1,8 @@
+import {weave} from './textures107.js';
 // Articulações dos modelos GLB. A simulação fornece apenas a pose e a matriz do quadro atual.
 import * as T from './three-runtime.js';
 const files={"beetle":"ambar","wasp":"ambar","guard":"guardas","ranger":"guardas","smith":"guardas","rogue":"guardas","lancer":"ordens","oracle":"ordens","samurai":"ordens","reaper":"ordens","goblin":"legiao","orc":"legiao","skeleton":"legiao","zombie":"legiao","shaman":"legiao","knight":"torres","golem":"torres","titan":"torres","automaton":"torres","king":"torres","specter":"sombras","vampire":"sombras","lich":"sombras","pharaoh":"sombras","demon":"abismo","gargoyle":"abismo","chaos":"abismo","angel":"celestes","queen":"celestes","harpy":"celestes","vael1":"trono","vael2":"trono","wolf":"feras","hound":"feras","hart":"feras","ram":"feras","fox":"feras","dragon":"dracos","wyvern":"dracos","wyrm":"dracos","griffin":"lendas","chimera":"lendas","salamander":"lendas","bat":"asas","owl":"asas","raven":"asas","phoenix":"asas","moth":"brisa","ray":"brisa","koi":"brisa","spider":"patas","crab":"patas","scorpion":"patas","kraken":"aguas","hydra":"aguas","leviathan":"aguas","snake":"aguas","snail":"brejo","slime":"brejo","fungus":"brejo","ice":"brejo","flower":"brejo"};
+Object.assign(files,{"h0m":"party/racas0","h0f":"party/racas0","h1m":"party/racas0","h1f":"party/racas0","h2m":"party/racas0","h2f":"party/racas0","h3m":"party/racas3","h3f":"party/racas3","h4m":"party/racas3","h4f":"party/racas3","h5m":"party/racas3","h5f":"party/racas3","h6m":"party/racas6","h6f":"party/racas6","h7m":"party/racas6","h7f":"party/racas6","h8m":"party/racas6","h8f":"party/racas6","m_horse":"party/corceis","m_unicorn":"party/corceis","m_pegasus":"party/corceis","m_wolf":"party/predadores","m_tiger":"party/predadores","m_bear":"party/predadores","m_panther":"party/predadores","m_griffin":"party/voadores","m_phoenix":"party/voadores","m_dragon":"party/voadores","m_void":"party/voadores","p_wolf":"party/lacaios","p_cat":"party/lacaios","p_dragon":"party/lacaios","p_unicorn":"party/lacaios","p_owl":"party/aluas","p_phoenix":"party/aluas","p_serpent":"party/aluas","p_golem":"party/parceiros","p_skeleton":"party/parceiros","p_vespera":"party/corte","p_fairy":"party/corte"});
 const loaded=new Map(),pending=new Map(),failures=new Map();
 const loader=new T.GLTFLoader();
 const tribes=['goblin wolf','golem skeleton','spider snake','salamander wyrm','specter raven','golem wolf','angel lancer','hart spider','scorpion snake','automaton oracle','specter leviathan','skeleton reaper','snake spider','automaton smith','dragon salamander','skeleton crab','oracle titan','golem wolf','wyrm specter','specter knight'].map(s=>s.split(' '));
@@ -30,7 +32,7 @@ function key(e){
 function seek(id){
  const file=files[id];
  if(!file||pending.has(file)||failures.get(file)>Date.now())return;
- const path=new URL('../assets/models/fauna/'+file+'.glb',import.meta.url);
+ const path=new URL('../assets/models/'+(file.startsWith('party/')?'':'fauna/')+file+'.glb',import.meta.url);
  pending.set(file,loader.loadAsync(path.href).then(({scene})=>{
   for(const skin of scene.children.filter(n=>n.isSkinnedMesh)){
    const group=new T.Group();group.add(skin.skeleton.bones[0],skin);
@@ -41,7 +43,7 @@ function seek(id){
  }).catch(()=>{failures.set(file,Date.now()+30000);console.warn('Modelo alternativo em uso',file)}).finally(()=>pending.delete(file)))
 }
 const valid=(c,d)=>Array.isArray(c)&&c.length===3?c.map(v=>Math.min(255,Math.max(0,Math.round(v*255))).toString(16).padStart(2,'0')).join(''):/^[a-f0-9]{6}$/i.test(c)?c:d;
-function finish(){
+function finish(id){
  const m=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.58,metalness:.14});
  const u=m.userData.params={hideTone:{value:new T.Color()},sparkTone:{value:new T.Color()},strikeTone:{value:0},impactTone:{value:0}};
  m.onBeforeCompile=shader=>{
@@ -67,6 +69,7 @@ function finish(){
    .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n roughnessFactor=.66-.35*metal+.055*grain;')
    .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
      totalEmissiveRadiance+=sparkTone*(lume*(1.37+strikeTone*1.29)+(ink==2.?.139:.0)+.066*strikeTone)+vec3(.34,.16,.058)*impactTone;`)
+  weave(shader,id);
  };
  return m
 }
@@ -82,7 +85,7 @@ function copy(id){
  pair(group,root);
  const bones=skin.skeleton.bones.map(o=>map.get(o));
  mesh.bind(new T.Skeleton(bones,skin.skeleton.boneInverses),skin.bindMatrix);
- mesh.material=finish();mesh.frustumCulled=false;mesh.castShadow=mesh.receiveShadow=true;
+ mesh.material=finish(id);mesh.frustumCulled=false;mesh.castShadow=mesh.receiveShadow=true;
  root.matrixAutoUpdate=false;
  return {id,root,mesh,nodes,stamp:0,live:false}
 }
@@ -102,17 +105,18 @@ function pose(a,r,t){
  const cast=e.cast326?min(1,max(0,1-e.cast326.left/(e.cast326.span||1))):0;
  const guard=e.guard326>0||r.guard?1:0;
  const squash=id==='slime'||id==='ice'||id==='fungus';
- const bob=flight?.104*sin(sway*1.5):squash?max(0,sin(f))*.313*run:.042*Math.abs(sw);
+ const bob=r.ally?.startsWith('m_')?.033*Math.abs(sw):flight?.104*sin(sway*1.5):squash?max(0,sin(f))*.313*run:.042*Math.abs(sw);
  const form=e.lord326&&e.morph326>0?min(1,e.morph326/2.1):0;
  root.matrix.fromArray(m);root.matrixWorldNeedsUpdate=true;
  b.root.position.set(0,(air||(floats?1.15:0))+bob,0);
  b.root.rotation.set(0,e.spin326>0?(1-e.spin326/.4)*Math.PI*2:0,e.bank316||0);
  b.root.scale.setScalar((r.scale||1)*(1-.135*form));
- const dive=hit*.31-wind*.157;
+ const riding=r.ally?.startsWith('m_');const dive=hit*(riding?.068:.31)-wind*.157;
  b.body.position.copy(b.body.userData.origin);
  b.body.position.y+=.022*breath-.106*wind+.106*cast+.065*hit;
  b.body.position.z-=dive;
- b.body.rotation.set(.18*wind-.31*hit-.081*run+.095*guard-.092*cast,.152*sw-.39*wind+.492*hit,.037*breath+.071*sw);
+ if(riding)b.body.rotation.set(-.033*run-.057*hit,.042*sw+.085*hit,.019*breath+.028*sw);
+ else b.body.rotation.set(.18*wind-.31*hit-.081*run+.095*guard-.092*cast,.152*sw-.39*wind+.492*hit,.037*breath+.071*sw);
  const squashY=squash?.082*breath-.265*wind+.159*hit:.014*breath;
  b.body.scale.set(1-squashY*.56,1+squashY,1-squashY*.47);
  for(const [k,o] of Object.entries(b)){
@@ -149,7 +153,7 @@ export function collection(scene) {
  }
  return {
   request(r){
-   const id=key(r.e);
+   const id=r.ally||key(r.e);
    if(!loaded.has(id)){seek(id);awaiting++;return false}
    active.push([id,r]);return true
   },
@@ -192,4 +196,70 @@ export function display(out,r,t){
  actors.reset();actors.request(r);actors.tick(t);renderer.render(scene,camera);
  out.dataset.modelo106=id;return renderer.domElement
 }
+
+
+// Os nós dos GLBs do jogador seguem os encaixes do esqueleto original.
+// A malha da prévia usa os mesmos pivôs e materiais sem criar outro contexto WebGL.
+const previewBodies=new Map(),partsSeen=new Set();
+const shades={
+ m_horse:'8d4f34 ffc55d',m_wolf:'66859e 92edff',m_tiger:'ef8c2f 68eaff',m_panther:'44395f e498ff',m_bear:'714238 ffcd78',
+ m_griffin:'b67732 ffe77e',m_pegasus:'dadcee 91dfff',m_unicorn:'ffe2cd ffbd75',m_phoenix:'ee5021 ffd349',m_dragon:'467cc5 7affff',m_void:'652699 fb90ff',
+ p_unicorn:'f1c4ed 88eafe',p_skeleton:'72869d 6cdaff',p_phoenix:'ff791c ffe58a',p_owl:'6d50ad 7efffc',p_wolf:'389cc8 c3fbff',p_dragon:'7e4eba ebadff',p_serpent:'52a6e4 cdffff',p_cat:'473260 f589fd',p_fairy:'ffbe56 fff6b2',p_vespera:'84349d ff85cd',p_golem:'239ec0 80ffff'
+};
+const sizes={p_wolf:.64,p_cat:.48,p_unicorn:.535,p_serpent:.709,p_dragon:.527,p_owl:.497,p_phoenix:.581,p_vespera:.613,p_fairy:.466,p_golem:.608,p_skeleton:.676};
+const floats107={p_owl:1.417,p_phoenix:1.406,p_vespera:.343,p_dragon:.655,p_fairy:.578};
+function openAsset(id){
+ if(!Object.hasOwn(files,id))return;
+ if(!loaded.has(id)){seek(id);return}
+ partsSeen.add(id);
+ return loaded.get(id)
+}
+function rigParts(id){
+ const model=openAsset(id);
+ if(!model)return;
+ if(model.cache107)return model.cache107;
+ const {geometry:g,skeleton}=model.skin,parts={},a=g.attributes;
+ for(let i of g.index.array){
+  const j=a.skinIndex.getX(i),b=skeleton.bones[j],name=b.userData.part;
+  const part=parts[name]??=[],xyz=skeleton.boneInverses[j].elements;
+  part.push(a.position.getX(i)+xyz[12],a.position.getY(i)+xyz[13],a.position.getZ(i)+xyz[14],a.normal.getX(i),a.normal.getY(i),a.normal.getZ(i),a._pigment.getX(i))
+ }
+ for(let k in parts)parts[k]=new Float32Array(parts[k]);
+ return model.cache107=parts
+}
+function preview107(r,t,emit){
+ let a=previewBodies.get(r.ally);
+ if(!a){a=copy(r.ally);previewBodies.set(r.ally,a)}
+ pose(a,r,t);a.root.updateMatrixWorld(true);a.mesh.skeleton.update();
+ let {geometry:g,skeleton}=a.mesh,attr=g.attributes,idx=g.index.array;
+ const cm=a.mesh.material.userData.params,colors=[cm.hideTone.value,new T.Color().copy(cm.hideTone.value).multiplyScalar(.36),new T.Color().copy(cm.hideTone.value).lerp(cm.sparkTone.value,.5),new T.Color(0xeac682),cm.sparkTone.value].map(c=>c.clone().convertLinearToSRGB().toArray());
+ if(!a.local){
+  a.local=new Float32Array(attr.position.count*10);
+  const c=new T.Color();
+  for(let i=0;i<attr.position.count;i++){
+   const tag=attr._pigment.getX(i);
+   a.local.set(colors[tag]||c.fromBufferAttribute(attr.color,i).convertLinearToSRGB().toArray(),i*10+6);
+   a.local[i*10+9]=tag===4?2:tag===6||tag===3?1:8
+  }
+ }
+ const mats=a.matrices??=skeleton.bones.map(()=>new T.Matrix4());
+ for(let i=0;i<mats.length;i++)mats[i].multiplyMatrices(skeleton.bones[i].matrixWorld,skeleton.boneInverses[i]);
+ const p=new T.Vector3(),n=new T.Vector3();
+ for(let i=0;i<attr.position.count;i++){
+  let m=mats[attr.skinIndex.getX(i)];
+  p.fromBufferAttribute(attr.position,i).applyMatrix4(m).toArray(a.local,i*10);
+  n.fromBufferAttribute(attr.normal,i).transformDirection(m).toArray(a.local,i*10+3)
+ }
+ emit(a.local,idx)
+}
+export const party107={
+ parts:rigParts,seen:()=>[...partsSeen],
+ draw(id,m,t,phase,move,hit,live,emit){
+  if(!openAsset(id))return false;
+  const [tint,trim]=shades[id].split(' '),air=floats107[id]||0;
+  const r={ally:id,tint,trim,m,air,flight:!!air,e:{kind:id},move:move||0,phase,wind:0,hit:hit||0,scale:sizes[id]||1};
+  if(live)return live.request(r);
+  preview107(r,t,emit);return true
+ }
+};
 

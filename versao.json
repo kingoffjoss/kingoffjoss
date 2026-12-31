@@ -1,17 +1,17 @@
 {
-  "arquivo": "reinos29106.html",
+  "arquivo": "reinos29107.html",
   "novidades": [
     [
-      "Criaturas articuladas",
-      "Os inimigos agora usam modelos 3D por família, com detalhes de metal, pele, presas e penas. O jogo carrega cada conjunto conforme o encontro."
+      "Personagens e companheiros",
+      "Os corpos das nove raças, os onze pets e as onze montarias agora usam modelos 3D. Os equipamentos acompanham a pose do personagem."
     ],
     [
-      "Antecipe o ataque",
-      "Observe a postura dos inimigos antes do golpe. As asas, garras e armas acompanham o movimento. O alcance, os tempos e o dano permanecem os mesmos."
+      "Pele, escamas e metal",
+      "Os inimigos receberam texturas com relevo. Procure as escamas dos dragões e a pelagem dos lobos na galeria."
     ],
     [
-      "Galeria",
-      "Confira os modelos dos monstros e chefes em movimento. Ao carregar, o jogo mantém a aparência anterior até o modelo ficar pronto."
+      "Trilhas de Âmbar",
+      "Planícies, portais e masmorras ganharam detalhes de vegetação e minerais. A quantidade acompanha a qualidade escolhida em Opções."
     ]
   ]
 }
