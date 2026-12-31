@@ -1,3 +1,4 @@
+import {collection} from './bestiary.js?v=106';
 import * as T from './three-runtime.js';
 import { loadAssets } from './modelLoader.js?v=105';
 import { legacyMaterial,gameMesh } from './materials.js';
@@ -42,7 +43,7 @@ export async function createWorld(api,zone) {
     shadow.normalBias=.015;
   }
   const mirror=frost?winter.reflection(renderer,scene,camera,uniforms):null;
-  const legacy=legacyMaterial();
+  const actors=collection(scene);const legacy=legacyMaterial();
   const staticSurface=fortress?stonework.surface(assets.maps,uniforms,true):frost?winter.material(assets.maps,uniforms,true):legacy;
   const movingSurface=fortress?stonework.surface(assets.maps,uniforms,false):frost?winter.material(assets.maps,uniforms,false):legacy;
   const effects=fortress?stonework.effects(scene,uniforms):frost?winter.fx(scene,uniforms):null;
@@ -193,7 +194,7 @@ export async function createWorld(api,zone) {
       if(fortress&&!o.visible)hidden.add(o.userData.block);
     }
     const emitters=[{position:new T.Vector3(x,2.43+air,z+.87),color:0xffce9f,intensity:regional?.61+night*.67:citadel?.5+night*.78:mine?1.3:.25+night*.46,distance:4.7}];
-    updateActors(data);animate(agents,tm,emitters);illumination(frame,emitters);
+    updateActors(data);actors.tick(tm);animate(agents,tm,emitters);illumination(frame,emitters);
     mirror?.draw(frame,terrainQuality);
     renderer.info.reset();pipeline.render(0);
     frames++;
@@ -201,14 +202,14 @@ export async function createWorld(api,zone) {
   }
   function dispose() {
     effects?.dispose?.();mirror?.dispose();pipeline.dispose();
-    release(scene);
+    actors.dispose();release(scene);
     for(const model of Object.values(assets.models))release(model);
     for(const tex of Object.values(assets.maps))tex.dispose();
     renderer.dispose();renderer.forceContextLoss();
   }
   return {
-    props:assets.props,supports:id=>!!assets.models[id],build,draw,dispose,
-    stats:()=>({mode,frames, ...effects?.stats(),agents:visible,models:Object.keys(assets.models),maps:Object.keys(assets.maps).length,
+    actors,props:assets.props,supports:id=>!!assets.models[id],build,draw,dispose,
+    stats:()=>({mode,frames,bestiary:actors.stats(), ...effects?.stats(),agents:visible,models:Object.keys(assets.models),maps:Object.keys(assets.maps).length,
       missing:assets.missing,segments:land?.segments,rocks:land?.rocks,shadow:pipeline.lights.sun.shadow.map?.width,
       quality:terrainQuality,triangles:renderer.info.render.triangles})
   };
