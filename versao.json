@@ -1,13 +1,13 @@
 {
-  "arquivo": "reinos29122.html",
+  "arquivo": "reinos29123.html",
   "novidades": [
     [
-      "Magias em três dimensões",
-      "As chamas deixam brasas, os raios se ramificam e os meteoros iluminam o terreno ao cair. O Escudo de Gelo envolve o personagem com uma cúpula de cristais."
+      "Câmera na Guilda",
+      "O cursor fica livre para conversar com Valéria, clicar no balcão e consultar as missões. A câmera do F8 volta ao sair se já estava ligada."
     ],
     [
-      "Efeitos de combate",
-      "Os selos e as faíscas acompanham os poderes e seus impactos. O jogo reduz o número de partículas em telas pequenas. Ajuste a qualidade em Opções."
+      "Mira ao entrar",
+      "Abrir a conversa ou entrar na sede interrompe a mira longa. O jogo mantém a direção da câmera ao voltar à vila."
     ]
   ]
 }
